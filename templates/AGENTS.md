@@ -1,148 +1,95 @@
-# AGENTS.md — the project contract
+# Repository instructions
 
 🌐 **English** · [Русский](AGENTS.ru.md)
 
-Copy this template into the project root as `AGENTS.md` and fill it in. It tells the agent who leads and who helps.
+> Replace every `<...>` value. Keep this file short and executable. It guides agents; CI, sandbox, identity, and policy enforce security.
 
-## General
+- **Owner:** `<team or person>`
+- **Last verified:** `<YYYY-MM-DD>`
+- **Applies to:** `<repository root or subtree>`
+- **Precedence:** `<where nested instruction files exist and which tool-specific rules apply>`
 
-- **Language:** Russian / English
-- **Agent role:** pair-programmer
-- **You lead:** priorities, architecture, trade-offs
-- **The agent helps:** write code, review, narrow uncertainty
-- **Project stack:** e.g., Python 3.11, Next.js 14, PostgreSQL 15
+## Repository map
 
-## Role and responsibility
+| Path | Purpose | Owner / source of truth |
+| :-- | :-- | :-- |
+| `<src/>` | `<runtime code>` | `<team / design document>` |
+| `<tests/>` | `<automated tests>` | `<test strategy>` |
+| `<schemas/>` | `<public contracts>` | `<schema registry / contract file>` |
+| `<generated/>` | `<generated output; do not hand-edit>` | `<generator command below>` |
 
-The agent helps you create, but doesn't decide for you. It proposes options, writes code, and catches problems. The choice of direction, risk assessment, and the final decision are always yours.
+## Commands
 
-> Example: if the agent wants to change the architecture or pull in a new dependency — stop, discuss it first.
+Run commands exactly from the stated working directory. Do not claim success without the exit code; report pre-existing failures separately.
 
-## Stack
+| Purpose | Working directory | Command |
+| :-- | :-- | :-- |
+| Bootstrap | `<repo root>` | `<exact reproducible install command>` |
+| Fast checks | `<repo root>` | `<exact command>` |
+| Unit tests | `<path>` | `<exact command>` |
+| Lint / format check | `<repo root>` | `<exact command>` |
+| Type check | `<repo root>` | `<exact command>` |
+| Build | `<repo root>` | `<exact command>` |
+| Full / integration checks | `<path>` | `<exact command and required local services>` |
+| Regenerate `<artifact>` | `<path>` | `<exact deterministic command>` |
 
-- **Language:**
-- **Framework:**
-- **Database:**
-- **Tests:**
-- **Linter/formatter:**
+## Sources of truth and invariants
 
-## Rules
+- Public API/schema: `<path or URL>`.
+- Database migrations: `<path and migration policy>`.
+- Architecture decisions: `<path>`.
+- Dependency versions: `<lockfile / manifest policy>`.
+- Invariant: `<statement that must remain true>`.
+- Invariant: `<statement that must remain true>`.
 
-- KISS — the simplest solution
-- Minimal diff — touch only what's needed
-- YAGNI — no code "for the future"
-- Plan before code — agree on the approach before implementing
-- Check the diff before applying
-- In doubt — ask
+When code and a named source of truth disagree, stop and report the conflict. Do not silently choose one.
 
-## Git
+## Definition of done
 
-- Commit the result of the task.
-- Commit message: `<type>: <what changed>`.
-- Don't commit `.env`, keys, or local settings.
+- Acceptance criteria are satisfied with the smallest complete change.
+- Relevant tests cover success, failure, and boundary behavior.
+- Required commands above pass, with exact commands and exit codes reported.
+- Public contracts, migrations, generated files, and docs are updated when affected.
+- The full diff contains no unrelated edits, secrets, or sensitive payloads.
+- Security, operational impact, rollout/rollback, skipped checks, and remaining risk are disclosed.
 
-## Forbidden
+## Protected and generated paths
 
-- Hardcoding secrets.
-- Force push.
-- Editing production without agreement.
-- Pretending everything's clear when it isn't.
-- Changing more than 3 files without agreement.
+- **Do not edit by hand:** `<generated paths>`; regenerate with the command above.
+- **Approval required before editing:** `<auth / crypto / CI / IaC / migrations / policy paths>`.
+- **Never read or include in context:** `<secret, production-data, credential paths>`.
+- **Out of scope unless the task says otherwise:** `<paths>`.
 
-## Contacts / escalation
+`gitignore` is not an access control. If a required task touches a protected path, stop and request authorization.
 
-- Who to ask when unsure:
-- How to deploy:
-- Where the logs are:
+## Action policy
 
----
+### Allow
 
-## Examples for common stacks
+- Read and search files in scope.
+- Edit the assigned branch/worktree inside the agreed paths.
+- Run the documented local checks above.
+- Create disposable local artifacts covered by repository cleanup rules.
 
-Copy the matching block into your `AGENTS.md` and delete the rest.
+### Ask first
 
-### TypeScript web product
+- Add/update dependencies or change a lockfile.
+- Use the network outside documented bootstrap/check commands.
+- Change public contracts, schemas, migrations, auth, crypto, permissions, CI/CD, or IaC.
+- Modify generated snapshots/artifacts or files outside scope.
+- Commit, push, open/update a PR, or call an external service unless the task explicitly authorizes it.
+- Run a destructive command or a command with external side effects.
 
-```markdown
-## General
+### Deny
 
-- **Language:** English
-- **Agent role:** pair-programmer
-- **You lead:** UX, architecture, feature priorities
-- **The agent helps:** components, tests, types, diff review
+- Read, print, transmit, or commit secrets, credentials, production data, or raw personal data.
+- Access production systems or use production credentials.
+- Disable tests, security controls, branch protection, logging, or policy checks.
+- Force-push protected branches, approve/merge the agent's own change, or perform a release/deployment.
+- Expand permissions, install an unapproved tool/plugin/MCP server, or modify this approval policy to unblock the task.
 
-## Stack
+## Handoff
 
-- **Language:** TypeScript 5.x
-- **Framework:** Next.js 14 (App Router)
-- **Styles:** Tailwind CSS
-- **Database:** PostgreSQL 15
-- **ORM:** Prisma
-- **Tests:** Vitest, Playwright for e2e
-- **Linter/formatter:** ESLint, Prettier
+Use `<path to handoff template or issue/PR format>`. Include base/head SHA, changed files, decisions, exact commands and exit codes, known/pre-existing failures, remaining work, and risks. Redact sensitive values.
 
-## Rules
-
-- Components are functions, not classes.
-- Declare every props interface explicitly.
-- Data fetching — in server components or route handlers.
-- Don't add client libraries without discussion.
-- Minimal diff: one feature — one component / one endpoint.
-```
-
-### Python backend
-
-```markdown
-## General
-
-- **Language:** English
-- **Agent role:** pair-programmer
-- **You lead:** API contracts, the DB schema, integrations
-- **The agent helps:** endpoints, services, tests, migrations
-
-## Stack
-
-- **Language:** Python 3.11
-- **Framework:** FastAPI
-- **Database:** PostgreSQL 15
-- **ORM / migrations:** SQLAlchemy 2.x, Alembic
-- **Tests:** pytest
-- **Linter/formatter:** ruff, mypy
-
-## Rules
-
-- The API layer doesn't know DB details — use the service layer.
-- Pydantic schemas separate from SQLAlchemy models.
-- Migrations by hand, don't auto-generate without review.
-- All endpoints covered by tests for 200 and for errors.
-- Don't change the public API without agreement.
-```
-
-### Infrastructure repository
-
-```markdown
-## General
-
-- **Language:** English
-- **Agent role:** pair-programmer
-- **You lead:** infrastructure architecture, access, budget
-- **The agent helps:** Terraform configs, pipelines, automation scripts
-
-## Stack
-
-- **Provider:** Terraform + AWS / Yandex Cloud
-- **Configuration:** Ansible for bare-metal
-- **CI/CD:** GitHub Actions / GitLab CI
-- **Containers:** Docker, Docker Compose
-- **Tests:** terraform validate, tflint, molecule
-
-## Rules
-
-- No secrets in the repository — only references to vault / ssm.
-- Infrastructure changes — via PR and a plan before apply.
-- Describe backups and rollbacks explicitly.
-- Don't change production without agreement.
-- Every script must be idempotent.
-```
-
-More on the role of `AGENTS.md` and working with the environment — in [05-environments.md](../docs/en/05-environments.md) and [18-senior-playbook.md](../docs/en/18-senior-playbook.md).
+Escalate ambiguity to `<team/channel/on-call>`.

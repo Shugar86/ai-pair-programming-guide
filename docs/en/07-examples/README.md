@@ -1,40 +1,43 @@
-# Session examples
+# 07. Stories: what the work looks like
 
 🌐 **English** · [Русский](../../07-examples/README.md)
 
-This section isn't a set of perfect success stories — it's real dialogues with an agent. In every session there's a moment where something goes wrong: the agent drifts off, forgets a constraint, or proposes something extra. The point is how to get it back on course.
+You do not need to read every example in order. Pick a story that resembles your task and follow the conversation: where the person narrows the goal, where the agent writes code, and where a check appears.
 
-If you haven't read [`06-prompt-patterns.md`](../06-prompt-patterns.md) yet, start there: the examples show how those patterns work in real life.
+## Start here
 
----
+### [A bug you can see and fix](kimi-bugfix.md)
 
-## Index of examples
+A request without an address becomes a 500 error. First we reproduce it; then we get a clear 400 response and a green test. This is the only example backed by a runnable fixture.
 
-| Task | Stack | File | Key moments |
-|---|---|---|---|
-| Add a "Copy" button to the profile | React / TypeScript / Cursor | [`cursor-feature.md`](cursor-feature.md) | The agent grabbed global styles. Scope before code cut the excess. |
-| Extract shared validation from three handlers | Python / Claude Code | [`claude-refactor.md`](claude-refactor.md) | Not all paths are the same: `strict` stayed in place. |
-| Fix a 500 when creating an order without an address | Python / Kimi Code | [`kimi-bugfix.md`](kimi-bugfix.md) | A test reproduced the bug first. The "endpoint only" constraint held the architecture. |
-| Build a Docker image for a Python + Node app | Docker / Kimi Code | [`infra-docker.md`](infra-docker.md) | The agent forgot multi-stage and almost pulled `.env` into the image. |
-| Add GitHub Actions CI | GitHub Actions / Cursor | [`infra-ci.md`](infra-ci.md) | A wrong cache key and an extra `pull_request` target — fixed after it failed. |
+**You will learn:** to see the bug before and the result after instead of trusting the word “fixed.”
 
----
+### [One small button with two outcomes](cursor-feature.md)
 
-## How to read them
+The button copies an email address. But what does a person see when the browser refuses? This story covers the ordinary success path, the failure path, and a useful message.
 
-Each file follows one structure:
+**You will learn:** to say not only “add a button,” but also what should happen.
 
-1. **Task** — what you wanted to get.
-2. **Plan** — what the agent proposed before code.
-3. **Implementation and dead end** — where you got stuck and what you said to get out.
-4. **Verification** — commands and tests.
-5. **Commit** — the final diff.
-6. **Reflection** — what worked and what's worth saying up front.
+## After your first few edits
 
----
+### [A refactor that preserves behavior](claude-refactor.md)
 
-## Where to go next
+The code becomes shorter, but old scenarios must still work. Tests are not decoration here: they keep important differences between similar branches from disappearing.
 
-- Lock in the skills with practice — [`08-exercises.md`](../08-exercises.md).
-- Learn how not to fall into typical traps — [`10-antipatterns.md`](../10-antipatterns.md).
-- See how to run complex scenarios — [`18-senior-playbook.md`](../18-senior-playbook.md).
+**You will learn:** to record behavior before rearranging code.
+
+## Advanced infrastructure examples
+
+- [GitHub Actions CI](infra-ci.md) — workflow permissions, untrusted pull requests, and pinned action versions.
+- [Docker image](infra-docker.md) — build context, layers, and the boundary between building and running.
+
+These two stories assume you can already read a diff and understand basic Git/CI or Docker commands. If that is not you yet, skip them without guilt.
+
+## Which stories are real
+
+- **Reproducible example:** the repository contains code and a command that shows the result.
+- **Teaching reconstruction:** the dialogue was written to explain an idea. It is not somebody else's chat transcript or proof that a command already ran.
+
+The labels keep the guide honest without getting in the way of the story. Always adapt a command to your project and inspect the actual result.
+
+Next: choose one [exercise](../08-exercises.md) instead of five more pages of theory.

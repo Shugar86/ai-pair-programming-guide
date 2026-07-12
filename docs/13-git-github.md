@@ -1,361 +1,182 @@
-# 13. Git и GitHub: страховка для экспериментов
+# 13. Git, worktree и pull request
 
 🌐 [English](en/13-git-github.md) · **Русский**
 
-Git — это страховка, которая позволяет тебе и агенту пробовать идеи без страха. Ты решаешь, что попадает в коммит, а не агент.
+> **Справочная страница.** Для первого урока не нужны worktree и pull request. Вернись сюда, когда понадобится сохранять реальную работу, сотрудничать или запускать агентов параллельно.
 
----
+Git — журнал доказательств и механизм восстановления для работы с агентом. Сам по себе он не является sandbox: агент с shell-доступом всё ещё может менять файлы, credentials, remotes и историю.
 
-## AI и Git
+> **Результат главы:** каждая задача начинается от известного base, при необходимости выполняется в отдельной ветке или worktree и заканчивается проверяемым commit или pull request с evidence.
 
-Агент хорошо пишет код, плохо несёт ответственность за историю. Git — твоя зона.
+← [12. Безопасная настройка](12-setup.md) · [14. Выбор интерфейса](14-ide-cli-workflow.md) →
 
-### Не давай агенту пушить
-
-Push — это публикация. Только ты решаешь, когда изменения готовы уйти в общий репозиторий. Агент может подготовить diff, написать сообщение коммита, собрать PR — но не нажимает `git push`.
-
-**Почему:** агент не чувствует контекста команды, не знает, что сейчас в `main`, и не понимает, стоит ли вливать изменения прямо сейчас.
-
-**Как сделать:**
-- В CLI не давай команд типа «запушь» или «отправь на GitHub».
-- В IDE применяй diff сам, коммить сам, пушь сам.
-- Если агент предлагает push — остановись и переспроси.
-
-### Всегда читай diff перед коммитом
-
-Diff — это ответ на вопрос «что реально изменилось?». Читай его перед каждым коммитом.
-
-```bash
-git diff                    # что изменилось, но ещё не добавлено
-git diff --staged          # что уже в индексе
-```
-
-Что искать:
-- лишние файлы — `console.log`, временные файлы, `.env`;
-- изменения, которые не относятся к задаче;
-- странные правки в соседних файлах;
-- захардкоженные значения или закомментированный код.
-
-Чеклист приёмки diff — в [`09-checklists.md`](09-checklists.md).
-
-### Используй агента для сообщений коммитов и описаний PR
-
-Агент отлично формулирует, что изменилось, если дать ему diff.
-
-**Сообщение коммита:**
+## Различай состояния изменения
 
 ```text
-Вот diff. Напиши сообщение коммита в формате <type>: <что изменилось>.
-Не более одной строки.
+untracked / working tree → staged index → local commit → remote branch → pull request → merge
 ```
 
-**Описание PR:**
-
-```text
-Вот список коммитов и diff. Напиши описание PR:
-- что изменилось,
-- зачем,
-- что проверялось,
-- на что обратить внимание ревьюеру.
-```
-
-Проверяй результат. Агент иногда преувеличивает или забывает важную деталь. Сообщение коммита — твоё лицо в истории.
-
----
-
-## Что такое git и GitHub
-
-- **Git** — система контроля версий на твоём компьютере. Она помнит, что изменилось и когда.
-- **GitHub** — облачный сервис, куда можно отправить репозиторий, чтобы хранить код и работать вместе.
-
----
-
-## Создание репозитория
-
-### Локально
+Один `git diff` не показывает их все.
 
 ```bash
-mkdir my-project
-cd my-project
-git init
-git branch -M main
+git status --short
+git diff
+git diff --staged
+git diff --check
+git ls-files --others --exclude-standard
 ```
 
-В папке появится скрытая директория `.git` — это история проекта.
+- `git diff` показывает незастейдженные изменения tracked-файлов.
+- `git diff --staged` показывает содержимое будущего commit.
+- `git status --short` также показывает staged и untracked paths.
+- `git diff --check` ловит whitespace errors, но не проверяет корректность.
 
-### На GitHub через веб
+## Начинай от известного base
 
-1. Открой https://github.com/new
-2. Введи имя репозитория, выбери `Public` или `Private`.
-3. Не добавляй README и `.gitignore`, если создаёшь локально — сделаешь это сам.
-
----
-
-## Базовый рабочий цикл
-
-### 1. Посмотреть, что изменилось
+Перед делегированием:
 
 ```bash
-git status
+git status --short
+git fetch origin
+git switch -c agent/fix-order-validation origin/main
 ```
 
-### 2. Добавить файлы в будущий коммит
+Используй реальную default branch проекта. Если в working tree есть чужие или несвязанные изменения, сохрани их либо создай отдельный worktree. Не проси агента «просто всё очистить».
+
+## Используй worktree для параллельных и долгих задач
+
+Git worktree даёт задаче отдельную директорию и ветку, сохраняя общее object storage:
 
 ```bash
-git add filename.py          # один файл
-git add src/                 # папка
-git add .                    # всё текущее (осторожно!)
+git fetch origin
+git worktree add ../project-order-fix -b agent/order-fix origin/main
 ```
 
-В pair programming лучше добавлять файлы по одному. Ты контролируешь, что попадёт в коммит, а не агент.
+Запускай агента только внутри `../project-order-fix`. Каждому параллельному writer — отдельные worktree и branch. Два агента в одном checkout не изолированы.
 
-**Диалог: добавляем только нужный файл**
-
-```text
-Ты: Агент поменял три файла, а я хочу закоммитить только один. Как это сделать?
-Агент: Используй `git add имя_файла`. Например, `git add src/auth.py`.
-Ты: А `git add .` не подойдёт?
-Агент: Она добавит всё сразу. В pair programming лучше по одному — так ты точно видишь, что попадает в коммит.
-```
-
-### 3. Зафиксировать изменения
+После merge и проверки отсутствия незакоммиченной работы:
 
 ```bash
-git commit -m "feat: add email validation"
+git worktree remove ../project-order-fix
+git worktree prune
 ```
 
-Сообщение говорит, что изменилось. Не пиши просто «fix» или «update».
+Подробнее — в [документации Git worktree](https://git-scm.com/docs/git-worktree).
 
-### 4. Посмотреть историю
+## Проверяй до staging
+
+Оценивай change относительно задачи, а не лимита числа файлов:
+
+- Каждый changed path есть в согласованной карте изменений?
+- Затронуты public contracts, schemas, migrations, generated files или dependencies?
+- Все untracked files ожидаемы?
+- Есть evidence заявленного поведения?
+- Изменение можно безопасно откатить?
+
+Для выборочного staging:
 
 ```bash
-git log --oneline
+git add -p
+git diff --staged
 ```
 
-### 5. Откатить незакоммиченные изменения
+Stage должен содержать законченное логическое изменение. Разделение обязательной миграции и compatibility code ради малого числа файлов делает историю опаснее.
+
+## Политика commit и push
+
+Универсального правила «агент никогда не push'ит» нет. Граница зависит от режима:
+
+| Режим | Разумная Git-граница |
+| :-- | :-- |
+| Foreground pairing в твоём checkout | По умолчанию человек stage и commit |
+| Изолированный локальный worktree | Агент может commit после подтверждения |
+| Управляемый cloud/PR agent | Агент может push в свою ветку и обновлять свой PR под отдельной identity |
+| Protected branch, release tag, deployment branch | Обязательные checks и policy-controlled merge; прямой push агента запрещён |
+
+Не выдавай токен шире задачи. Защити default branch, запрети force-push и отдели repository write от права deploy.
+
+Перед commit:
 
 ```bash
-git checkout -- filename.py   # один файл
-git reset --hard HEAD         # всё к последнему коммиту (осторожно!)
+git status --short
+git diff --staged
+git commit -m "fix: validate missing order address"
 ```
 
----
+Перед push запусти релевантные проверки и запиши команды с результатами в PR или handoff.
 
-## Работа с GitHub
+## Evidence в pull request
 
-### Привязать локальный репозиторий
+Полезный PR содержит:
 
-```bash
-git remote add origin https://github.com/username/repo.git
-git push -u origin main
-```
+- пользовательский или системный outcome;
+- scope и намеренно не изменённые области;
+- risk, migration и rollback notes;
+- точные verification commands и результаты;
+- screenshots или runtime observations для визуального поведения;
+- новые dependencies и их provenance;
+- известные ограничения и пропущенные проверки с owner и сроком.
 
-### Отправить изменения
+AI-review — дополнительный сигнал, а не независимое доказательство, если использует тот же контекст и предпосылки, что implementation agent.
 
-```bash
-git push origin main
-```
+## Безопасное восстановление
 
-### Забрать изменения
+Сначала изучи состояние, затем выбирай самое узкое обратимое действие.
 
-```bash
-git pull origin main
-```
+| Ситуация | Более безопасное действие |
+| :-- | :-- |
+| Убрать path из staging, сохранив содержимое | `git restore --staged <path>` |
+| Удалить точно ненужное unstaged-изменение | после просмотра `git restore <path>` |
+| Временно сохранить tracked и untracked work | WIP branch/commit или `git stash push -u` с понятным сообщением |
+| Отменить опубликованный commit | `git revert <commit>` |
+| Сравнить с base branch | `git diff origin/main...HEAD` |
 
-### Склонировать чужой репозиторий
+Переписывание истории намеренно не входит в beginner workflow. Если восстановление неоднозначно, скопируй working tree и позови человека до удаления данных.
 
-```bash
-git clone https://github.com/username/repo.git
-cd repo
-```
+## Hardened CI-пример
 
-После клонирования обычно нужно:
-
-1. Установить зависимости: `npm install`, `pip install -r requirements.txt` и т.д.
-2. Запустить тесты.
-3. Открыть проект в редакторе.
-
----
-
-## Ветки
-
-Ветки — это черновики. Пробуй идею в отдельной ветке, не ломая основной код.
-
-```bash
-git checkout -b feature-login
-```
-
-После работы:
-
-```bash
-git add filename.py
-git commit -m "feat: add login form"
-git push origin feature-login
-```
-
-Затем на GitHub создай Pull Request, чтобы влить изменения в `main`.
-
----
-
-## Pull Requests
-
-Pull Request — запрос на влитие ветки в `main`. Через PR можно обсудить изменения и прогнать проверки.
-
-### Через веб
-
-1. Запушь ветку: `git push origin feature-login`.
-2. Открой репозиторий на GitHub.
-3. Нажми **Compare & pull request**.
-4. Напиши заголовок и описание: что изменилось и зачем.
-5. Нажми **Create pull request**.
-
-### Через GitHub CLI
-
-```bash
-gh pr create --title "feat: add login" --body "What changed and why"
-```
-
-### После approve
-
-```bash
-gh pr merge
-# или кнопка Merge pull request на GitHub
-```
-
----
-
-## Merge и конфликты
-
-Merge — слияние одной ветки с другой.
-
-```bash
-git checkout main
-git pull origin main
-git merge feature-login
-```
-
-### Конфликт
-
-Конфликт возникает, когда одна и та же строка изменена в двух ветках.
-
-Git помечает это так:
-
-```text
-<<<<<<< HEAD
-старая версия
-=======
-новая версия
->>>>>>> feature-login
-```
-
-Что делать:
-
-1. Открой файл в редакторе.
-2. Выбери нужный вариант, удали маркеры.
-3. Сохрани файл.
-4. `git add <файл>`
-5. `git commit -m "merge: resolve conflict"`
-
-Если конфликты пугают — делай ветки короткими и чаще забирай актуальный `main`.
-
----
-
-## CI/CD — автопроверки
-
-CI/CD запускает проверки и деплой при каждом push. В учебных проектах чаще всего используется CI:
-
-- при push в PR запускаются тесты;
-- если тесты падают — PR не вливают;
-- линтер проверяет стиль кода.
-
-На GitHub CI настраивается через GitHub Actions — файлы `.github/workflows/*.yml`.
+Пример читает runtime version из репозитория и даёт workflow только read-доступ. Полные commit SHA делают actions immutable; обновляй их через проверяемый dependency-update process.
 
 ```yaml
-# Пример .github/workflows/ci.yml
 name: CI
-on: [push, pull_request]
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
-          node-version: '20'
-      - run: npm install
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npm test
 ```
 
-Если CI красный — смотри логи, исправляй ошибки, push снова.
+Не передавай secrets в job, исполняющую недоверенный pull request. Privileged publish/deploy держи в отдельном workflow с environments и approvals. [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use) описывает token permissions, untrusted input и pinning.
 
----
+## Финальный gate
 
-## Просмотр изменений перед коммитом
+- [ ] Base commit и target branch известны.
+- [ ] При необходимости задача изолирована branch/worktree.
+- [ ] Проверены unstaged, staged и untracked изменения.
+- [ ] Verification запущена на финальном состоянии кода.
+- [ ] Credentials агента не позволяют менять protected branches или deploy.
+- [ ] В PR записаны risk, evidence и rollback.
 
-### git diff
-
-```bash
-git diff                    # что изменилось, но ещё не добавлено
-git diff --staged          # что уже в коммите
-```
-
-### git add -p
-
-Добавь не весь файл, а только выбранный кусок:
-
-```bash
-git add -p filename.py
-```
-
-Git спросит для каждого куска: добавлять или нет.
-
----
-
-## GitHub CLI
-
-`gh` упрощает работу с GitHub из терминала.
-
-### Создать репозиторий и запушить
-
-```bash
-cd my-project
-gh repo create my-project --public --source=. --remote=origin --push
-```
-
-### Посмотреть информацию о репозитории
-
-```bash
-gh repo view username/repo
-```
-
-### Создать Pull Request
-
-```bash
-gh pr create --title "feat: add login" --body "What changed and why"
-```
-
----
-
-## Что не делать
-
-- **Не коммить секреты.** Пароли, API-ключи, `.env` — добавь в `.gitignore`.
-- **Не делай force push без крайней нужды.** `git push --force` ломает историю у других.
-- **Не коммить всё подряд.** Используй `git add <файл>` и проверяй `git status`.
-- **Не пускай агента push'ить.** Push — твоё решение, не его.
-
----
-
-## Практика
-
-1. Создай локальный репозиторий.
-2. Добавь файл `README.md`, закоммить его.
-3. Создай репозиторий на GitHub и запушь код.
-4. Сделай изменение, закоммить и запушь снова.
-
-Когда это работает на автомате — можно спокойно экспериментировать с агентом. Ты контролируешь, что попадает в коммит, а не агент.
-
----
-
-Предыдущий шаг: подготовь рабочее окружение — [12-setup.md](12-setup.md).
-
-Следующий шаг: разберись, как работать в IDE и терминале — [14-ide-cli-workflow.md](14-ide-cli-workflow.md).
+Дальше: выбери интерфейс и режим исполнения в [14. Выбор интерфейса](14-ide-cli-workflow.md).

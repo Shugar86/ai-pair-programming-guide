@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My first tiny page</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow">My first project with an agent</p>
+      <h1>Hello!</h1>
+      <p>Enter your name and the page will greet you.</p>
+
+      <form id="greeting-form">
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name">
+        <button type="submit">Show greeting</button>
+      </form>
+
+      <p id="result" class="result" aria-live="polite"></p>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

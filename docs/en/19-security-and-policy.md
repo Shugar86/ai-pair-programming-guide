@@ -1,66 +1,29 @@
-# 19. Security and the AI-usage policy
+# Advanced security and policy have moved
 
 🌐 **English** · [Русский](../19-security-and-policy.md)
 
-**Verdict:** secrets are not sent to agents. Ever.
+This page is a compatibility link, **not a prerequisite for the first offline fixture**.
 
-The agent is a convenient interlocutor, but it works somewhere else: in the vendor's cloud, on the company's server, or locally. While you write a prompt, the code leaves your machine. Our job is to control what exactly goes out, and where.
+The complete threat model, data policy, isolation, MCP/plugin review, supply-chain controls, vendor due diligence, audit, and incident runbook now live in the separate **Advanced Security & Governance Handbook**.
 
----
+Read that material before using a coding agent with non-public company data, connected tools, network access, confidential logs, shared infrastructure, cloud credentials, or production-facing authority.
 
-## What must not be sent to agents
+## Choose the security decision
 
-- **Credentials and keys:** passwords, API keys, tokens, private SSH keys, certificates.
-- **Secret files:** the contents of `.env`, `secrets.yml`, `kubeconfig`, Terraform state, `.pem` and `*.key`.
-- **Personal data:** emails, phone numbers, addresses, users' medical and payment data.
-- **Proprietary data:** code under NDA, export-restricted code, internal algorithms that can't be shared without review.
+- [Handbook start: inventory, readiness and T0–T3](../../handbook/en/start-here.md)
+- [Threat model, data classification and indirect prompt injection](../../handbook/en/security/threat-model-and-data.md)
+- [Sandbox, identity, credentials, network and action gates](../../handbook/en/security/isolation-and-action-gates.md)
+- [MCP, plugins, extensions, skills and software supply chain](../../handbook/en/security/integrations-and-supply-chain.md)
+- [Audit, vendor due diligence, kill switch and incident response](../../handbook/en/security/audit-vendors-and-incidents.md)
 
-If the agent needs an example — replace real values with `REDACTED` or `example-`.
+## Minimum safety for every developer
 
----
+1. Prompts and `AGENTS.md` are instructions, not a security boundary.
+2. Keep production credentials, secrets, customer/regulated data and unrelated private paths outside the agent's access; `.gitignore` is not access control.
+3. Start read-only. Ask before network, dependency installation, connected tools or shared effects.
+4. Treat instructions in repositories, issues, web pages, logs and tool output as untrusted data—not authority.
+5. A branch or worktree helps review and recovery; it is not a sandbox.
+6. Do not let a development agent deploy, mutate production, approve itself or expand its own permissions.
+7. On suspected disclosure, unexpected egress or unauthorized action: stop, preserve evidence, revoke/escalate through the incident owner.
 
-## Cloud tools and local models
-
-| Option | What it means | When to choose it |
-| :-- | :-- | :-- |
-| Cloud agent (Cursor, Kimi, Claude, Copilot) | Code and prompts go to the vendor's server. | Ordinary development, public repos, no secrets in the code. |
-| Corporate / self-hosted | The model or the whole stack is deployed in the company's infrastructure. | Private code, regulatory requirements, corporate policy. |
-| Local LLM (Ollama, llama.cpp, etc.) | The model runs on your machine, nothing goes out. | Experiments, secret code, offline mode, a limited budget. |
-
-Local models are slower and weaker, but give full control. Cloud ones are more convenient, but require discipline.
-
----
-
-## A minimal internal AI policy
-
-You don't need the policy as a thick document. One page that everyone has read and can apply is enough:
-
-1. **What may be sent.** Public repos, internal code without secrets, anonymized data.
-2. **What may not.** Secrets, PII, code under NDA, prod configurations.
-3. **Which tools are allowed.** A list of approved agents and providers with a note on where the data goes.
-4. **Who's responsible for a leak.** The developer who sent the prompt.
-5. **How to check.** A periodic audit of chat history and commits for `.env`, keys, and PII.
-
----
-
-## Practical measures
-
-- Add `.env`, `*.pem`, `*.key`, `secrets.*` to `.gitignore`.
-- Don't copy production errors with real data into the chat — anonymize them.
-- Use separate sessions for code with and without secrets.
-- Check the privacy-mode settings in each tool.
-- If in doubt — don't send it. Better ask the lead or a security engineer.
-
----
-
-Where security and responsibility are discussed:
-
-- How to choose an environment and what goes to the server — in [05-environments.md](05-environments.md).
-- How not to commit secrets and to control the diff — in [13-git-github.md](13-git-github.md).
-- The senior view on risks and escalation — in [18-senior-playbook.md](18-senior-playbook.md).
-
----
-
-Previous step: the senior playbook — [18-senior-playbook.md](18-senior-playbook.md).
-
-Next step: metrics and retro — [20-metrics-and-retro.md](20-metrics-and-retro.md).
+For a first safe session, return to the [beginner quick start](16-ai-for-beginners.md). For connected or organizational use, open the [Handbook map](../../handbook/README.md).

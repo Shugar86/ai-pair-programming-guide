@@ -1,124 +1,130 @@
-# AI Pair Programming — build together with your agent
+# AI Pair Programming — build with an agent
 
-🌐 **English** · [Русский](./README.ru.md)
+🌐 **English** · [Русский](README.ru.md)
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](#license)
-[![Lang: EN · RU](https://img.shields.io/badge/lang-EN%20·%20RU-0a7cff.svg)](./README.ru.md)
-[![Type: practical guide](https://img.shields.io/badge/type-practical%20guide-8b5cf6.svg)](#whats-inside)
-[![Cursor · Claude Code · Kimi](https://img.shields.io/badge/agents-Cursor%20·%20Claude%20Code%20·%20Kimi-1C3C3C.svg)](docs/en/05-environments.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![Guide version: 2.1](https://img.shields.io/badge/guide-v2.1-0a7cff.svg)](QUALITY.md)
 
-This guide doesn't teach you to press a "do it for me" button. It teaches you to work with Cursor, Kimi Code, Claude Code, and other agents as a partner: you hold the direction, the agent helps you write, review, and not go off the rails.
+You opened an IDE, found an AI chat, and now the empty input box is staring back at you. What should you type? Can the agent break the project? How will you know whether its answer is good?
 
-> **The point:** AI is an amplifier of your thinking, not a replacement for it.
+That uncertainty is normal. You do not need to study prompt engineering before you begin.
 
----
+> In the first lesson, you will make one tiny visible change, refresh a page, and see exactly what the agent changed. The training page needs no install, terminal, or server.
 
-## Who this guide is for
+An agent is an AI helper inside an editor or terminal. It can explain code, find files, suggest edits, and—when allowed—change files or run commands. You still choose what you are building and what belongs in the project.
 
-- **Beginner.** You just opened an AI editor. Start with setting up your environment and your first session.  
-  Path: [`docs/en/12-setup.md`](docs/en/12-setup.md) → [`docs/en/16-ai-for-beginners.md`](docs/en/16-ai-for-beginners.md) → [`docs/en/04-workflow.md`](docs/en/04-workflow.md).
-- **Practitioner.** You already write code — you want to work with an agent faster and cleaner.  
-  Path: [`docs/en/01-what-is-pair-programming.md`](docs/en/01-what-is-pair-programming.md) → [`docs/en/03-principles.md`](docs/en/03-principles.md) → [`docs/en/06-prompt-patterns.md`](docs/en/06-prompt-patterns.md) → [`docs/en/07-examples/`](docs/en/07-examples/).
-- **Lead.** You decide how your team will use AI, and you don't want spaghetti in the repo.  
-  Path: [`docs/en/11-advanced-scenarios.md`](docs/en/11-advanced-scenarios.md) → [`docs/en/18-senior-playbook.md`](docs/en/18-senior-playbook.md) → [`docs/en/17-future.md`](docs/en/17-future.md).
+## Your first 10 minutes
 
-Each path is its own, but the principles are the same.
+Use the training page in [`examples/first-win`](examples/first-win/). It is intentionally small and contains no secrets or code from your work project.
 
-## If you're in a hurry
+If you are reading this on GitHub and do not have the folder on your computer yet, choose **Code → Download ZIP** and unpack it. You do not need Git for the first lesson.
 
-- [Quick start: one session from task to commit](docs/en/04-workflow.md)
-- [Anti-patterns and traps](docs/en/10-antipatterns.md)
-- [For a lead / senior](docs/en/18-senior-playbook.md)
+1. Find [`examples/first-win/index.en.html`](examples/first-win/index.en.html) in the downloaded folder and open it in a browser. Enter your name and press **Show greeting**.
+2. In your IDE, choose **File → Open Folder** and open `examples/first-win` itself. You should see `index.en.html`, `app.js`, and `styles.css` in the file panel.
+3. Ask without changing anything:
 
-## Why this is about creating, not discipline
+   ```text
+   Find the text "Show greeting". Tell me which file contains it.
+   Do not change anything yet.
+   ```
 
-The rules here aren't a report card. They contain chaos to make room for creativity.  
-When you know who's leading, what to check, and where to go, the agent stops being an obstacle and becomes a working hand.
+4. When the answer matches the file, ask for one edit:
 
-Example: you want to add a dark theme to your app. Without boundaries, the agent might rewrite half your CSS, pull in a new library, and break your forms. With boundaries you say: "CSS variables only, no new dependencies, verify both themes on three screens." You get a result, not an archaeology dig.
+   ```text
+   Change only the button label "Show greeting" to "Say hello".
+   Do not change styles or behavior. Show me what changed.
+   ```
 
-## What it sounds like
+5. Refresh the browser. The button now says **Say hello**. Inspect the agent's edit preview or the Changes view. If you downloaded a ZIP and there is no Changes view, open `index.en.html`: only the line containing the button should have changed.
 
-**Dialogue 1. Too complex.**
+You have just completed the smallest useful agent loop: explain → change → look → check. If it worked, continue to [lesson 01](docs/en/01-what-is-pair-programming.md). If you want the same steps at a slower pace or your screen looks different, open the [detailed lesson 00](docs/en/00-first-steps.md).
+
+## Two ways through this repository
+
+### Learn by doing
+
+This is the main guide. It starts with visible results and introduces terms only after you have used them.
+
+If you skipped the quick start above, [begin with lesson 00](docs/en/00-first-steps.md). If you completed it, go straight to [what the agent saw and did](docs/en/01-what-is-pair-programming.md) → make a [second visible change as a pair](docs/en/02-agent-as-pair-programmer.md) → remember [three simple guides](docs/en/03-principles.md) → follow the [full everyday loop](docs/en/04-workflow.md).
+
+### Use the advanced handbook when you need it
+
+Anything involving external services, work data, shared systems, or production belongs in the separate [Advanced Security & Governance Handbook](handbook/README.md). Team rollout and measurement live there too.
+
+You do not need the handbook for the first training task. Open it before you give an agent access to real company data, external tools, shared systems, or production.
+
+## How working together sounds
+
+An agent often proposes more than the task needs. You are allowed to make it smaller:
 
 ```text
-You:   Add search by name to the projects list.
-Agent: We could use full-text search, index the tags, and set up autocomplete.
-You:   Stop. For now we search the already-loaded list with includes(). No new services.
-Agent: OK, adding a client-side filter.
+You: Add search by project name.
+Agent: We could add full-text search, tag indexing, and autocomplete.
+You: Not yet. Filter the list already loaded on the page. No new service.
+Agent: Got it. I will change only the local filter.
 ```
 
-**Dialogue 2. You're leading.**
+And you never have to pretend you understood an answer:
 
 ```text
-You:   Fix a bug: validation crashes when the email is empty.
-Agent: Plan: validate the input, throw a custom exception, wrap the form in try/catch.
-You:   No. Just return null and show a message under the field. Less code — fewer bugs.
-Agent: Got it. Changing only the empty-value handling.
+You: I do not understand why this function needs to change.
+Agent: [gives a long architecture explanation]
+You: Explain it using two concrete inputs and outputs. Do not edit code.
 ```
 
-## What's inside
+Going back and forth is not failure. It is the work.
 
-### Foundation & philosophy
+## Four calm safety rules
 
-- [`docs/en/01-what-is-pair-programming.md`](docs/en/01-what-is-pair-programming.md) — what pair programming with AI is.
-- [`docs/en/02-agent-as-pair-programmer.md`](docs/en/02-agent-as-pair-programmer.md) — who owns what: you vs. the agent.
-- [`docs/en/03-principles.md`](docs/en/03-principles.md) — 8 principles that work in any environment.
+For the first lessons, this is enough:
 
-### The daily loop
+1. Practice in this training repository, not in a work project containing secrets or customer data.
+2. Read a command before allowing the agent to run it. If you do not understand it, ask what it changes.
+3. After every small step, inspect the edit preview, Changes view, or the file itself. Keep only the edit you asked for.
+4. Stop if the agent unexpectedly asks to reach outside the training folder or wants to send, publish, or run something in an external system.
 
-- [`docs/en/04-workflow.md`](docs/en/04-workflow.md) — the working loop from task to commit.
-- [`docs/en/08-exercises.md`](docs/en/08-exercises.md) — hands-on exercises.
-- [`docs/en/09-checklists.md`](docs/en/09-checklists.md) — checklists for every stage.
-- [`docs/en/10-antipatterns.md`](docs/en/10-antipatterns.md) — anti-patterns of working with AI.
+The deeper reasons and team controls are in the [handbook](handbook/README.md). These four rules are enough for the first lesson.
 
-### Environment & tools
+## Guide map
 
-- [`docs/en/05-environments.md`](docs/en/05-environments.md) — Cursor, Kimi, Claude, OpenCode, Copilot, Cody. Official sites: [Cursor](https://www.cursor.com/), [Claude Code](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview), [Kimi Code](https://www.kimi.com/code).
-- [`docs/en/06-prompt-patterns.md`](docs/en/06-prompt-patterns.md) — request templates that save time.
-- [`docs/en/07-examples/`](docs/en/07-examples/) — real text sessions.
-- [`docs/en/12-setup.md`](docs/en/12-setup.md) — what to download, how to install agents, git, packages, and the stack.
-- [`docs/en/13-git-github.md`](docs/en/13-git-github.md) — git and GitHub basics: clone, commit, PR, merge, CI/CD.
-- [`docs/en/14-ide-cli-workflow.md`](docs/en/14-ide-cli-workflow.md) — how to work in the IDE and in the terminal.
-- [`docs/en/15-troubleshooting.md`](docs/en/15-troubleshooting.md) — what to do when nothing works: WSL, SSH, VDS, rollbacks.
-- [`templates/`](templates/) — `AGENTS.md`, ADR, and session-card templates for your projects.
+### Learn one skill at a time
 
-### For beginners
+- [00. Your first small win](docs/en/00-first-steps.md)
+- [01. What the agent saw and did](docs/en/01-what-is-pair-programming.md)
+- [02. Your second small win](docs/en/02-agent-as-pair-programmer.md)
+- [03. Three simple guides](docs/en/03-principles.md)
+- [04. A small complete cycle](docs/en/04-workflow.md)
+- [06. Chat cheat sheet](docs/en/06-prompt-patterns.md)
 
-- [`docs/en/16-ai-for-beginners.md`](docs/en/16-ai-for-beginners.md) — how to show a task to a neural net and what to do when nothing makes sense.
+### Practice
 
-### For seniors & leads
+- [07. Short worked examples](docs/en/07-examples/)
+- [08. Exercises with a visible result](docs/en/08-exercises.md)
+- [09. A pocket checklist](docs/en/09-checklists.md)
+- [10. Common mistakes and easy recoveries](docs/en/10-antipatterns.md)
 
-- [`docs/en/11-advanced-scenarios.md`](docs/en/11-advanced-scenarios.md) — advanced scenarios and real cases.
-- [`docs/en/18-senior-playbook.md`](docs/en/18-senior-playbook.md) — the senior/lead playbook: design, multi-agent setups, context, legacy.
-- [`docs/en/19-security-and-policy.md`](docs/en/19-security-and-policy.md) — what you must never send to agents, secrets, and the AI-usage policy for a team.
-- [`docs/en/20-metrics-and-retro.md`](docs/en/20-metrics-and-retro.md) — AI-adoption metrics and a team retro format.
-- [`docs/en/17-future.md`](docs/en/17-future.md) — agents as part of the team: what's coming in 2+ years.
+### When you are ready for your own project
 
-## Quick start
+- [12. Prepare the project for a first write session](docs/en/12-setup.md)
+- [13. Preserve and review edits with Git](docs/en/13-git-github.md)
+- [14. Connect the IDE and terminal](docs/en/14-ide-cli-workflow.md)
 
-1. Open the project in an AI-enabled editor.
-2. Describe the task in one verifiable sentence.
-3. Tell the agent: "Plan first, then code. Don't touch the whole project."
-4. Pick the smallest step.
-5. Implement: the agent writes, you read the diff.
-6. Check the tests, the diff, and common sense.
-7. Commit with a message that explains what changed.
+### When you feel lost
 
-Details — in [`docs/en/04-workflow.md`](docs/en/04-workflow.md).
+- [16. What to say when nothing makes sense](docs/en/16-ai-for-beginners.md)
+- [15. Troubleshooting](docs/en/15-troubleshooting.md)
+- [Current tools and work modes](docs/en/05-environments.md)
 
-## If nothing makes sense
+## Quality means a human wants the next page
 
-Start with [`docs/en/16-ai-for-beginners.md`](docs/en/16-ai-for-beginners.md). It covers how to show a task to a neural net, what to do when the agent didn't get it, and how not to drown in the answer.  
-If your technical environment breaks — go to [`docs/en/15-troubleshooting.md`](docs/en/15-troubleshooting.md).
+The project still checks links, language mirrors, dated product claims, and runnable examples. But those checks are the floor, not the goal. The [quality rubric](QUALITY.md) now starts with learning, clarity, emotional safety, and a visible first success.
 
-## How to use it in a team
+Run the technical checks with `npm test`.
 
-- Show juniors [`docs/en/16-ai-for-beginners.md`](docs/en/16-ai-for-beginners.md), then [`docs/en/04-workflow.md`](docs/en/04-workflow.md).
-- Set up [`AGENTS.md`](templates/AGENTS.md) from [`templates/`](templates/).
-- Use [`docs/en/09-checklists.md`](docs/en/09-checklists.md) and [`docs/en/10-antipatterns.md`](docs/en/10-antipatterns.md) as retro checklists.
-- Run a workshop on [`docs/en/08-exercises.md`](docs/en/08-exercises.md) if you want to align practice.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Preserve the welcoming teaching voice, put an example before an abstraction, and update English and Russian together.
 
 ## License
 
-MIT — copy, adapt, and use it freely, in study and at work.
+[MIT](LICENSE) — copy it, adapt it, teach with it, and use it at work.

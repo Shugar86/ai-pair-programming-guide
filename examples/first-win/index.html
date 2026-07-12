@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Первая маленькая страница</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow">Мой первый проект с агентом</p>
+      <h1>Привет!</h1>
+      <p>Напиши своё имя — страница поздоровается с тобой.</p>
+
+      <form id="greeting-form">
+        <label for="name">Имя</label>
+        <input id="name" name="name" autocomplete="name">
+        <button type="submit">Показать приветствие</button>
+      </form>
+
+      <p id="result" class="result" aria-live="polite"></p>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

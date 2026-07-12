@@ -1,171 +1,94 @@
-# 08. Exercises as mini-projects
+# 08. Exercises with a visible result
 
 🌐 **English** · [Русский](../08-exercises.md)
 
-Each exercise is a small project with a measurable result. You don't just read the rules — you test them on your own code.
+You do not need to prove that you are “using AI correctly.” Pick one exercise, get one small result, and stop. The next one can wait until tomorrow.
 
-> **Verdict:** theory only sticks through your hands.
+## 1. Ask it to find, not change — 5 minutes
 
----
+**Open:** [`examples/first-win`](../../examples/first-win/README.md).
 
-## Level: Beginner
-
-### Exercise 1. Minimal diff
-
-**Level:** beginner.  
-**Connection:** the "Minimal diff" principle from [03-principles.md](03-principles.md), the "Build the minimum" step from [04-workflow.md](04-workflow.md), the ["Make it pretty"](10-antipatterns.md) trap from [10-antipatterns.md](10-antipatterns.md).
-
-**Task:** add a "Phone" field to the registration form and save it to the database.
-
-**What to do:**
-1. Ask the agent to make the change.
-2. Read the diff before hitting Accept.
-3. If the agent grabbed extra files — revert and ask it to do only what's needed.
-
-**Expected outcome:** the agent makes exactly one change in one file; you read the diff before accepting and revert everything that went beyond the task. The result — a habit of keeping a session inside one logical edit.
-
-**Success criterion:** exactly one file and one logical edit in the diff. Everything else is a separate task.
-
-**Dialogue:**
+**Tell the agent:**
 
 ```text
-You: Add a phone field to the registration form.
-Agent: [changes the form, the model, the migration, the tests]
-You: Stop. The form and the model only first. The migration and tests — as a separate step.
+Find where the page defines the name field and button, how they look,
+and what happens after the button is pressed. Name the relevant files.
+Change nothing. Use no more than five bullets.
 ```
 
----
+**What you should see:** the agent points to HTML, CSS, and JavaScript, while the files remain unchanged.
 
-### Exercise 2. Plan before code
+**Success:** you can say in your own words where the button text lives and where the greeting happens.
 
-**Level:** beginner.  
-**Connection:** the "Plan first — then code" principle from [03-principles.md](03-principles.md), the "Sketch the path" step from [04-workflow.md](04-workflow.md), the ["Swapping the task's goal"](10-antipatterns.md) trap from [10-antipatterns.md](10-antipatterns.md).
+**If the answer is too difficult:** say, “Explain it to someone seeing these three files for the first time.”
 
-**Task:** add a feedback form to the contacts page.
+## 2. Make one visible edit — 10 minutes
 
-**What to do:**
-1. Forbid the agent from writing code until you agree on a plan.
-2. Agree on a plan of 4–5 steps.
-3. Implement only the first step.
+Follow [lesson 00](00-first-steps.md): change only the button label and refresh the page.
 
-**Expected outcome:** before the first line of code you have an agreed 3–5 step plan, and in the repo — one working commit for the first step only. The result — the reflex "don't code blind."
+**Success:** the browser shows the new text, and the preview, Changes view, or `index.en.html` shows only one replacement. If the agent also changes a color, spacing, or JavaScript, first identify the extra edits and then undo them one at a time.
 
-**Success criterion:** a written plan and one working commit. The plan lives in the session or in `docs/session-notes.md`.
+**What you are practicing:** not typing speed, but the connection between your request, the edit, and what a person sees.
 
-**Dialogue:**
+## 3. Keep a task small — 10 minutes
+
+Start with an intentionally vague request:
 
 ```text
-You: I want a feedback form. First a 5-step plan. I don't allow writing code.
-Agent: 1) add an endpoint, 2) add validation, 3) send email, 4) UI, 5) tests.
-You: Start with the endpoint and validation. The rest — later commits.
+Do not change files yet. Suggest three ways to make this card feel more modern.
+Describe each option in one sentence.
 ```
 
----
-
-## Level: Practitioner
-
-### Exercise 3. Review your own diff
-
-**Level:** practitioner.  
-**Connection:** the "Check everything" principle from [03-principles.md](03-principles.md), the "Test by feel" step from [04-workflow.md](04-workflow.md), the ["Blind trust"](10-antipatterns.md) trap from [10-antipatterns.md](10-antipatterns.md).
-
-**Task:** find the last commit in your project made with an agent.
-
-**What to do:**
-1. Open the commit's diff.
-2. Find 3 things that could be done better: extra code, a strange name, missing tests.
-3. Create a follow-up commit with the fixes.
-
-**Expected outcome:** after the agent's commit you find 3 concrete improvements and make a follow-up commit yourself. The result — your own review as a natural step of the loop, not a formality.
-
-**Success criterion:** three concrete remarks and one follow-up commit.
-
-**Example remarks:**
+Look at the options and choose one thing only: perhaps the wording, button color, or card width. Then say:
 
 ```text
-- The variable name data says nothing.
-- The function does two things: validation and saving.
-- There's no test for an empty email.
+For now, change only the button color. Suggest two calm options,
+but do not edit code until I choose one.
 ```
 
----
-
-### Exercise 4. Write AGENTS.md
-
-**Level:** practitioner.  
-**Connection:** the "Escalate uncertainty" principle from [03-principles.md](03-principles.md), the "Look at what came out" step from [04-workflow.md](04-workflow.md), the ["A dialogue without project context"](10-antipatterns.md) trap from [10-antipatterns.md](10-antipatterns.md).
-
-**Task:** create an `AGENTS.md` for your project.
-
-**What to do:**
-1. Take the template from [`templates/AGENTS.md`](../../templates/AGENTS.md).
-2. Fill in: language, stack, commit rules, prohibitions.
-3. Run one session with the agent following this contract.
-4. After the session, add one remark: what was missing in `AGENTS.md`.
-
-**Expected outcome:** the repo gets a living contract that one real session runs against; afterward one clarification is added. The result — the ability to grow the project's long-term memory instead of copying context into the chat.
-
-**Success criterion:** an `AGENTS.md` file in the repo, one commit following its rules, and one edit to `AGENTS.md` based on the outcome.
-
----
-
-## Level: Senior / Lead
-
-### Exercise 5. Design a module with multi-agent
-
-**Level:** senior/lead.  
-**Connection:** the "Why first — then how" principle from [03-principles.md](03-principles.md), the "Capture the idea" step from [04-workflow.md](04-workflow.md), the ["Swapping the task's goal"](10-antipatterns.md) trap from [10-antipatterns.md](10-antipatterns.md).
-
-**Task:** design a small module — say, a notifications service or a payment handler — using two agents. One agent plays the architect, the other the skeptic.
-
-**What to do:**
-1. Ask the first agent to propose 2–3 architecture options with pros and cons.
-2. Pass those options to the second agent and ask it to find the weak spots.
-3. Choose an approach and record it in an ADR using the template [`templates/ADR-template.md`](../../templates/ADR-template.md).
-4. Only then allow writing code.
-
-**Expected outcome:** before code, an ADR is recorded with the chosen approach, the risks, and the trade-offs; the first implementation is limited to a minimal skeleton. The result — architectural discipline instead of impulsive code.
-
-**Success criterion:** an ADR with the chosen approach and reasoning, and one commit with a minimal implementation.
-
-**Dialogue:**
+Choose one option and finish the exercise:
 
 ```text
-You (to the architect): Propose 3 options for a notifications service: email, push, future channels.
-Agent 1: Option A — separate handlers. Option B — a queue. Option C — a pipeline.
-You (to the skeptic): Here are 3 options. Where's the catch in each?
-Agent 2: A scales poorly. B adds infrastructure. C is over-engineered for the start.
-You: I choose A. Recording it in an ADR. Code — only the basic handler in the next commit.
+I choose the first option. Change only the button color in styles.css.
+Do not change other colors, sizes, or text. Show the changed line and stop.
 ```
 
----
+Refresh the page and press the button again.
 
-## How to use it in a team
+**Success:** the button color changed, the greeting still works, and the edit did not become a redesign of the whole page.
 
-The exercises work not only solo. They're handy to run in a workshop to align the team's style of working with an agent.
+## 4. Fix one real small bug — 25–40 minutes
 
-**Format:** 1–2 hours, 2–3 exercises, a retro at the end.
+This is the next level: it needs Node.js and the integrated terminal. Skip it for now if you have never used a terminal.
 
-**Roles:**
-- Facilitator — usually the lead or the most experienced person on the team. Sets the pace, shows the diff on screen, ties things back to the checklists.
-- Participants — work in "human + agent" pairs in their own editor.
+Open [`examples/fixture`](../../examples/fixture/README.md), then run the commands in its README. `npm run workshop:reset` deliberately restores the bug; red tests at that point are expected, not your mistake.
 
-**Order:**
-1. **Warm-up — 15 min.** Everyone goes through [Exercise 1](#exercise-1-minimal-diff) on a shared test project. The goal — show how to read a diff before accepting.
-2. **Main block — 40–60 min.** Each person picks an exercise at their level: beginners — [Exercise 2](#exercise-2-plan-before-code), practitioners — [Exercise 3](#exercise-3-review-your-own-diff) or [4](#exercise-4-write-agentsmd), seniors — [Exercise 5](#exercise-5-design-a-module-with-multi-agent).
-3. **Retro — 15–20 min.** Discuss three questions:
-   - What worked right away?
-   - Where did the diff or plan drift off?
-   - What do we add to `AGENTS.md` or the team checklists?
+Tell the agent:
 
-**Materials:** keep [09-checklists.md](09-checklists.md) and [10-antipatterns.md](10-antipatterns.md) on screen — when someone's session gets stuck, tie them to a specific item or trap.
+```text
+First run the tests and explain one reason for the failure in plain language.
+Then fix only work/create-order.js. Add no dependencies.
+Done means all tests are green. Show how work/create-order.js now differs
+from before/create-order.js, and name the exact check command.
+```
 
-**Workshop outcome:** everyone leaves with one concrete change to their workflow: one starts reading diffs, another starts writing a plan before code, another starts keeping an `AGENTS.md`.
+**Success:** you saw a failing scenario before the edit and three green tests after it. The final `work/create-order.js` differs from the buggy version only by the needed check. Git may show an empty diff here; that is normal because the repository stores the finished solution.
 
----
+## 5. Introduce the agent to your project — read-only, 15 minutes
 
-## What's next
+Do this after the training examples and only in a separate learning copy or project that your chosen tool is allowed to see. Do not delete or move unfamiliar files just to complete this exercise.
 
-After doing the exercises, return to [03-principles.md](03-principles.md). Note which principles already come automatically and which still need work.
+1. Choose an already prepared copy/folder with no passwords, keys, or customer data. If you are unsure, ask the project owner.
+2. Ask the agent to change nothing and find the README, run command, and tests.
+3. Compare every named command with the project files.
+4. Choose one small future task, but do not start it in this session.
 
-If you want to check yourself before each session — use the checklists in [09-checklists.md](09-checklists.md).
+**Stop:** if the work needs network access, an external tool, a shared database, CI, company data, or production, open the [Advanced Handbook](../../handbook/README.md) first.
+
+When you are ready for the first edit in your own project, start with [project preparation](12-setup.md), then read [safe Git workflow](13-git-github.md) and [using the IDE with the terminal](14-ide-cli-workflow.md).
+
+## If you are teaching a group
+
+Give everyone the same training folder and 20 minutes for exercises 1–2. Compare not speed or prompt count, but three things: what was requested, what changed, and how it was checked.
+
+Next: keep the [pocket checklist](09-checklists.md) nearby.

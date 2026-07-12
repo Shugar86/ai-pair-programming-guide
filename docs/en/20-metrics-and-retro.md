@@ -1,54 +1,24 @@
-# 20. Metrics and retro
+# Team measurement has moved
 
 🌐 **English** · [Русский](../20-metrics-and-retro.md)
 
-AI in a team is a process change. To make it go in the right direction, watch the numbers and regularly discuss what works and what doesn't.
+This page is a compatibility link, not a beginner lesson.
 
----
+An individual developer does not need an “AI productivity score.” Finish a task with clear acceptance criteria, an inspectable diff, exact verification evidence, and an honest handoff.
 
-## Metrics
+The full team-level method now lives in the **Advanced Security & Governance Handbook**:
 
-| Metric | What it shows | How to use it |
-| :-- | :-- | :-- |
-| **Time from task to PR** | Whether the agent speeds up the cycle or adds edits. | Compare periods before and after adopting the agent. A rise — a signal to look into it. |
-| **Rollbacks and bugs after agent edits** | The quality of the code coming out of sessions. | Regressions shouldn't grow. If they do — check the checklists and prompts. |
-| **Subjective load** | How tired the team is from context switching and checking the agent. | Run a survey every two weeks: "how much did the agent ease or complicate the work?" |
-| **Review cycles** | How many iterations a PR needs to get approved. | If agent code goes through more rounds — look at prompt and checklist quality. |
+- [Measurement and retrospectives](../../handbook/en/governance/measurement-and-retrospectives.md)
+- [Rollout and quality gates](../../handbook/en/governance/rollout-and-quality-gates.md)
+- [Canonical T0–T3 tiers](../../handbook/en/start-here.md#classify-the-task-once)
 
-Don't gather metrics for the sake of metrics. Four or five indicators the team is willing to discuss are enough.
+Use it when a team must decide whether to expand, change, restrict, or stop an agent-assisted workflow. It covers credible baselines, comparable task segments, delivery and quality, DORA and SPACE, security, total cost, non-punitive telemetry, and retrospectives as experiments.
 
----
+## What everyone should know
 
-## The retro format
+- Do not rank individuals by prompts, tokens, generated lines, commits, suggestion acceptance, or hours online.
+- Faster generation is not improvement if review, rework, defects, incidents, or cognitive load increase.
+- Compare comparable work and show uncertainty; do not claim causality from a simple before/after chart.
+- Measure outcomes for a team and service, with privacy, access and retention rules for telemetry.
 
-Run a retro every 2–4 weeks for the first six months, then — on signals.
-
-### How the retro goes
-
-1. **Facts.** Gather the metrics for the period.
-2. **Patterns.** What repeated? What helped, what got in the way?
-3. **Rules.** What to add or change in `AGENTS.md` and the checklists?
-4. **Actions.** Who makes the changes, and when?
-
-### Questions for the team
-
-- Where did the agent really speed up a task, and where did it slow it down?
-- Which bugs or rollbacks happened most often?
-- What moment of working with the agent was the most annoying?
-- What did we recently send the agent that we'd better not have?
-- Which rule is worth adding to `AGENTS.md` after these two weeks?
-
-The answers turn into concrete rules, instead of staying up in the air.
-
----
-
-Related sections:
-
-- Checklists for accepting code and for the retro — in [09-checklists.md](09-checklists.md).
-- The senior playbook: roles, context, and system review — in [18-senior-playbook.md](18-senior-playbook.md).
-
----
-
-Previous step: security and policy — [19-security-and-policy.md](19-security-and-policy.md).
-
-Back to the start — [README.md](../../README.md) or [03-principles.md](03-principles.md).
+Return to the [guide map](../../README.md) or open the [Handbook map](../../handbook/README.md).

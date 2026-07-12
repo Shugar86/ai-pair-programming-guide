@@ -1,79 +1,46 @@
-# Example: refactoring in Claude Code
+# Refactor: stop after the first edits
 
 🌐 **English** · [Русский](../../07-examples/claude-refactor.md)
 
-**Verdict:** refactoring without tests is roulette.
+We enter **after-first-edits**: the agent has already extracted similar validation from three handlers into `validate_payload`. The code is shorter, but a payment test is red because only that path had an additional `strict` rule.
 
-**Environment:** Claude Code (terminal)  
-**Task:** Extract repeated validation logic from three handlers into a separate function.
+This story teaches one skill: **capture old behavior before continuing the refactor**.
 
----
-
-## 1. Define the task
+## Short dialogue
 
 ```text
-You: Three handlers duplicate the input check. Extract it into a separate function.
-     Don't change the validation logic — just move it.
-     Use the name validate_payload, because it's not only users being validated.
+Agent: I will add strict to the shared helper to make the test green again.
+
+You: Stop. Make no more edits yet. Show the current diff and the three handlers'
+     differences in responses, errors, and side effects.
+
+Agent: Payment rejects one additional case; the other two paths accept it.
+
+You: First add a characterization test for that difference and run it against
+     the pre-refactor version. Then extract only the behavior that is truly shared.
 ```
 
-## 2. Agree on a plan
+If the first edits are already in the working tree, do not destroy them with `reset --hard`. Save the diff and inspect original behavior in a clean worktree or at the starting commit. Then redo the extraction so that `strict` remains with the payment handler.
 
-```text
-Agent: Plan:
-1. Find the three handlers with duplicated validation.
-2. Create a validate_payload function in validators.py.
-3. Replace the duplicated code with a call to validate_payload.
-4. Run the tests.
+## What you will see
 
-You: OK. If there are no tests for this validation — add one minimal test.
-```
+- the new test is green against both the original code and the final refactor;
+- the two ordinary paths preserve their responses;
+- payment preserves its additional rejection;
+- error text/types, logging, call order, and other side effects do not change;
+- the helper contains shared mechanics but no payment policy.
 
-## 3. Implementation and the dead end
+## If you see something else
 
-The agent shows the diff. You notice the function is named validate_user_input, even though orders and payments are validated too.
+- **The test is green only after the refactor.** It may encode new rather than old behavior; run it against the starting version first.
+- **The helper gained a `strict` flag.** The difference may have been extracted with the shared code. Return policy to the path that owns it.
+- **The agent also fixed behavior.** Split the work: a refactor preserves behavior; a feature/fix gets separate criteria and a separate diff.
+- **The old suite is green but there are no new tests.** That is insufficient; the special branch may never have been covered.
 
-```text
-You: Rename it to validate_payload, as we agreed.
-Agent: [renames it]
-```
+## What “characterization test” means here
 
-The agent runs the tests. One fails.
+It is a test that **records observable behavior before structural change**, even when the design is imperfect. It need not live forever and it does not excuse bugs; in this story it prevents a real difference between paths from disappearing by accident.
 
-```text
-Agent: pytest tests/
-Agent: FAILED tests/handlers/test_payment.py::test_missing_field
-Agent: Error: validate_payload doesn't accept the optional strict parameter that was in one of the handlers.
-You: Restore the old call in the payment handler and keep strict in place. Move only the common part.
-Agent: [restores the strict logic in the payment handler]
-```
+This is an after-first-edits teaching reconstruction, not a transcript or runnable fixture.
 
-## 4. Verification
-
-```text
-Agent: pytest tests/
-Agent: All tests passed.
-You: [reviews the diff] Good. Make sure the behavior in all three handlers is unchanged.
-Agent: [runs the tests again and shows the output]
-```
-
-## 5. Commit
-
-```bash
-git add app/validators.py app/handlers/
-git commit -m "refactor: extract validate_payload helper"
-```
-
-## 6. Reflection
-
-- Worked: the "just move it" constraint held the scope. Naming the function up front saved one edit cycle.
-- Dead end: the optional strict parameter turned out to be in only one handler. The agent tried to unify what can't be unified.
-- Could be better: show the agent example calls from all three handlers up front, so it sees the differences.
-
-## Takeaway
-
-Refactoring isn't about perfect symmetry — it's about preserving behavior. If different paths have the right to differ — say so explicitly. Claude fixes direction well after concrete feedback.
-
-Which patterns worked here — see [`06-prompt-patterns.md`](../06-prompt-patterns.md).
-
-Next example: fixing a bug in Kimi Code — [`kimi-bugfix.md`](kimi-bugfix.md).
+Next, an advanced story: [the CI trust boundary](infra-ci.md).

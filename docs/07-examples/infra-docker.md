@@ -1,104 +1,58 @@
-# Пример: Docker для Python + Node приложения
+# Advanced: секрет, которого «нет» в контейнере
 
 🌐 [English](../en/07-examples/infra-docker.md) · **Русский**
 
-**Вердикт:** Docker-образ проверяешь не глазами, а `docker build` и `docker run`.
+Контейнер запущен, `find / -name .env` ничего не нашёл. Команда считает образ безопасным — пока `docker history` не показывает token из старого build step. Файл исчез из final filesystem, но данные остались в artifact.
 
-**Среда:** Kimi Code (CLI)  
-**Задача:** Собрать `Dockerfile` для приложения: FastAPI (backend) и Vite/React (frontend) в одном репозитории. Образ должен быть компактным, без `.env` и секретов.
+Навык этой истории: **проверять отсутствие секрета во всём образе, а не только в запущенном контейнере**.
 
----
+> Это advanced-сценарий. До сборки company image или передачи registry credentials откройте [Advanced Security & Governance Handbook](../../handbook/README.ru.md). Ниже — учебная реконструкция: Docker fixture, собранного image и замеров размера здесь нет.
 
-## 1. Определяем задачу
-
-```text
-Ты: Нужен Dockerfile для нашего приложения. Внутри:
-     - backend на FastAPI, папка backend/, зависимости в backend/requirements.txt;
-     - frontend на Vite + React, папка frontend/, собирается через npm run build;
-     - в проде фронт отдаётся через nginx, бэкенд — отдельный процесс.
-     Пока сделай один образ: nginx раздаёт статику и проксирует /api на uvicorn.
-     Multi-stage, никаких .env внутри образа, финальный слой — slim.
-```
-
-## 2. Согласуем план
+## Короткий диалог
 
 ```text
-Агент: План:
-1. Изучить структуру backend/ и frontend/.
-2. Написать Dockerfile с тремя стадиями:
-   - build-node — собрать фронт;
-   - build-python — установить зависимости бэкенда;
-   - runtime — slim-образ с nginx, uvicorn и собранной статикой.
-3. Добавить .dockerignore, чтобы исключить .env, node_modules, __pycache__.
-4. Проверить сборку и запуск контейнера.
+Ты: Изучи manifests, lockfiles и production deployment model. Пока не собирай.
+    Покажи, что попадёт в build context, какие stages нужны и где появляются secrets.
 
-Ты: Ок. Не клади .env и не хардкодь секреты. Порт наружу — 80.
+Агент: Добавлю .env в .dockerignore и после сборки проверю final container.
+
+Ты: Этого мало. Не передавай secrets через ARG/ENV. Для build-time доступа
+    используй secret mount. Проверь history, image config и layers, затем runtime.
 ```
 
-## 3. Реализация и тупик
+До написания Dockerfile отдельно реши, действительно ли nginx и API должны жить в одном image/process model. Один контейнер — не автоматическая цель.
 
-Агент показывает первый diff. Ты замечаешь, что `.env` не попал в `.dockerignore`, а в финальном образе лежит `backend/.env`.
+## Что должно быть в решении
 
-```text
-Ты: Убери .env из образа. И добавь .env в .dockerignore.
-Агент: [добавляет .env в .dockerignore и удаляет backend/.env из копирования]
-```
+| Область | Проверяемое правило |
+| :-- | :-- |
+| Build context | `.dockerignore` исключает `.env*`, VCS metadata, credentials, caches и локальные artifacts. Проверь фактически отправляемый context, а не только текст файла. |
+| Зависимости | Сборка следует lockfiles. Build-time secrets передаются через BuildKit secret mounts, не через `ARG` или `ENV`. |
+| Stages | Final stage получает только runtime artifacts; build tools и dev-зависимости в него не копируются. |
+| Base image | Используется проверенный digest и контролируемый процесс обновления, а не навсегда забытый tag/digest. |
+| Runtime | Процесс работает не от root; image config не содержит secrets; ports, entrypoint и health/readiness соответствуют deployment model. |
+| Supply chain | Команда сохраняет SBOM и проверяет vulnerabilities/secrets одобренным scanner по зафиксированной policy. |
 
-Агент переписывает Dockerfile, но теперь он копирует весь `frontend/node_modules` в финальный образ — одна стадия вместо multi-stage.
+## Что ты увидишь
 
-```text
-Ты: Это не multi-stage. Финальный образ должен получать только dist/ фронта и код бэкенда без dev-зависимостей.
-Агент: [переделывает на build-node + build-python + runtime]
-```
+- сборка завершается из чистого checkout без локального `.env`;
+- `docker history --no-trunc` и `docker image inspect` не раскрывают credentials в commands, environment или config;
+- послойный анализ не находит удалённый позднее secret-файл;
+- runtime запускается от ожидаемого non-root user и отвечает на health/readiness probe;
+- отчёты SBOM/scan привязаны к точному image digest.
 
-Агент запускает сборку. Образ собирается, но размер 1.4 ГБ.
+Размер не сравнивай с выдуманной целью. Если он важен, зафиксируй команду, digest и фактическое значение.
 
-```text
-Ты: Почему так много?
-Агент: В runtime-стадии используется python:3.11, не slim.
-Ты: Переведи runtime на python:3.11-slim и не забудь nginx.
-Агент: [использует slim, устанавливает nginx, копирует конфиг]
-```
+## Если получилось иначе
 
-## 4. Проверка
+- **Secret был в `ARG` или `RUN echo ...`.** Считай его раскрытым, удали из истории сборки, ротируй credential и перейди на secret mount.
+- **`.env` нет в final container, но он был в build context.** Исправь `.dockerignore`, очисти небезопасный cache/artifact и пересобери с новым credential при возможной утечке.
+- **Scanner зелёный, но policy неизвестна.** Зафиксируй tool/version, базы, severity threshold и исключения; слово «зелёный» без них непроверяемо.
+- **Final image работает только от root.** Исправь ownership, writable paths и пользователя; не маскируй проблему privileged runtime.
+- **Base digest устарел.** Обнови его через review и повтори build/test/scan, а не снимай pinning.
 
-```text
-Агент: docker build -t myapp:latest .
-Агент: docker images myapp:latest
-Агент: REPOSITORY   TAG       SIZE
-       myapp        latest    287MB
+## Термины после проверки
 
-Ты: Хорошо. Теперь запусти и проверь /api/health и главную.
-Агент: docker run -d -p 8080:80 --name myapp-test myapp:latest
-Агент: curl -s http://localhost:8080/api/health
-Агент: {"status":"ok"}
-Агент: curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/
-Агент: 200
+Docker image состоит из **layers**; удаление файла в позднем layer не стирает его байты из раннего. `docker history` показывает команды сборки, а `docker image inspect` — итоговую config. **BuildKit secret mount** делает credential доступным конкретному build step без записи в layer по штатному механизму. **SBOM** перечисляет компоненты образа; digest однозначно указывает на проверенный artifact.
 
-Ты: Проверь, что внутри контейнера нет .env.
-Агент: docker exec myapp-test find / -name ".env" 2>/dev/null
-Агент: [пустой вывод]
-```
-
-## 5. Коммит
-
-```bash
-git add Dockerfile .dockerignore nginx.conf
-git commit -m "infra: add multi-stage Dockerfile for Python + Node app"
-```
-
-## 6. Рефлексия
-
-- Сработало: явное ограничение «без .env и секретов» помогло поймать утечку на раннем этапе.
-- Первый тупик: агент забыл про `.dockerignore` и тащил `.env` в контекст сборки. `.dockerignore` — обязательная пара к Dockerfile.
-- Второй тупик: первая версия не была multi-stage. Нужно было сразу сказать «три стадии», а не надеяться, что агент сам угадает.
-- Третий тупик: образ раздулся из-за не-slim базы. Размер — тоже проверка; 1.4 ГБ это сигнал, что что-то лишнее.
-- Можно лучше: сразу показать структуру папок и пример `nginx.conf`, чтобы агент не придумывал маршруты.
-
-## Мини-вывод
-
-Docker с агентом — это не про «сгенерируй Dockerfile и забудь». Образ нужно собрать, запустить и залезть внутрь. Multi-stage и `.dockerignore` стоит озвучивать заранее, потому что агент часто пишет «работающий» образ, который тянет за собой половину окружения разработки.
-
-Какие паттерны здесь работали — см. [`06-prompt-patterns.md`](../06-prompt-patterns.md).
-
-Следующий пример: добавление CI/CD — [`infra-ci.md`](infra-ci.md).
+Дальше: [CI как граница доверия](infra-ci.md).

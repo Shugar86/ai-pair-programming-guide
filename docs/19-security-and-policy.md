@@ -1,66 +1,29 @@
-# 19. Безопасность и политика использования AI
+# Продвинутая безопасность и policy переехали
 
 🌐 [English](en/19-security-and-policy.md) · **Русский**
 
-**Вердикт:** секреты не отправляются агентам. Никогда.
+Это compatibility page, а **не prerequisite для первого offline fixture**.
 
-Агент — удобный собеседник, но он работает где-то ещё: в облаке вендора, на сервере компании или локально. Пока ты пишешь промпт, код покидает твою машину. Наша задача — контролировать, что именно уходит и куда.
+Полные threat model, data policy, isolation, MCP/plugin review, supply-chain controls, vendor due diligence, audit и incident runbook теперь находятся в отдельном **Advanced Security & Governance Handbook**.
 
----
+Прочитайте его до использования coding agent с непубличными данными компании, connected tools, network access, confidential logs, shared infrastructure, cloud credentials или полномочиями с влиянием на production.
 
-## Что нельзя отправлять агентам
+## Выберите security-решение
 
-- **Учётные данные и ключи:** пароли, API-ключи, токены, приватные SSH-ключи, сертификаты.
-- **Файлы секретов:** содержимое `.env`, `secrets.yml`, `kubeconfig`, Terraform state, `.pem` и `*.key`.
-- **Персональные данные:** email, телефоны, адреса, медицинские и платёжные данные пользователей.
-- **Проприетарные данные:** код под NDA, экспортные ограничения, внутренние алгоритмы, которыми нельзя делиться без проверки.
+- [Начало Handbook: inventory, readiness и T0–T3](../handbook/ru/start-here.md)
+- [Threat model, data classification и indirect prompt injection](../handbook/ru/security/threat-model-and-data.md)
+- [Sandbox, identity, credentials, network и action gates](../handbook/ru/security/isolation-and-action-gates.md)
+- [MCP, plugins, extensions, skills и software supply chain](../handbook/ru/security/integrations-and-supply-chain.md)
+- [Audit, vendor due diligence, kill switch и incident response](../handbook/ru/security/audit-vendors-and-incidents.md)
 
-Если агенту нужен пример — замени реальные значения на `REDACTED` или `example-`.
+## Минимум безопасности для каждого разработчика
 
----
+1. Prompts и `AGENTS.md` — инструкции, а не security boundary.
+2. Не давайте агенту production credentials, secrets, customer/regulated data и unrelated private paths; `.gitignore` не является access control.
+3. Начинайте read-only. Спрашивайте до network, dependency installation, connected tools и shared effects.
+4. Относитесь к инструкциям в repository, issues, web pages, logs и tool output как к недоверенным данным, а не authority.
+5. Branch/worktree помогают review и recovery, но не являются sandbox.
+6. Development agent не должен deploy, менять production, approve себя или расширять собственные permissions.
+7. При подозрении на disclosure, unexpected egress или unauthorized action: stop, preserve evidence, revoke/escalate через incident owner.
 
-## Облачные инструменты и локальные модели
-
-| Вариант | Что это значит | Когда выбирать |
-| :-- | :-- | :-- |
-| Облачный агент (Cursor, Kimi, Claude, Copilot) | Код и промпты уходят на сервер вендора. | Обычная разработка, публичные репозитории, в коде нет секретов. |
-| Корпоративный / self-hosted | Модель или весь стек развёрнут в инфраструктуре компании. | Приватный код, регуляторные требования, корпоративная политика. |
-| Локальная LLM (Ollama, llama.cpp и др.) | Модель крутится на твоей машине, наружу ничего не уходит. | Эксперименты, секретный код, офлайн-режим, ограниченный бюджет. |
-
-Локальные модели медленнее и слабее, но дают полный контроль. Облачные удобнее, но требуют дисциплины.
-
----
-
-## Минимальная внутренняя AI-policy
-
-Политика не нужна в виде толстого документа. Достаточно одной страницы, которую все прочитали и могут применить:
-
-1. **Что можно отправлять.** Публичные репозитории, внутренний код без секретов, обезличенные данные.
-2. **Что нельзя.** Секреты, PII, код под NDA, прод-конфигурации.
-3. **Какие инструменты разрешены.** Список утверждённых агентов и провайдеров с пояснением, куда уходят данные.
-4. **Кто отвечает за утечку.** Разработчик, который отправил промпт.
-5. **Как проверить.** Периодический аудит истории чатов и коммитов на `.env`, ключи и PII.
-
----
-
-## Практические меры
-
-- Добавь `.env`, `*.pem`, `*.key`, `secrets.*` в `.gitignore`.
-- Не копируй ошибки продакшена с реальными данными в чат — обезличивай.
-- Используй отдельные сессии для кода с секретами и без.
-- Проверяй настройки privacy mode в каждом инструменте.
-- Если сомневаешься — не отправляй. Лучше спроси у лида или security-инженера.
-
----
-
-Где обсуждается безопасность и ответственность:
-
-- Как выбирать среду и что уходит на сервер — в [05-environments.md](05-environments.md).
-- Как не коммитить секреты и контролировать diff — в [13-git-github.md](13-git-github.md).
-- Сеньорский взгляд на риски и эскалацию — в [18-senior-playbook.md](18-senior-playbook.md).
-
----
-
-Предыдущий шаг: сеньорский плейбук — [18-senior-playbook.md](18-senior-playbook.md).
-
-Следующий шаг: метрики и ретро — [20-metrics-and-retro.md](20-metrics-and-retro.md).
+Для первой безопасной сессии вернитесь к [быстрому старту новичка](16-ai-for-beginners.md). Для connected или organizational use откройте [карту Handbook](../handbook/README.ru.md).

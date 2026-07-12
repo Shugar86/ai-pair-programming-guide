@@ -1,265 +1,145 @@
-# 06. Prompts as creative briefs
+# 06. Chat cheat sheet
 
 🌐 **English** · [Русский](../06-prompt-patterns.md)
 
-**Verdict:** a good prompt is a short brief, not an incantation.
+This is a cheat sheet, not the next lecture. **Do not read it from start to finish.** Choose the situation happening to you now, copy the phrase, and replace the text in square brackets.
 
-A good prompt isn't a magic word, it's a short brief. You tell the agent: what I want, in what form, what the constraints are. The more precise the brief, the less rework.
+For your first sessions, the sections “When you want a small edit,” “When the answer is too complicated,” and “When the agent proposes too much” will usually be enough.
 
----
+## When you do not know where to start
 
-## A classification of patterns
+~~~text
+This is my first time in this project.
+Do not change anything.
+Show no more than three files related to [the result I care about].
+Explain the role of each in one plain sentence.
+~~~
 
-Each pattern below belongs to one of five classes. This helps you quickly pick what to use for the task at hand.
+Expected result: instead of a large edit, you get a small map of the project. Check that the named files exist, then open the first one.
 
-| Class | When to use | Patterns | Where it's used |
-| :-- | :-- | :-- | :-- |
-| **Plan → Code** | The task touches several files or there are several solution paths. | 1. Plan first, 4. Three options, 5. Break into steps | [03-principles.md](03-principles.md), [04-workflow.md](04-workflow.md) |
-| **Refactoring** | You need to change the code's structure without changing behavior, or make a pinpoint edit. | 2. Pinpoint edit | [10-antipatterns.md](10-antipatterns.md), [11-advanced-scenarios.md](11-advanced-scenarios.md), [18-senior-playbook.md](18-senior-playbook.md) |
-| **Diagnostics / Debug** | Something broke; you need to find the cause and test hypotheses. | 6. Stop and hypothesize | [04-workflow.md](04-workflow.md), [10-antipatterns.md](10-antipatterns.md), [15-troubleshooting.md](15-troubleshooting.md) |
-| **Review** | You want to check a diff, find bugs, or assess quality. | 3. Show the diff before applying, 7. Review as a request | [04-workflow.md](04-workflow.md), [09-checklists.md](09-checklists.md), [18-senior-playbook.md](18-senior-playbook.md) |
-| **Documentation / ADR** | You need to record a decision, explain an approach, or hand off knowledge. | 8. Verdict first | [11-advanced-scenarios.md](11-advanced-scenarios.md), [18-senior-playbook.md](18-senior-playbook.md) |
+If even the goal is unclear:
 
----
+~~~text
+I do not know the exact task yet.
+Ask me one question that will help choose a small, visible result.
+Do not change files.
+~~~
 
-## 1. Plan first
+## When you want a small edit
 
-**Class:** Plan → Code  
-**Where it's used:** the "plan first — then code" principle in [03-principles.md](03-principles.md), the "Sketch the path" step in [04-workflow.md](04-workflow.md).
+~~~text
+I want to see: [a visible result].
+May change: [a file or part of the page].
+Do not change: [an important boundary].
+I will check by: [a simple action].
 
-**When to use.** The task touches more than two files or there are several solution paths.
+Make only this edit, show the changes, and stop.
+~~~
 
-**Example.**
+Expected result: the agent repeats or completes one understandable task, then stops. An obvious replacement does not need a long separate plan.
 
-```text
-I want to add pagination to the orders list.
-First propose a plan in 3–5 steps. Don't write code until we agree on the plan.
-```
+## When the answer is too complicated
 
-**Why it works.** The agent fixes the structure before going into details. You catch extra scope before the first diff.
+~~~text
+I lost the thread.
+Start with three short points and use this file as the example.
+Do not add new terms yet.
+Do not change files.
+~~~
 
----
+Expected result: a short explanation you can compare with the open file. Asking for simpler language is a normal part of the work.
 
-## 2. Pinpoint edit
+You can make the question even more specific:
 
-**Class:** Refactoring  
-**Where it's used:** the "make it pretty without boundaries" anti-pattern in [10-antipatterns.md](10-antipatterns.md), legacy refactoring in [11-advanced-scenarios.md](11-advanced-scenarios.md) and [18-senior-playbook.md](18-senior-playbook.md).
+~~~text
+Show one line you mean and explain it in ordinary language.
+~~~
 
-**When to use.** You need to fix a specific thing without touching neighboring code.
+## When the agent proposes too much
 
-**Example.**
+~~~text
+Stop. Return to my visible result.
+Which suggestions are required for it, and which are “while we're here” improvements?
+Do not make new edits yet.
+~~~
 
-```text
-Make the minimal change that fixes the email validation.
-Don't touch neighboring code and don't add anything "for the future."
-```
+Expected result: the agent separates needed work from extra ideas. Then choose the smallest complete option:
 
-**Why it works.** The "only this edit" constraint keeps the agent from refactoring that no one asked for.
+~~~text
+Make only the required change, then stop.
+Keep the other ideas in a separate list.
+~~~
 
----
+## When something breaks
 
-## 3. Show the diff before applying
+~~~text
+Stop; do not make new edits yet.
+I expected to see: [your expectation].
+Instead, I see: [what happened].
+Explain this in plain language and suggest one small check of a possible cause.
+~~~
 
-**Class:** Review  
-**Where it's used:** the "Test by feel" step in [04-workflow.md](04-workflow.md), the checklists in [09-checklists.md](09-checklists.md), system review in [18-senior-playbook.md](18-senior-playbook.md).
+Expected result: one understandable way to learn more, not several random fixes at once.
 
-**When to use.** You're not sure the agent will get the task on the first try and you want to check the direction.
+If the answer contains an unfamiliar command, ask:
 
-**Example.**
+~~~text
+Do not run that command yet.
+Explain what it will do and which files it may change.
+~~~
 
-```text
-Apply the change, but first briefly explain what exactly will change and why.
-```
+## When you want to check an edit
 
-You can specify the level:
+~~~text
+Do not change anything else.
+Show me:
+1. exactly what changed;
+2. what you actually checked;
+3. what I should still check myself.
+~~~
 
-```text
-Explain at the level of "what the user will see" and "what changes in the data."
-```
+Expected result: facts separated from assumptions. If the agent says “tests passed,” you can ask for the exact command and its result.
 
-**Why it works.** The agent has to think the edit through out loud. You catch strange decisions before the commit.
+For a visible edit, add:
 
----
+~~~text
+Give me a short manual browser check.
+~~~
 
-## 4. Three options
+## When it is time to finish
 
-**Class:** Plan → Code  
-**Where it's used:** the "why first — then how" principle in [03-principles.md](03-principles.md), service design in [04-workflow.md](04-workflow.md).
+~~~text
+Summarize in three lines:
+- changed;
+- checked;
+- not checked.
+Do not suggest new improvements in this message.
+~~~
 
-**When to use.** There are several equal paths and you want to choose deliberately.
+Expected result: an honest stopping point for the current task. You can always begin a new idea separately instead of mixing it into an edit you have already checked.
 
-**Example.**
+## When you simply need to stop
 
-```text
-We have a problem: orders are slow with a large list.
-Propose 3 solution options with pros and cons.
-I'll choose, and then we'll write code.
-```
+~~~text
+Stop. Do not change or run anything else.
+Briefly list the changes already made.
+~~~
 
-**Why it works.** The agent stops pushing a single solution. You keep control of the choice.
+That sentence is enough. You do not need to justify your refusal, argue, or compose a perfect new request.
 
----
+If you do not understand the changes, keep the preview, Changes view, or file open and ask the agent to explain one line at a time. In a real work project, you can also involve someone more experienced—that is a normal check, not a failure.
 
-## 5. Break into steps
+## If a ready-made phrase does not work
 
-**Class:** Plan → Code  
-**Where it's used:** breaking up large tasks in [04-workflow.md](04-workflow.md), the KISS principle and minimal diff in [03-principles.md](03-principles.md).
+- Add an exact file path or an example of what you want to see.
+- Ask the agent to ask only one question.
+- Return to the last point where the conversation was clear.
+- If the agent keeps acting after “stop,” cancel the action in the IDE and inspect the edited files.
 
-**When to use.** A vague task like "build the project," or one too big for a single session.
+> **For later.** Libraries, versions, access, and important work changes are covered in the separate [advanced handbook](../../handbook/README.md). You do not need it for the first practice page.
 
-**Example.**
-
-```text
-The task is too big: rewrite the billing module.
-Break it into 3–5 small subtasks. Let's start with the first one.
-```
-
-**Why it works.** An abstraction turns into a queue of concrete actions. Each step can be checked separately.
-
----
-
-## 6. Stop and hypothesize
-
-**Class:** Diagnostics / Debug  
-**Where it's used:** diagnostics in [04-workflow.md](04-workflow.md), ignoring tests in [10-antipatterns.md](10-antipatterns.md), error analysis in [15-troubleshooting.md](15-troubleshooting.md).
-
-**When to use.** You're both circling the problem and nothing works.
-
-**Example.**
-
-```text
-We're stuck on the service crashing under large data volumes.
-What do we know for sure, and where is the uncertainty? Which 3 hypotheses are worth testing?
-```
-
-**Why it works.** The trial-and-error stops. You move to checking facts instead of guessing.
-
----
-
-## 7. Review as a request
-
-**Class:** Review  
-**Where it's used:** acceptance checklists in [09-checklists.md](09-checklists.md), system review in [18-senior-playbook.md](18-senior-playbook.md), the "check everything" principle in [03-principles.md](03-principles.md).
-
-**When to use.** Code is already written — by you or the agent — and you want to find blind spots.
-
-**Example.**
-
-```text
-Review this code. Find:
-1. Bugs and edge cases.
-2. Unnecessary complexity.
-3. Violations of minimal diff.
-4. Security: hardcoding, leaks, open dependencies.
-```
-
-You can add context:
-
-```text
-Imagine this is production code in a banking app. Be strict.
-```
-
-**Why it works.** The agent looks at the code with fresh eyes and catches what you missed from being too close to the task.
+Choose one phrase you may need today and keep it nearby. That is enough: good work begins with an understandable next step, not a perfect request.
 
 ---
 
-## 8. Verdict first
-
-**Class:** Documentation / ADR  
-**Where it's used:** recording decisions in [11-advanced-scenarios.md](11-advanced-scenarios.md), designing with the agent in [18-senior-playbook.md](18-senior-playbook.md).
-
-**When to use.** The agent writes a long intro and you need a short answer.
-
-**Example.**
-
-```text
-Give a short answer in the first sentence, then explain the details.
-```
-
-**Why it works.** The format forces the agent to state the gist first and unfold it after. It saves time during quick checks and helps record decisions in an ADR.
-
----
-
-## How to combine them
-
-The patterns stack with each other. Don't pick one — assemble a brief from two or three.
-
-Example for a small feature:
-
-```text
-I want to add sorting of orders by date.
-First propose a plan in 3 steps.
-Then implement only the first step.
-Before applying, explain what will change.
-```
-
-Example for a complex bug hunt:
-
-```text
-We're stuck on the service crashing under large data volumes.
-Break the diagnostics task into subtasks.
-Then propose 3 hypotheses and a plan to test each.
-Give the verdict in the first sentence.
-```
-
-Order matters: first the task framing, then the constraints, then the answer format.
-
----
-
-## Recipes by stack
-
-If you don't want to assemble a prompt from scratch — take a ready-made brief for your stack. Each recipe has: a role, a reference to `AGENTS.md`, and a first prompt.
-
-### Next.js / frontend
-
-**Role:** frontend implementer. Writes UI and client logic per the plan, doesn't go into the backend.
-
-**AGENTS.md:** template — [`templates/AGENTS.md`](../../templates/AGENTS.md), fill in the stack sections (Next.js, React, Tailwind, tests) and rules.
-
-**First prompt:**
-
-```text
-We have a Next.js 14 project with TypeScript and Tailwind.
-We need to add sorting of orders by date in the table on the /orders page.
-First read AGENTS.md.
-Propose a 3-step plan: API endpoint, table component, UI button.
-Don't touch other pages and don't add new dependencies without agreement.
-```
-
-### Python backend
-
-**Role:** backend implementer. Builds endpoints, services, and tests; doesn't touch the frontend.
-
-**AGENTS.md:** template — [`templates/AGENTS.md`](../../templates/AGENTS.md), fill in the stack (FastAPI/Django, PostgreSQL, pytest, ruff/mypy).
-
-**First prompt:**
-
-```text
-We have FastAPI + PostgreSQL, tests on pytest.
-We need to add an endpoint to export orders to CSV.
-First read AGENTS.md.
-Propose a 3-step plan: repository, endpoint with a streaming response, tests.
-No pandas and no writing files to disk. Don't change the contracts of other endpoints.
-```
-
-### Infra / DevOps
-
-**Role:** infrastructure engineer. Edits Docker, CI/CD, configuration — plan first, then the minimal change.
-
-**AGENTS.md:** template — [`templates/AGENTS.md`](../../templates/AGENTS.md), fill in the stack (Docker, GitHub Actions, Terraform/Compose, prod environment).
-
-**First prompt:**
-
-```text
-We have Docker Compose for local dev and GitHub Actions for CI.
-We need to add a healthcheck for the API service.
-First read AGENTS.md and docker-compose.yml.
-Propose a 3-step plan: Dockerfile healthcheck, compose depends_on condition, a CI check step.
-Don't change the prod configuration and don't touch secrets.
-```
-
----
-
-Previous step: how to choose an environment — [`05-environments.md`](05-environments.md).
-
-Next step: see how the templates work in real sessions — [`07-examples/`](07-examples/).
+← [04. A small complete cycle](04-workflow.md) · [07. Session examples](07-examples/) →

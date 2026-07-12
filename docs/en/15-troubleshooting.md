@@ -1,253 +1,166 @@
-# 15. What to do when things break
+# 15. Troubleshooting and recovery
 
 🌐 **English** · [Русский](../15-troubleshooting.md)
 
-Something will always break. Work the checklist — calmly, step by step.
+> **Lost during a first lesson?** Stop edits, keep the Changes view open, and ask: “In four bullets, what did we want, what changed, what was checked, and what is one safe next step? Change nothing.” If that is enough, you can skip the rest of this reference chapter.
 
----
+Troubleshooting is an evidence loop: reproduce, observe, form a hypothesis, change one thing, and verify. An agent can accelerate each step, but additional guesses do not become evidence merely because they are generated quickly.
 
-## Before you panic
+> **Outcome:** preserve work and logs, distinguish baseline failures from new regressions, and recover with the narrowest reversible action.
 
-1. Re-read the error. Often the first two lines say what's wrong.
-2. Google the first 1–2 lines of the error. Most likely someone has already solved it.
-3. Copy the error and ask the agent: "Here's the error. What does it mean and how do I fix it?"
-4. If you've spent more than 30 minutes with no progress — call a human.
+← [14. Choosing an interface](14-ide-cli-workflow.md) · [16. Beginner quick start](16-ai-for-beginners.md) →
 
-**Dialogue: decoding an error**
+## The diagnostic loop
+
+1. **Protect current work.** Inspect Git state and record the base commit.
+2. **Reproduce exactly.** Run the smallest command that demonstrates the problem.
+3. **Capture evidence.** Command, working directory, exit code, relevant output, versions.
+4. **Redact before sharing.** Remove credentials, tokens, personal data, internal URLs, and production payloads.
+5. **Separate facts from hypotheses.** Write down what was observed and what is merely suspected.
+6. **Test one hypothesis.** Make one reversible change or run one discriminating check.
+7. **Verify and restore.** Confirm the original symptom and relevant regression checks.
+
+Useful baseline:
+
+```bash
+git status --short
+git rev-parse --short HEAD
+git diff
+git diff --staged
+```
+
+Do not start recovery with a destructive command.
+
+## Ask the agent for diagnosis, not random fixes
 
 ```text
-You:   Here's the error: `ModuleNotFoundError: No module named 'flask'`. What does it mean?
-Agent: Python can't find the Flask library. Most likely it isn't installed in the current environment.
-You:   How do I fix it?
-Agent: Run `pip install flask` or `pip install -r requirements.txt` if a dependency list already exists.
+Do not edit files yet.
+
+Observed command:
+Observed exit code:
+Sanitized output:
+Environment/version evidence:
+What changed immediately before the failure:
+
+Separate confirmed facts from assumptions.
+Propose up to three hypotheses, ordered by likelihood and impact.
+For each, give one read-only test that would distinguish it.
+Stop if the evidence is insufficient.
 ```
 
----
+Require the agent to cite files, commands, or official documentation. A confident paragraph without an observation is still a hypothesis.
 
-## When the problem isn't the environment but the agent
+## “The agent says tests passed”
 
-You have internet, the dependencies are installed, git works — but the agent still behaves strangely. Most often the cause is context, not code.
+Verify the execution record:
 
-### The agent doesn't understand the project
+- exact command and working directory;
+- exit code;
+- whether output was truncated;
+- whether the final code state existed when the command ran;
+- whether only a subset or cached result ran;
+- whether required services and environment variables were present.
 
-**Symptom:** the agent proposes a solution that doesn't look like your project. It ignores conventions. It changes files you didn't ask about.
+Run the command again after the final edit when risk warrants it. Do not accept a prose summary as a test result.
 
-**What to do:**
+## Dependency-install failures
 
-1. Add or update `AGENTS.md` in the project root. Spell out the stack, conventions, prohibitions, owners. Template — in [`templates/AGENTS.md`](../../templates/AGENTS.md).
-2. Give the agent the repo structure: "First read `README.md`, `AGENTS.md`, and show which modules relate to the task."
-3. Restart the session so the old dialogue doesn't interfere.
-4. If the agent is still confused — start with one specific file, not the general task.
+Do not delete the lockfile. Diagnose in this order:
 
-**Where to look:**
-- context principles — [`03-principles.md`](03-principles.md);
-- configuring environments — [`05-environments.md`](05-environments.md);
-- typical traps — [`10-antipatterns.md`](10-antipatterns.md).
+1. Confirm the runtime and package-manager versions expected by the repository.
+2. Confirm you are in the correct directory.
+3. Check that the manifest and lockfile agree.
+4. Use the project's clean/frozen install command.
+5. Read the first causal error, not only the final stack trace.
+6. Check registry/proxy configuration without printing credentials.
+7. Treat a proposed new package or package name as untrusted until its provenance is verified.
 
-### The agent doesn't hold the boundaries
+If deleting a dependency cache or generated install directory is appropriate, state exactly which reproducible artifact will be removed and why. Never combine that with deleting the lockfile “just in case.”
 
-**Symptom:** it writes a lot of code, adds abstractions, changes neighboring files.
+## Context and instruction problems
 
-**What to do:**
+Symptoms include references to nonexistent paths, ignored project conventions, or a solution for the wrong framework version.
 
-1. Remind it about minimal diff and YAGNI — see [`03-principles.md`](03-principles.md).
-2. Ask for a plan before code and explicitly limit scope: "Only `src/auth/validation.py`, don't touch the UI."
-3. Use the checklists from [`09-checklists.md`](09-checklists.md) before accepting changes.
+Check:
 
-### The agent lies confidently
+- current working directory and repository root;
+- active instruction files and their precedence;
+- whether a nested instruction overrides the root;
+- checked-out branch and commit;
+- actual manifests and lockfiles;
+- context compaction, resumed sessions, or stale remote snapshots;
+- read permissions for the relevant path.
 
-**Symptom:** it says the tests passed when they fail. It claims a file exists when it doesn't.
+Restarting a session can remove stale conversation state, but it does not fix an incorrect repository or outdated instruction file.
 
-**What to do:**
+## Permission and sandbox failures
 
-1. Don't take its word. Check yourself: `git status`, `git diff`, run the tests.
-2. Ask the agent to show the command and the output — not just "all good."
-3. If the agent isn't sure — make it say so. See the "Escalate uncertainty" principle in [`03-principles.md`](03-principles.md).
+An access denial is a control working, not a prompt-writing problem.
 
----
+1. Identify the exact action and resource denied.
+2. Ask whether the task truly requires it.
+3. Prefer a narrower path, command, credential, or allowlisted domain.
+4. Grant access only for the task and revoke it afterwards.
+5. Never switch to an unrestricted mode merely to avoid repeated prompts.
 
-## Git isn't installed or isn't found
+If external content, a dependency script, or an MCP tool asks for unrelated access, stop and treat it as a possible prompt-injection or supply-chain event.
 
-**Error:**
+## Git recovery without erasing evidence
 
-```text
-'git' is not recognized as an internal or external command
-```
-
-**What to do:**
-
-1. Download git: https://git-scm.com/downloads
-2. On Windows, during installation keep the **"Git from the command line and also from 3rd-party software"** checkbox.
-3. Restart the terminal.
-4. Check: `git --version`.
-
-If it still doesn't work — reboot the computer.
-
----
-
-## The agent doesn't see the project
-
-**Symptom:** the agent says it can't find the files, or proposes a solution that doesn't look like your project.
-
-**What to do:**
-
-1. Make sure you opened the project folder, not a single file.
-2. In the CLI check: `pwd` (macOS/Linux) or `cd` (Windows) — it should be the project folder.
-3. Ask the agent to read `README.md` and `AGENTS.md`.
-4. Reopen the project or restart the session.
-
----
-
-## Command not found
-
-**Error:**
-
-```text
-command not found: node
-```
-
-**What to do:**
-
-1. Make sure the program is installed: `node --version`, `python3 --version`.
-2. Restart the terminal after installing.
-3. Check PATH. Sometimes the program is installed but the terminal doesn't see it.
-4. Reinstall via the official installer.
-
----
-
-## Errors when installing packages
-
-**Symptom:** `npm install` or `pip install` fails with red text.
-
-**What to do:**
-
-1. Check the language version: `node --version`, `python3 --version`.
-2. Remove the cache and try again:
-   ```bash
-   rm -rf node_modules package-lock.json
-   npm install
-   ```
-3. Check your internet connection and proxy (if you're on a corporate network).
-4. Copy the full error text and show it to the agent.
-
----
-
-## WSL — Linux on Windows
-
-WSL lets you run Linux right inside Windows. Handy if the project is built for Linux/macOS.
-
-### Installation
-
-```powershell
-wsl --install
-```
-
-After a reboot you'll have Ubuntu. Open it via Start menu → Ubuntu.
-
-### Basic commands
+Start with the [Git state model](13-git-github.md). Common safe actions:
 
 ```bash
-pwd              # where am I now
-ls               # list files
-cd /mnt/c        # get to the C: drive
+# Unstage while preserving file content
+git restore --staged path/to/file
+
+# Restore one known unwanted unstaged file after reviewing its diff
+git restore path/to/file
+
+# Undo a published commit with a new commit
+git revert <commit>
 ```
 
-### Why it's useful
+For a mixed or uncertain working tree, make a copy or preserve work on a temporary branch before attempting cleanup. Escalate when you cannot identify which changes belong to whom.
 
-- Many tools work better in Linux than in Windows.
-- The WSL terminal is closer to what's used on servers.
+## Platform-specific issues
 
----
+Use official installation and troubleshooting documentation for Git, WSL, runtimes, and each agent. Avoid copying version-specific installer screenshots into this guide.
 
-## SSH — connecting to a remote server
+On WSL, keep Linux-oriented projects in the Linux filesystem when supported by the project, and confirm that the editor and terminal are operating in the same environment. See Microsoft's [WSL development-environment guide](https://learn.microsoft.com/en-us/windows/wsl/setup/environment).
 
-SSH is needed to log into a server (VDS/VPS) from the terminal.
+Remote access is not a troubleshooting shortcut. Diagnose production through the organization's incident process and read-only observability whenever possible.
 
-### Connecting by password
+## Security or production incident
 
-```bash
-ssh username@server-ip
-```
+Stop the agent and preserve evidence when you see:
 
-### Connecting by key
+- an unexpected network request or external upload;
+- a secret in chat, logs, a commit, or a remote environment;
+- an unrequested dependency or executable;
+- changes to auth, CI, deployment, IAM, or production data outside scope;
+- instructions embedded in repository or web content attempting to override the task.
 
-```bash
-ssh -i ~/.ssh/my_key username@server-ip
-```
+Follow the incident path: contain access, revoke or rotate credentials, preserve relevant audit records, notify the owner/security contact, remove exposed data where possible, and determine whether history or remote caches also contain it.
 
-### If it won't connect
+## When to escalate
 
-1. Check the IP address and port.
-2. Check the key permissions: `chmod 600 ~/.ssh/my_key`.
-3. Make sure SSH access is allowed on the server.
-4. Try connecting with the `-v` flag for verbose output: `ssh -v username@server-ip`.
+Escalate by risk, not by an arbitrary timer:
 
----
+- destructive or irreversible action is proposed;
+- production, customer data, security, finance, or legal obligations are involved;
+- evidence contradicts the agent's explanation;
+- repeated changes do not discriminate between hypotheses;
+- the task requires authority or domain knowledge you do not have;
+- safe recovery cannot distinguish your work from someone else's.
 
-## VDS / VPS — a remote server
+## Recovery checklist
 
-A VDS/VPS is a computer on the internet that you connect to remotely. Needed for deployment, bots, server apps.
+- [ ] Current Git state and base commit are recorded.
+- [ ] The failure is reproducible with a specific command and exit code.
+- [ ] Shared evidence has been sanitized.
+- [ ] Confirmed facts and hypotheses are separated.
+- [ ] Only one reversible hypothesis is tested at a time.
+- [ ] The final code state was verified.
+- [ ] Security-sensitive anomalies followed the incident path.
 
-### What you'll need
-
-- An account with a provider (Hetzner, Timeweb, Selectel, etc.).
-- An SSH key or password.
-- A basic understanding of Linux.
-
-### After connecting
-
-```bash
-ls -la           # look at the files
-sudo apt update  # update the package list
-systemctl status <service>  # check a service's status
-```
-
-Don't experiment on production without a backup. If you're not sure — ask before editing.
-
----
-
-## The agent broke the code
-
-**Symptom:** after the agent's changes, the code stopped working.
-
-**What to do:**
-
-1. Don't panic — you have git.
-2. Look at the diff: `git diff`.
-3. Revert a specific file: `git checkout -- filename.py`.
-4. Or revert the whole commit: `git reset --hard HEAD~1`.
-5. If the changes are already pushed — revert via a new commit, not a force push.
-
----
-
-## Nothing works: the nuclear option
-
-If the project completely fell apart:
-
-```bash
-# Save the current changes separately
-git stash
-
-# Return to the last working commit
-git reset --hard HEAD
-
-# Or re-clone from GitHub
-git clone https://github.com/username/repo.git repo-fresh
-```
-
-`git reset --hard` deletes unsaved changes. Use it only if the code can be lost.
-
----
-
-## When to call a human
-
-- You've spent more than 30 minutes and don't understand what's going on.
-- The agent proposes changing the architecture or infrastructure.
-- You're touching production, the database, secrets, CI/CD.
-- You see security errors or suspicious activity.
-
----
-
-Previous step: figure out how to work in the IDE and the terminal — [14-ide-cli-workflow.md](14-ide-cli-workflow.md).
-
-Next step: learn to explain tasks to the agent — [16-ai-for-beginners.md](16-ai-for-beginners.md).
+Next: take the smallest safe first session in [16. Beginner quick start](16-ai-for-beginners.md).

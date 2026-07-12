@@ -1,209 +1,130 @@
-# 14. The working day: IDE or terminal
+# 14. Choosing an interface and execution mode
 
 🌐 **English** · [Русский](../14-ide-cli-workflow.md)
 
-The IDE and the CLI are two desks. The IDE is better when you want to see. The CLI — when you want to move fast or work on a server.
+Last verified: **2026-07-12**.
 
----
+> **Reference page.** The first lesson works in an IDE and browser. Use this comparison only after you have one small edit to anchor the terms.
 
-## IDE vs CLI: when to use which
+IDE versus terminal is no longer the important distinction. Both can host read-only assistants, foreground agents, remote sandboxes, and background workers. Choose by visibility, permissions, isolation, and handoff—not by where the chat box appears.
 
-| Situation | IDE (Cursor, VS Code + Copilot) | CLI (Claude Code, OpenCode) |
-|---|---|---|
-| Visual diff, buttons, navigation | ✅ | ❌ |
-| A quick edit to one file | ✅ | ✅ |
-| A large project, many files | ✅ | ✅ |
-| Working on a remote server (SSH/VDS) | ❌ | ✅ |
-| Want minimal interface | ❌ | ✅ |
-| First experience with an agent | ✅ | ❌ |
+> **Outcome:** use the least autonomous mode that completes the task efficiently, and increase autonomy only inside stronger technical boundaries.
 
-Don't know where to start — take the IDE. It's easier to see what the agent changes.
+← [13. Git, worktrees, and pull requests](13-git-github.md) · [15. Troubleshooting and recovery](15-troubleshooting.md) →
 
-**Dialogue: what to choose today**
+## Four useful modes
 
-```text
-You:   I need to quickly fix one config on a server. IDE or CLI?
-Agent: CLI. Open a terminal, connect over SSH, and run the agent right there. An IDE is awkward for a server.
-You:   And if I'm a beginner and scared of the terminal?
-Agent: Then start with the IDE. The main thing — open the project folder and look at the diff before any changes.
-```
+| Mode | Best for | Typical capabilities | Main control |
+| :-- | :-- | :-- | :-- |
+| Inline completion/edit | A local expression or well-understood edit | Current file or selection | Review before accepting |
+| Read-only exploration | Learning, mapping, planning, diagnosis | Search, read, sometimes web | No write or mutating shell access |
+| Foreground coding agent | Interactive implementation and debugging | Multi-file edits, shell, tests, browser | Approvals plus live steering |
+| Background/cloud agent | Bounded work that can run asynchronously | Isolated environment, branch/PR, long-running checks | Scoped identity, sandbox, network policy, PR gates |
 
----
+Multi-agent orchestration is an execution pattern layered on top of foreground or background modes. It is useful only when subtasks are genuinely independent or benefit from separate contexts.
 
-## A typical working day in the IDE
+## Choose by task risk
 
-### 1. Open the project
+| Task shape | Recommended starting mode |
+| :-- | :-- |
+| Explain an unfamiliar module | Read-only exploration |
+| Rename a private symbol with strong tests | Foreground agent or IDE refactor tool |
+| Debug a reproducible local failure | Foreground agent in an isolated branch/worktree |
+| Mechanical migration across independent packages | Parallel worktrees or managed background agents |
+| Review a security-sensitive auth change | Independent review context plus deterministic security checks |
+| Production incident, data migration, infrastructure apply | Human-led incident/change process; agent begins read-only |
 
-`File → Open Folder...` and pick the project folder. You should open the folder, not a single file.
+File count is not a risk score. A one-line permission change may be critical; a generated migration can touch hundreds of files safely if its process is controlled.
 
-### 2. Open the chat with the agent
+## Compare interfaces on capabilities
 
-- **Cursor:** `Cmd/Ctrl + L` — the chat side panel.
-- **VS Code + Copilot:** the Copilot icon in the side panel.
-- **Kimi Code / other plugins:** their own icon in the sidebar.
+Before choosing a tool, answer:
 
-### 3. Set the task
+1. **Where does execution happen?** Your machine, container, vendor VM, or CI runner?
+2. **What can it read?** Workspace only, home directory, connected repositories, issues, logs?
+3. **What can it change?** Files, shell, Git remote, browser, cloud resources?
+4. **Is network access enabled?** Which domains and methods?
+5. **Which identity does it use?** Your credentials, an app installation, or a scoped service account?
+6. **What is retained?** Prompts, source, tool output, environment snapshots, logs?
+7. **How do you review and recover?** Patch, checkpoint, worktree, branch, PR?
 
-Write one sentence and ask for a plan:
+The [tool matrix](05-environments.md) provides current examples. Vendor UI, commands, and plans change frequently; verify them in official documentation.
 
-```text
-I need to add email validation at registration.
-First propose a plan, then we write code.
-```
+## A foreground session
 
-### 4. Look at the diff
+1. Confirm the base branch and working-tree state.
+2. State the outcome, acceptance criteria, constraints, and allowed actions.
+3. Ask for read-only inspection when the task or codebase is unfamiliar.
+4. For consequential [T2/T3 work](../../handbook/en/start-here.md#classify-the-task-once), agree on a plan and required checks before edits.
+5. Let the agent implement in a branch or worktree.
+6. Inspect tool calls and unexpected paths while it works.
+7. Run project checks and behavioral verification.
+8. Review unstaged, staged, and untracked state.
+9. Commit or hand off with evidence.
 
-The agent will propose changes. Don't immediately hit "Accept all":
+You do not need a separate planning ceremony for a trivial, reversible edit. You do need explicit scope and evidence.
 
-- open the diff (the **Diff** tab or the changes icon);
-- read what changed;
-- if the agent grabbed extra files — say so.
+## A background or cloud task
 
-### 5. Run the checks
-
-The built-in terminal: `Cmd/Ctrl + `` ` (backtick).
-
-```bash
-npm test
-# or
-pytest
-```
-
-### 6. Commit
-
-```bash
-git add src/auth/validation.py
-git commit -m "feat: add email validation in signup"
-```
-
----
-
-## A typical working day in the CLI
-
-The CLI steps are the same loop from [`04-workflow.md`](04-workflow.md), just in the terminal.
-
-### 1. Go into the project folder
-
-```bash
-cd ~/projects/my-app
-```
-
-### 2. Start the agent
-
-```bash
-claude
-# or
-kimi
-# or
-opencode
-```
-
-### 3. Describe the task
+Before delegation, make the task self-contained:
 
 ```text
-I need to add email validation at registration.
-First propose a plan, then we write code.
+Outcome:
+Acceptance criteria:
+Base branch/commit:
+Relevant paths and sources of truth:
+Allowed tools and network destinations:
+Forbidden paths and external actions:
+Required verification:
+Expected handoff: branch/PR plus evidence.
+Stop and ask if:
 ```
 
-This is step 1 "Capture the idea" and step 2 "Sketch the path" from loop 04.
+Then confirm that the environment can actually build and test the project. A background agent without dependencies or fixtures may produce a plausible patch that it cannot verify.
 
-### 4. Control the changes
+Monitor for scope changes, permission requests, dependency additions, and repeated failed approaches. Do not wait for the final diff to discover that the execution boundary changed.
 
-The agent will propose edits. Before agreeing:
+## Context without copy-paste
 
-```bash
-git diff
-```
+Modern agents can search a repository and call tools. Do not paste an entire codebase into chat. Point them to sources of truth and let them gather only relevant context:
 
-This is step 4 "Test by feel": the diff before the tests.
+- `AGENTS.md` or tool-specific instruction files;
+- README and contribution guide;
+- manifests, lockfiles, CI workflows;
+- architecture decisions and API schemas;
+- a similar implementation and its tests;
+- the exact failure, with secrets and personal data removed.
 
-### 5. Run the checks
+Ask for file-and-line evidence when the agent describes the system. “I read the repository” is not evidence.
 
-```bash
-npm test
-```
+## Remote development
 
-This is still step 4: tests, linter, types. The project's command list — in [`05-environments.md`](05-environments.md).
+IDEs and CLIs can both work over SSH, containers, or remote development environments. Interface convenience does not make the target safe.
 
-### 6. Commit
+- Prefer a local clone, development container, ephemeral VM, or staging environment.
+- Do not run a write-capable agent directly on a production host.
+- Never forward broad cloud credentials merely to make tests pass.
+- Treat remote logs and copied command output as potentially sensitive.
 
-```bash
-git add src/auth/validation.py
-git commit -m "feat: add email validation in signup"
-```
+## Handoff between tools or people
 
-This is step 5 "Lock it in." Push stays with you — see "AI and Git" in [`13-git-github.md`](13-git-github.md).
+Durable state belongs in project artifacts, not an opaque chat transcript:
 
-### 7. Reflection
+- branch and base commit;
+- issue or task acceptance criteria;
+- ADR for a durable architectural decision;
+- short handoff record for unfinished work;
+- exact commands and observed results;
+- remaining risks and next safe action.
 
-After the commit — two or three lines: what worked, what could have been faster, what to do next time. This is step 6 "Look at what came out."
+Use the [handoff template](../../templates/session-template.md) only when work crosses sessions or owners. Do not create a new document for every small edit.
 
----
+## Decision check
 
-## Mapping the CLI steps to the loop
+- [ ] The mode matches the task's risk and reversibility.
+- [ ] Execution location, credentials, network, and retention are understood.
+- [ ] The agent has no unrelated workspace or production access.
+- [ ] Context points to canonical files rather than duplicating them.
+- [ ] The handoff is reviewable without the original chat.
 
-| CLI step | Loop 04 step | What you check |
-| :-- | :-- | :-- |
-| Described the task and asked for a plan | 1–2. Capture the idea, Sketch the path | The idea is clear, the plan is short |
-| The agent writes code | 3. Build the minimum | Only the needed files |
-| `git diff` | 4. Test by feel | Nothing extra, nothing strange |
-| `npm test` / `pytest` | 4. Test by feel | The code works |
-| `git commit` | 5. Lock it in | The history is clear |
-| A short retro note | 6. Look at what came out | What to improve next time |
-
----
-
-## How to show the agent your code
-
-The agent needs context. Show specific files or fragments.
-
-### In the IDE
-
-- **`@file` or `#file`** — mention a file in the chat: `@src/auth/validation.py`.
-- **Select code with the mouse** — many agents see the selected fragment.
-- **Copy into the chat** — for short chunks.
-
-### In the CLI
-
-- Name the file in text: "Look at `src/auth/validation.py`."
-- For complex cases, use `AGENTS.md` in the project root — the agent will read it itself.
-
----
-
-## Keyboard shortcuts
-
-| Action | Windows/Linux | macOS |
-|---|---|---|
-| Command palette | `Ctrl + Shift + P` | `Cmd + Shift + P` |
-| Terminal | `` Ctrl + ` `` | `` Cmd + ` `` |
-| Find a file | `Ctrl + P` | `Cmd + P` |
-| Search the project | `Ctrl + Shift + F` | `Cmd + Shift + F` |
-| Undo the last action | `Ctrl + Z` | `Cmd + Z` |
-
----
-
-## How to arrange the window
-
-A handy minimalist layout:
-
-- **Left** — the project files.
-- **Center** — the code.
-- **Right** — the chat with the agent.
-- **Bottom** — the terminal.
-
-You should see both the code and what the agent writes, without constant switching.
-
----
-
-## When to switch from IDE to CLI
-
-- You work on a server over SSH.
-- The project is large and the IDE lags.
-- You want to quickly check something without opening the editor.
-- You already know the terminal well.
-
----
-
-Previous step: learn to record changes in git — [13-git-github.md](13-git-github.md).
-
-Next step: figure out what to do when things break — [15-troubleshooting.md](15-troubleshooting.md).
+Next: diagnose failures without destroying evidence in [15. Troubleshooting and recovery](15-troubleshooting.md).

@@ -1,79 +1,48 @@
-# Example: adding a feature in Cursor
+# UI feature: a button users can trust
 
 🌐 **English** · [Русский](../../07-examples/cursor-feature.md)
 
-**Verdict:** even a small feature needs scope control.
+A user clicks “Copy email.” The browser denies clipboard access, but the button still says “Copied.” Polished feedback has become false feedback.
 
-**Environment:** Cursor  
-**Task:** Add a "Copy" button next to the email on the user profile.
+This story teaches one skill: **report success only after the action actually succeeds**.
 
----
+## What the result should look like
 
-## 1. Define the task
+1. A normal “Copy email” button appears next to the email.
+2. After a successful copy, the UI announces “Copied” and later clears the message.
+3. If the browser rejects or does not support the operation, the UI announces “Could not copy.”
+4. The button remains keyboard accessible and focus does not jump.
 
-```text
-You: Add a "Copy" button next to the email on the user profile.
-     On click, the email is copied to the clipboard.
-     The button text changes to "Copied" for 2 seconds, then reverts.
-     Touch only the profile components.
-```
-
-## 2. Agree on a plan
+## Short dialogue
 
 ```text
-Agent: Plan:
-1. Find the profile component where the email is shown.
-2. Add a Copy button next to the email.
-3. Implement the click handler with navigator.clipboard.writeText.
-4. Add a data-testid for the button.
+You: Find the component that already renders the email. Add a button beside it.
+     First name the focused test you will run. Do not change shared UI or global CSS.
 
-You: OK. No toast notifications — just change the button text.
+Agent: I will add the button and change its text to “Copied” for two seconds.
+
+You: Only after the copy succeeds. Add a separate failure path and tests for
+     resolve and reject. Find the button by role and name, not only data-testid.
 ```
 
-## 3. Implementation and the first dead end
+This is a teaching reconstruction: the repository contains neither a UI fixture nor captured stdout. Use the test commands from the project where you perform the exercise.
 
-The agent proposes a diff. You see it touched 4 files, including global styles.
+## What you will see
 
-```text
-You: Stop. Keep changes only in ProfileCard.tsx and UserEmail.tsx. Don't touch the rest.
-Agent: [reverts the extra files]
-```
+- a screen reader receives either the success or failure message;
+- with permission granted, the clipboard contains the exact email;
+- when permission is denied, there is no false “Copied” state or unhandled console error;
+- the focused test and then the full frontend suite exit with code 0.
 
-The agent rewrites, but now the button is added to both components — duplication.
+## If you see something else
 
-```text
-You: Remove the button from ProfileCard. Keep it only in UserEmail.tsx — there's one email there, let the logic live next to it.
-Agent: [moves the logic into UserEmail.tsx]
-```
+- **Success appears immediately after the click.** Ask the agent to await the operation.
+- **Failure is communicated only by color.** Add a text message announced to assistive technology.
+- **The test passes only through `data-testid`.** Query the button as a user finds it: by role and accessible name.
+- **The agent changed global CSS or the shared Button.** Stop the diff; this story needs only the local component and its test.
 
-## 4. Verification
+## Terms after the action
 
-```text
-You: Run the tests for UserEmail.
-Agent: npm test UserEmail
-Agent: Tests passed, but one snapshot is stale.
-You: Update the snapshot only if the change in it is our new button.
-Agent: [updates the snapshot and shows the diff]
-You: Yes, OK. Add data-testid="copy-email-button".
-```
+`navigator.clipboard.writeText(...)` returns a **Promise**: it may complete successfully (`resolve`) or fail (`reject`). Clipboard API normally requires a **secure context**. A **live region** lets a screen reader announce a changed message without moving focus.
 
-## 5. Commit
-
-```bash
-git add src/components/UserEmail.tsx src/components/__tests__/UserEmail.test.tsx
-git commit -m "feat: add copy email button in profile"
-```
-
-## 6. Reflection
-
-- Worked: the plan before code aligned expectations. The "profile components only" constraint helped quickly cut the excess.
-- First dead end: the agent grabbed global styles. The Cursor checkpoint saved a manual revert.
-- Could be better: say "UserEmail.tsx only" up front, to avoid removing the duplication in a second round.
-
-## Takeaway
-
-Even a simple button can smear across the project. Specify scope before the first diff and read every change. Cursor fixes direction mistakes fast if you catch them early.
-
-Which patterns worked here — see [`06-prompt-patterns.md`](../06-prompt-patterns.md).
-
-Next example: refactoring in Claude Code — [`claude-refactor.md`](claude-refactor.md).
+Next story: [refactoring after the first edits](claude-refactor.md).

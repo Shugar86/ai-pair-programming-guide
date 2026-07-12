@@ -1,173 +1,142 @@
-# 04. The creative loop
+# 04. A small complete cycle
 
 🌐 **English** · [Русский](../04-workflow.md)
 
-Working with an agent isn't a ritual. It's prototyping: idea, plan, minimum, check, reflection. Six steps that repeat until the thing is done.
+You already followed the complete path for your second edit; we simply did not name the steps. Now we will calmly unpack what happened. There is no form to complete for its own sake and no exam to pass.
 
-> **Verdict:** every cycle should produce something tangible.
+## 1. You clarified the result together
 
----
+You chose a new heading or new text below it. The desired result fit in an ordinary sentence:
 
-## The diagram
+~~~text
+I want to see my chosen new text on the page.
+The greeting should still work after the edit.
+~~~
 
-![The creative loop diagram](../../assets/workflow.svg)
+### What this gave you
 
-*Steps: 1. Capture the idea → 2. Sketch the path → 3. Build the minimum → 4. Test by feel → 5. Lock it in → 6. Look at what came out.*
+The agent knew what should change and what should remain the same. Two sentences were enough for a small task.
 
-## Step 1. Capture the idea
+If you cannot name the result in another task yet, that is not a failure or a sign that it is “too early to write code.” Start with this ready-made phrase:
 
-State the task in one sentence. If you can't — the idea is too big, break it up.
+~~~text
+I cannot describe the result precisely yet.
+Help me clarify it: ask one question or suggest two visible options.
+Do not change files yet.
+~~~
 
-- ✅ "Add sorting of orders by date in the user dashboard"
-- ❌ "Make the dashboard nicer"
+## 2. You looked at the page before the edit
 
-A good idea sounds like a result you can touch.
+Before the change, the page showed the old text and the button already displayed a greeting.
 
----
+That simple observation matters: you can now compare “before” and “after.” Looking in the browser was enough for this page. No special command was required.
 
-## Step 2. Sketch the path
+### What this gave you
 
-Don't write code until you've agreed on a plan. The plan is your sketch.
+If the button had stopped working, you would have known that it worked before the edit. You would not need to guess whether the problem was old or new.
 
-Example prompt:
+## 3. You agreed on a boundary
 
-```text
-I want to add sorting of orders by date in the user dashboard.
-First propose a plan in 3-5 steps. No code.
-```
+The request had a short boundary:
 
-If the plan balloons — narrow it:
+~~~text
+Change only my chosen text in index.en.html.
+Do not change other text, styles, or JavaScript.
+Stop after the edit.
+~~~
 
-```text
-The plan looks overloaded.
-Propose a simpler option in 3 steps, with no new architecture.
-```
+### What this gave you
 
-Planning leans directly on the principles in [03-principles.md](03-principles.md).
+The agent did not have to guess whether you also wanted a new color, animation, or code rewrite. You could also understand the expected size of the edit.
 
----
+A boundary does not always mean “one line.” If a future task genuinely needs code and a check, both can belong in it. For this task, one line really was enough.
 
-## Step 3. Build the minimum
+## 4. The agent edited, and you read
 
-The agent writes. You watch: few files, a simple solution, no code for later.
+The agent replaced the text. You opened the preview, Changes view, or file and saw one understandable replacement.
 
-If the agent brings a big chunk — break it up:
+### What this gave you
 
-```text
-This is too big a step.
-Backend first: repository + controller. Don't touch the UI.
-```
+You could notice an extra edit before refreshing the page. If a line is confusing, you do not need to continue silently. Say:
 
----
+~~~text
+Explain this replacement in plain language.
+Show which part belongs to my result.
+Do not change anything else.
+~~~
 
-## Step 4. Test by feel
+## 5. You checked the promise
 
-Three checks:
+The check had three understandable actions:
 
-1. **Tests.** Run the relevant ones. If there are none — check by hand.
-2. **Diff.** Read what changed.
-3. **Common sense.** Does this solve the task? Are there side effects?
+1. refresh the page;
+2. see your chosen new text;
+3. enter a name and confirm that the button still displays a greeting.
 
-After the tests, ask the agent to walk through a checklist itself:
+### What this gave you
 
-```text
-Review the change:
-1) are all code branches covered,
-2) what are the obvious edge cases,
-3) are any extra files touched.
-```
+“Done” now meant a result that you saw yourself, not a message from the agent.
 
-**Technical checklist:**
+Another task will need a different check: open the relevant screen, reproduce an error, or run a familiar test. Begin with a check whose meaning you understand.
 
-```bash
-# Tests
-npm test          # or pytest, cargo test, go test
+## 6. You finished with an honest summary
 
-# Linter
-npm run lint      # or ruff, eslint, golangci-lint
+Three lines are enough at the end:
 
-# Types
-npm run typecheck # or mypy, tsc, cargo check
-```
+~~~text
+Changed: replaced my chosen text on the page.
+Checked: the new text is visible; the button still displays a greeting.
+Not checked: this practice page has no automated tests.
+~~~
 
-Use the project's commands. If there are none — add them before the agent does.
+### What this gave you
 
-A diff-acceptance checklist is in [09-checklists.md#before-accepting-a-diff](09-checklists.md#before-accept).
+If you return tomorrow, you will know what actually happened. “Not checked” does not weaken the work—it keeps a fact from being confused with an assumption.
 
----
+## What the whole path is called
 
-## Step 5. Lock it in
+You followed a simple chain:
 
-A commit isn't a formality. It's a save point for a creative experiment.
+**clarify the result → look at “before” → agree on a boundary → edit and read → check → summarize**
 
-```bash
-git add src/orders/service.py
-git commit -m "feat: sort orders by date in profile"
-```
+This guide calls it a **complete cycle**. The point is not to write six sections every time. The point is to keep both the goal and the check in sight between the first message and the word “done.”
 
-The message answers the question "what changed?"
+For one line, the cycle can take two minutes. The same steps become more detailed for a large work task.
 
----
+## A card for your next task
 
-## Step 6. Look at what came out
+Copy it and fill in only the useful lines:
 
-Reflection isn't an essay. Two or three lines that will help the next session.
+~~~text
+I want to see:
+I see this now:
+May change:
+Do not change:
+I will check by:
+At the end, tell me what changed, was checked, and was not checked.
+~~~
 
-Ask yourself:
+If a line is unclear, do not guess. Say so in ordinary language and clarify it with the agent.
 
-1. What worked?
-2. What could have been done faster?
-3. What to fix next time?
+## If the check fails
 
-Example:
+1. Stop making new edits.
+2. Keep the preview, Changes view, or edited file and the page with the problem open.
+3. Describe what you expected and what you saw instead.
+4. Ask the agent for one small check of a possible cause.
+5. After a fix, repeat the same browser actions.
 
-```text
-+ The 4-step plan was clear.
-- Spotted an extra logger in the diff too late.
-→ Next time: diff first, then tests.
-```
+You do not need to fix everything at once. One understandable next step is more useful than five random attempts.
 
----
+## If the whole cycle feels too large
 
-## A smooth, successful session
+- For obvious text, shorten it to “replace → inspect changes → refresh the page.”
+- For an unclear task, first inspect files together with the agent.
+- If you do not know how to check, ask for the simplest manual option.
+- If the task affects real money, data, or an external service, stop and involve the project owner.
 
-```text
-You:   Add sorting of orders by date in the user dashboard.
-Agent: Plan: 1) a sort param in the query, 2) a sort helper, 3) a UI button.
-You:   Start with the backend. UI later.
-Agent: [writes the helper and endpoint]
-You:   [looks at the diff] OK, running the tests.
-You:   Tests passed. Add the button to the UI.
-Agent: [writes the button]
-You:   [checks by hand] Works. Commit.
-```
-
-Everything's smooth: a clear idea, a short plan, a minimum scoped to the backend, a check with no surprises.
-
-## A bad session → restart by the rules
-
-```text
-You:   I need to export orders to CSV from the dashboard.
-Agent: Plan: 1) add an endpoint /orders/export, 2) use pandas to generate the CSV,
-        3) a UI button.
-You:   pandas is an unnecessary dependency for one CSV. Propose an option without pandas.
-Agent: OK, I'll use the standard csv module. 1) endpoint, 2) generation via csv.writer,
-        3) button.
-You:   Start with the backend. UI later.
-Agent: [writes the endpoint and service]
-You:   [looks at the diff] Here you added writing the file to disk. We need a streaming response,
-      not a file.
-Agent: [reworks it into a StreamingResponse]
-You:   [runs the tests] 1 test fails: the Content-Disposition header is missing.
-Agent: [adds the header]
-You:   [checks by hand] Works.
-You:   git commit -m "feat: export orders to CSV"
-```
-
-What happened here: the idea was clear, the plan was trimmed, the minimum was scoped to the backend, and the dead end with the file was resolved by clarifying the response format.
+Chapter 05 is an optional reference about tools and environments, so we skip it for now. Next is a cheat sheet of ready-made human phrases. Do not read it from start to finish; open the section you need when a conversation gets stuck.
 
 ---
 
-Next step: learn how this loop works in a specific editor — [05-environments.md](05-environments.md).
-
-If something went wrong — go back to the principles in [03-principles.md](03-principles.md).
+← [03. Three simple guideposts](03-principles.md) · [06. Chat cheat sheet](06-prompt-patterns.md) →

@@ -1,84 +1,66 @@
-# Example: fixing a bug in Kimi Code
+# Bug fix: see the red test first
 
 🌐 **English** · [Русский](../../07-examples/kimi-bugfix.md)
 
-**Verdict:** a bugfix starts with reproduction, not with guesses.
+You open a small order API. A normal order is created, but an order without an address becomes an internal error. This story teaches one skill: **observe the bug before editing, then prove the fix with the same test**.
 
-**Environment:** Kimi Code (CLI)  
-**Task:** The API returns a 500 when creating an order without an address.
+## Play the scene
 
----
-
-## 1. Define the task
-
-```text
-You: When creating an order without an address, the API crashes with a 500. We need to return 400 with a clear error.
-     The validation should live in the endpoint, not the service.
-     Start with a test that reproduces the bug.
-```
-
-## 2. Agree on a plan
-
-```text
-Agent: Plan:
-1. Find the order-creation endpoint.
-2. Write a test that sends a request without an address and expects 400.
-3. Add the address check in the endpoint.
-4. Run the test and confirm it passes.
-
-You: OK. Endpoint only — don't go into OrderService.
-```
-
-## 3. Implementation and the dead end
-
-The agent creates the test. The test fails with a 500 — the bug is reproduced.
-
-```text
-You: Good, now fix the validation in the endpoint.
-Agent: [adds the check in app/orders/routes.py]
-```
-
-You review the diff and see the agent changed OrderService, adding the validation there.
-
-```text
-You: Remove the changes from OrderService. The validation should be in the endpoint, as we agreed.
-Agent: [moves the check into the endpoint]
-```
-
-The agent moves it, but now the endpoint returns a generic "Invalid input" instead of a clear "address is required."
-
-```text
-You: The error message must be specific: "address is required".
-Agent: [fixes the message]
-```
-
-## 4. Verification
-
-```text
-Agent: pytest tests/orders/test_create.py -v
-Agent: tests/orders/test_create.py::test_create_order_without_address PASSED
-Agent: tests/orders/test_create.py::test_create_order_with_address PASSED
-You: [sees the new test passes and the old ones didn't break]
-```
-
-## 5. Commit
+Start from the known-good version:
 
 ```bash
-git add tests/orders/test_create.py app/orders/routes.py
-git commit -m "fix: return 400 when order address is missing"
+cd examples/fixture
+npm test
 ```
 
-## 6. Reflection
+You will see three passing tests. Now bring the bug back on purpose:
 
-- Worked: the test fixed the bug before the fix. The "endpoint only" constraint helped hold the architecture.
-- First dead end: the agent moved the validation into the service because it was "cleaner." You returned it to the agreement.
-- Second dead end: a generic error message. Specificity in the error is part of the task, and it's worth stating up front.
-- Could be better: give an example of the expected error JSON up front.
+```bash
+npm run workshop:reset
+npm test
+```
 
-## Takeaway
+Two tests should now be red: the missing `address` case and the whitespace-only case. That is expected, not an accidental breakage.
 
-A bugfix isn't only a fix — it's protection against recurrence. The test-first approach gives you leverage: you see the bug before you fix it. Kimi in the CLI quickly reverts extra changes if you hold the boundary clearly.
+## Short dialogue
 
-Which patterns worked here — see [`06-prompt-patterns.md`](../06-prompt-patterns.md).
+```text
+You: Explain one failing test in plain language. Then fix only
+     work/create-order.js. Add no dependencies. Done means npm test is green.
+     Before you finish, show how work/create-order.js differs from before/create-order.js.
 
-Next step: lock in the skills with practice — [`08-exercises.md`](../08-exercises.md).
+Agent: The endpoint passes a missing address to the service, where trim throws.
+       I will validate at the boundary and then run npm test.
+
+You: Yes. The public response is status 400 and error "address is required".
+```
+
+Approve only the change to `work/create-order.js`, then run again:
+
+```bash
+npm test
+```
+
+## What you will see
+
+- all three tests are green again;
+- missing and blank addresses return 400 with a clear error;
+- a valid address still returns 201;
+- relative to `before/create-order.js`, `work/create-order.js` adds only the needed check.
+
+Git diff may be empty after the correct fix because the finished solution is already checked in. For this workshop, compare `before/` with `work/` and use the green tests as evidence.
+
+## If you see something else
+
+- **Tests were red before `workshop:reset`.** Restore the clean workshop state with `npm run workshop:solution`, then run `npm test`.
+- **The agent changed a test or `after/`.** Stop and return to the “only `work/create-order.js`” boundary: the test defines the outcome and `after/` stores the reference solution.
+- **Tests remain red after the fix.** Ask the agent to explain the first failure without editing and show actual versus expected output.
+- **You just want to recover.** Run `npm run workshop:solution && npm test`.
+
+## What just happened
+
+The first green run is a **baseline**: evidence that the fixture worked before the exercise. The red run after reset **reproduces the bug**. Returning the same tests to green is a short **red → green** cycle. It is stronger than the agent saying “done” because you can repeat it yourself.
+
+This is a reproducible, dependency-free workshop; the dialogue is a teaching reconstruction, not a session transcript. See [`examples/fixture/README.md`](../../../examples/fixture/README.md) for the file map.
+
+Next story: [trustworthy UI feedback](cursor-feature.md).

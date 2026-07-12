@@ -1,104 +1,58 @@
-# Example: Docker for a Python + Node app
+# Advanced: the secret that is “not” in the container
 
 🌐 **English** · [Русский](../../07-examples/infra-docker.md)
 
-**Verdict:** you verify a Docker image not by eye, but with `docker build` and `docker run`.
+The container is running and `find / -name .env` finds nothing. The team calls the image safe—until `docker history` reveals a token from an old build step. The file left the final filesystem, but the data remained in the artifact.
 
-**Environment:** Kimi Code (CLI)  
-**Task:** Build a `Dockerfile` for an app: FastAPI (backend) and Vite/React (frontend) in one repository. The image must be compact, with no `.env` and no secrets.
+This story teaches one skill: **prove that a secret is absent from the whole image, not only the running container**.
 
----
+> This is an advanced scenario. Before building a company image or supplying registry credentials, open the [Advanced Security & Governance Handbook](../../../handbook/README.md). What follows is a teaching reconstruction; there is no Docker fixture, built image, or size measurement here.
 
-## 1. Define the task
-
-```text
-You: We need a Dockerfile for our app. Inside:
-     - a FastAPI backend, folder backend/, dependencies in backend/requirements.txt;
-     - a Vite + React frontend, folder frontend/, built with npm run build;
-     - in production the frontend is served via nginx, the backend is a separate process.
-     For now make a single image: nginx serves the static files and proxies /api to uvicorn.
-     Multi-stage, no .env inside the image, final layer — slim.
-```
-
-## 2. Agree on a plan
+## Short dialogue
 
 ```text
-Agent: Plan:
-1. Study the structure of backend/ and frontend/.
-2. Write a Dockerfile with three stages:
-   - build-node — build the frontend;
-   - build-python — install the backend dependencies;
-   - runtime — a slim image with nginx, uvicorn, and the built static files.
-3. Add a .dockerignore to exclude .env, node_modules, __pycache__.
-4. Verify the build and the container run.
+You: Inspect manifests, lockfiles, and the production deployment model. Do not build yet.
+     Show what enters the build context, which stages are needed, and where secrets appear.
 
-You: OK. Don't put .env in and don't hardcode secrets. External port — 80.
+Agent: I will add .env to .dockerignore and inspect the final container after the build.
+
+You: That is not enough. Do not pass secrets through ARG/ENV. Use a secret mount
+     for build-time access. Inspect history, image config, and layers, then runtime.
 ```
 
-## 3. Implementation and the dead end
+Before writing the Dockerfile, separately decide whether nginx and the API truly belong in one image/process model. One container is not an automatic goal.
 
-The agent shows the first diff. You notice `.env` didn't make it into `.dockerignore`, and `backend/.env` ends up in the final image.
+## What belongs in the solution
 
-```text
-You: Remove .env from the image. And add .env to .dockerignore.
-Agent: [adds .env to .dockerignore and removes backend/.env from the copy]
-```
+| Area | Verifiable rule |
+| :-- | :-- |
+| Build context | `.dockerignore` excludes `.env*`, VCS metadata, credentials, caches, and local artifacts. Inspect the context actually sent, not only the file's text. |
+| Dependencies | The build follows lockfiles. Build-time secrets use BuildKit secret mounts, never `ARG` or `ENV`. |
+| Stages | The final stage receives runtime artifacts only; build tools and development dependencies are not copied into it. |
+| Base image | Use a reviewed digest and a controlled update process, not a tag/digest that is pinned and forgotten forever. |
+| Runtime | The process runs as non-root; image config contains no secrets; ports, entrypoint, and health/readiness match the deployment model. |
+| Supply chain | The team retains an SBOM and scans vulnerabilities/secrets with an approved tool under a versioned policy. |
 
-The agent rewrites the Dockerfile, but now it copies the whole `frontend/node_modules` into the final image — one stage instead of multi-stage.
+## What you will see
 
-```text
-You: This isn't multi-stage. The final image should get only the frontend's dist/ and the backend code without dev dependencies.
-Agent: [reworks it into build-node + build-python + runtime]
-```
+- the image builds from a clean checkout without a local `.env`;
+- `docker history --no-trunc` and `docker image inspect` reveal no credentials in commands, environment, or config;
+- layer-by-layer analysis does not find a secret file that was deleted later;
+- runtime starts as the expected non-root user and answers its health/readiness probe;
+- SBOM/scan reports are tied to the exact image digest.
 
-The agent runs the build. The image builds, but it's 1.4 GB.
+Do not compare size with an invented goal. If size matters, record the command, digest, and measured value.
 
-```text
-You: Why so big?
-Agent: The runtime stage uses python:3.11, not slim.
-You: Switch runtime to python:3.11-slim and don't forget nginx.
-Agent: [uses slim, installs nginx, copies the config]
-```
+## If you see something else
 
-## 4. Verification
+- **A secret appeared in `ARG` or `RUN echo ...`.** Treat it as exposed, remove it from build history, rotate the credential, and move to a secret mount.
+- **`.env` is absent from the final container but entered the build context.** Fix `.dockerignore`, remove unsafe cache/artifacts, and rebuild with a new credential if exposure is possible.
+- **The scanner is green but the policy is unknown.** Record tool/version, databases, severity threshold, and exceptions; “green” alone is not verifiable.
+- **The final image works only as root.** Fix ownership, writable paths, and user; do not hide the problem with privileged runtime.
+- **The base digest is stale.** Update it through review and repeat build/test/scan; do not remove pinning.
 
-```text
-Agent: docker build -t myapp:latest .
-Agent: docker images myapp:latest
-Agent: REPOSITORY   TAG       SIZE
-       myapp        latest    287MB
+## Terms after verification
 
-You: Good. Now run it and check /api/health and the home page.
-Agent: docker run -d -p 8080:80 --name myapp-test myapp:latest
-Agent: curl -s http://localhost:8080/api/health
-Agent: {"status":"ok"}
-Agent: curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/
-Agent: 200
+A Docker image consists of **layers**; deleting a file in a later layer does not erase its bytes from an earlier one. `docker history` exposes build commands, while `docker image inspect` exposes final config. A **BuildKit secret mount** makes a credential available to one build step without recording it in a layer through the standard mechanism. An **SBOM** lists image components; a digest uniquely identifies the verified artifact.
 
-You: Check there's no .env inside the container.
-Agent: docker exec myapp-test find / -name ".env" 2>/dev/null
-Agent: [empty output]
-```
-
-## 5. Commit
-
-```bash
-git add Dockerfile .dockerignore nginx.conf
-git commit -m "infra: add multi-stage Dockerfile for Python + Node app"
-```
-
-## 6. Reflection
-
-- Worked: the explicit "no .env and no secrets" constraint helped catch the leak early.
-- First dead end: the agent forgot `.dockerignore` and pulled `.env` into the build context. `.dockerignore` is a mandatory companion to a Dockerfile.
-- Second dead end: the first version wasn't multi-stage. You needed to say "three stages" up front, not hope the agent would guess.
-- Third dead end: the image ballooned because of a non-slim base. Size is also a check; 1.4 GB is a signal something extra is in there.
-- Could be better: show the folder structure and an example `nginx.conf` up front, so the agent doesn't invent routes.
-
-## Takeaway
-
-Docker with an agent isn't "generate a Dockerfile and forget it." The image needs to be built, run, and inspected from the inside. Multi-stage and `.dockerignore` are worth stating up front, because the agent often writes a "working" image that drags half the dev environment along with it.
-
-Which patterns worked here — see [`06-prompt-patterns.md`](../06-prompt-patterns.md).
-
-Next example: adding CI/CD — [`infra-ci.md`](infra-ci.md).
+Next: [CI as a trust boundary](infra-ci.md).

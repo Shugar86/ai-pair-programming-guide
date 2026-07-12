@@ -1,97 +1,60 @@
-# Example: GitHub Actions CI
+# Advanced: CI as a trust boundary
 
 🌐 **English** · [Русский](../../07-examples/infra-ci.md)
 
-**Verdict:** CI works only when you verify it not locally, but with a real push.
+An agent generates a GitHub Actions workflow. An internal PR is green, but the first fork PR either cannot run or unexpectedly receives excessive access. The YAML worked; the trust model did not.
 
-**Environment:** Cursor  
-**Task:** Add a GitHub Actions workflow that runs the backend and frontend tests, checks the linters, and caches dependencies.
+This story teaches one skill: **treat CI as execution of untrusted code, not merely remote test execution**.
 
----
+> This is an advanced scenario. Before connecting a real repository, secrets, or a cloud agent, open the [Advanced Security & Governance Handbook](../../../handbook/README.md). What follows is a teaching reconstruction; there is no fixture, real GitHub run, or measurement here.
 
-## 1. Define the task
-
-```text
-You: We need a GitHub Actions workflow. Runs on push to main and on pull_request.
-     Two parallel jobs:
-     - backend: set up Python, pip, pytest, flake8;
-     - frontend: set up Node, npm ci, lint, test.
-     Cache dependencies by the lock files. Secrets — via env or secrets, no hardcoding.
-```
-
-## 2. Agree on a plan
+## Short dialogue
 
 ```text
-Agent: Plan:
-1. Create .github/workflows/ci.yml.
-2. Add push and pull_request triggers.
-3. Two jobs: backend and frontend.
-4. Cache pip by requirements.txt and npm by package-lock.json.
-5. Validate the YAML syntax.
+You: Read manifests, lockfiles, and current branch rules. Do not push.
+     First explain what access code from an ordinary PR and a fork PR receives.
 
-You: OK. pull_request — only to main. Don't hardcode env variables into the file.
+Agent: I will create two jobs, add caching, and trigger on pull_request.
+
+You: Define the boundaries first: a read-only token by default, no secrets for
+     untrusted PRs, timeout, concurrency, and pinned actions. Then show the diff.
 ```
 
-## 3. Implementation and the dead end
+The human reviews the diff and local command equivalents, then pushes a feature branch and reads the real run. A pre-authorized cloud/PR agent may push only to a dedicated branch under a separately documented permission model.
 
-The agent creates the file. You see the npm cache key is set as `package-lock.json`, but the frontend lives in `frontend/package-lock.json`.
+## What belongs in the diff
 
-```text
-You: The npm cache key looks at the root, but the lock file is in frontend/. Fix the path.
-Agent: [fixes cache-dependency-path: frontend/package-lock.json]
-```
+| Area | Verifiable rule |
+| :-- | :-- |
+| Token | Top-level `permissions: contents: read`; extra access belongs only to the specific job that needs it. |
+| Time | Jobs have `timeout-minutes`; `concurrency` cancels a stale run for the same branch/PR. |
+| Dependencies | Installation follows the lockfile (`npm ci`, not `npm install`); the cache key points to the lockfile in the correct working directory. |
+| Actions | Third-party actions are pinned to full commit SHAs, with a readable version comment and controlled updates. |
+| External PRs | `pull_request` code receives neither secrets nor a write token. A `pull_request_target` workflow never checks out or executes PR code. |
+| Merge gate | A stable, clear job name can be required as a status check in branch protection. |
 
-The agent commits and pushes. The workflow fails at the backend-tests step.
+## What you will see
 
-```text
-Agent: Error: pytest can't connect to PostgreSQL.
-You: In CI we should have a separate test DB. Where's DATABASE_URL?
-Agent: I took it from .env.example, but didn't pass it into the job's env.
-You: Add env DATABASE_URL=postgresql://postgres:postgres@localhost:5432/test and bring up a Postgres service.
-Agent: [adds services.postgres and env]
-```
+- local lint/test/build commands complete the same way as their CI steps;
+- the real run is tied to an exact commit SHA and all required jobs are green;
+- a newer commit cancels a stale run when configured to do so;
+- a fork PR runs permitted checks without secret or repository-write access;
+- branch protection actually waits for the intended status check.
 
-The agent adds the service, but now the job fails with an error: the `pull_request` trigger runs the workflow from a fork too, and there's no needed secret for reports there.
+Do not record an invented “cache made it faster.” Evidence here is the run URL, commit SHA, job statuses, and relevant log lines.
 
-```text
-You: For a pull_request from a fork, don't use the codecov secret. Gate the step with if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository.
-Agent: [adds the condition and removes the secret for forks]
-```
+## If you see something else
 
-## 4. Verification
+- **A fork PR needs a secret.** Split public verification from trusted publication; untrusted code must not receive the credential.
+- **The workflow uses `pull_request_target` and checks out the PR branch.** Stop: this combines a privileged context with untrusted code.
+- **An action is referenced only as `@vN`.** For a hardened workflow, pin a reviewed full SHA and configure controlled updates.
+- **The cache always misses.** Check the working directory and actual lockfile path; do not weaken reproducibility for caching.
+- **The agent wants to push from a foreground session.** Leave push to the human. For a cloud agent, define branch, token scope, and branch protection first.
 
-```text
-Agent: git push origin feature/ci
-Agent: [opens Actions in the GitHub tab]
-Agent: backend and frontend passed. Cache hit on both jobs.
+## Terms after verification
 
-You: Check the cache really works: re-run the job and look at the time.
-Agent: [re-run job]
-Agent: Dependency install time dropped from 2:10 to 0:18.
+`GITHUB_TOKEN` is a temporary credential for one workflow run; `permissions` controls its access. `pull_request` verifies PR code with fork restrictions. `pull_request_target` runs in the base repository context and therefore demands special care: never execute untrusted PR code there. **SHA pinning** fixes the exact action revision, while **concurrency** controls overlapping runs.
 
-You: Create a test PR from a fork, if you have access. Make sure the secret isn't requested.
-Agent: The PR from the fork passed without the codecov step.
-```
+Official references: [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use) and [`GITHUB_TOKEN` permissions](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token).
 
-## 5. Commit
-
-```bash
-git add .github/workflows/ci.yml
-git commit -m "ci: add GitHub Actions workflow for backend and frontend"
-```
-
-## 6. Reflection
-
-- Worked: splitting into two parallel jobs sped up feedback. Caching by lock files really cut the time.
-- First dead end: the wrong path to `package-lock.json`. The cache missed and installed dependencies from scratch every time.
-- Second dead end: forgot to pass `DATABASE_URL` and the Postgres service. Locally the tests passed because `.env` was at hand.
-- Third dead end: secrets in a `pull_request` from a fork. The `if` condition protected CI from failing on external contributions.
-- Could be better: give the agent the `.env.example` up front and say which variables are needed in CI and which aren't.
-
-## Takeaway
-
-CI with an agent goes through several iterations: YAML being syntactically valid doesn't mean the pipeline works. The real check is a push, a real PR, and a job re-run. Cache, secrets, and services are the three places where the agent regularly misses, because it can't see your local environment.
-
-Which patterns worked here — see [`06-prompt-patterns.md`](../06-prompt-patterns.md).
-
-Next step: lock in the skills with practice — [`08-exercises.md`](../08-exercises.md).
+Next advanced story: [secrets in Docker layers](infra-docker.md).

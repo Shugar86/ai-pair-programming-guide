@@ -1,116 +1,113 @@
-# 02. The agent as a pair-programmer
+# 02. Your second small win
 
 🌐 **English** · [Русский](../02-agent-as-pair-programmer.md)
 
-The core idea is to work together. You don't toss a task at the agent and walk away. You stay in the dialogue, choose the direction, and carry the responsibility. The agent isn't an executor — it's a partner that takes the routine and offers options.
+In the first lesson, the task was chosen for you. Now you will choose a small improvement, ask the agent to make only that change, and see the result on the page again.
 
-← [01. What pair programming is](01-what-is-pair-programming.md) | [03. Principles](03-principles.md) →
+## 1. Choose the text you like better
 
-## You're not a client, you're a partner
+Open your edited **examples/first-win/index.en.html** page. Choose one option:
 
-Bad form:
+1. replace the **Hello!** heading with **Nice to meet you!**;
+2. replace the text below the heading with **What's your name? Enter it below.**
 
-```text
-You:   Build me authentication.
-Agent: [writes a pile of code, pulls in libraries, changes routing]
-You:   [hit Accept all without reading]
-```
+There is no “correct” answer here. It is your page, so the choice belongs to you.
 
-Normal form:
+## 2. Ask for only your chosen change
 
-```text
-You:   I need simple auth for the admin panel only. One user, login/password set in .env.
-Agent: A three-step plan first, then code?
-You:   Yes. Don't touch the public routes and don't add registration.
-Agent: [gives a plan]
-You:   [adjust the plan, then allow the code]
-```
+If you chose the heading, send:
 
-The only difference: in the second case you stay in the process.
+~~~text
+In index.en.html, change only the <h1> heading
+from “Hello!” to “Nice to meet you!”.
+Do not change other text, styles, or JavaScript.
+After the edit, stop and show me which line changed.
+~~~
 
-## Zones of responsibility
+If you chose the text below the heading, send:
 
-| You | The agent |
-| :-- | :-- |
-| Frame the task | Generates options |
-| Choose the architecture | Does the mechanical work: refactoring, tests |
-| Do the final review | Hints where it might break |
-| Accept the risks | Doesn't make decisions for you |
+~~~text
+In index.en.html, change only the text below the heading
+from “Enter your name and the page will greet you.”
+to “What's your name? Enter it below.”
+Do not change the heading, button, styles, or JavaScript.
+After the edit, stop and show me which line changed.
+~~~
 
-## How we split the work
+### What you should see
 
-| What you do | Why |
-| :-- | :-- |
-| Frame the task | The agent can't guess what you want |
-| Set priorities | Time and resources are limited |
-| Resolve trade-offs | Only you know what matters more right now |
-| Review the diff | The agent can do harm without noticing |
-| Run the tests | Automated tests are your safety net |
-| Set the direction | The agent suggests, you decide |
-| Update the docs | Only you know what the next people will need |
+The preview, Changes view, or **index.en.html** itself should show one replacement: your choice has replaced the old text.
 
-| What the agent does | Why |
-| :-- | :-- |
-| Writes code | Takes the routine |
-| Proposes a plan | Shows the structure before the code |
-| Looks for bugs | A fresh pair of eyes |
-| Runs commands | Speeds up verification |
-| Asks clarifying questions | Narrows the uncertainty |
-| Generates tests and fixtures | Locks in behavior |
-| Says when it's unsure | Narrows the risk zone |
+If the agent wants to make both changes, reply:
 
-## When you lead, and when the agent does
+~~~text
+No, I only want the option I chose. Leave the other one unchanged.
+~~~
 
-You lead when you decide what to do and why. The agent leads when it searches for implementation options and writes code. The switch happens every couple of minutes.
+## 3. See your second win
 
-```text
-You:   Add a "Copy link" button to the order card.
-Agent: Plan: add a button component, a copy handler, a success message.
-You:   OK, start with the handler. Leave the message for now.
-Agent: [writes code]
-You:   [reviews the diff]
-You:   Use navigator.clipboard here, not execCommand.
-Agent: [fixes it]
-You:   [runs the tests]
-```
+Save the file if your IDE did not save it automatically, then refresh the page in your browser.
 
-Here you set the boundaries, the agent executes, you correct.
+You should see your chosen text. Now enter a name and press the button: the greeting should still work as before.
 
-## Boundaries
+Done. This time the guide did not choose the result for you. You decided what you wanted, the agent made a small edit, and you checked it with your own eyes.
 
-**You don't delegate:**
+## That was pair work
 
-- understanding the task;
-- the architecture decision;
-- the choice between equal options;
-- responsibility for the result.
+In this guide, **pair work** means a conversation like this:
 
-**The agent must not:**
+~~~text
+You: I choose the second option. Change only the text below the heading.
+Agent: I will change one line in index.en.html.
+You: Good. Stop after that change.
+Agent: Done. One line changed.
+You: I refreshed the page. The new text is visible and the button works.
+~~~
 
-- make large changes without agreement;
-- apply edits without your review;
-- pretend it understood when it didn't.
+This is the guide's name for an approach, not a button or a special IDE mode. Your editor may have modes called **Agent**, **Edit**, **Ask**, or something else. Pair work only requires a way to state a task, see the edit, and respond to it.
 
-If you feel the agent is dragging you along, stop. Close the chat, look at the diff, state in your own words what's happening, and return to the task.
+## Which decisions stayed with you
 
-## Beyond a single agent
+In this small task, you decided:
 
-Soon you'll work with not one agent but several: one writes code, another reviews, a third hunts bugs, a fourth keeps the docs. For now you can imitate this by changing the agent's role in the prompt.
+- which option you wanted;
+- what must not change along with it;
+- when the edit was small enough;
+- whether the result looked right on the page.
 
-```text
-Right now you are a strict reviewer. Don't write code. Find problems in the diff and suggest how to simplify.
-```
+The agent handled a different part: finding the right line and replacing the text carefully.
 
-When multi-agent becomes routine, the rules won't change: you still hold the direction and check the result. More in [`11-advanced-scenarios.md`](11-advanced-scenarios.md).
+You do not need to know HTML to say, “I choose this one,” “only one line,” or “that is not my task; go back.”
 
-## The agent's limits
+## Useful replies in a live conversation
 
-The agent is powerful but not omnipotent. Know where it's blind:
+~~~text
+I do not like this option. Suggest different wording, but do not edit the file yet.
+~~~
 
-- **Hallucinations.** It can invent an API, a library, or a flag that doesn't exist.
-- **No domain context.** It doesn't know your product, your users, or your team's agreements.
-- **A pull toward over-engineering.** It loves factories, abstractions, and "flexibility for the future."
+~~~text
+That is more than I asked for. Keep only the text change.
+~~~
 
-More in [10-antipatterns.md](10-antipatterns.md).
+~~~text
+I do not understand this replacement. Explain the old and new lines.
+~~~
 
-Next: lock in the basic rules in [03. Principles](03-principles.md).
+~~~text
+Stop. Do not change anything else.
+~~~
+
+Rejecting, clarifying, and stopping are normal parts of working together. You do not have to accept a suggestion merely because it appeared in chat.
+
+## If your result looks different
+
+- **The page still shows the old text:** save **index.en.html** and refresh the browser again.
+- **Several lines changed:** open the preview, Changes view, or file and ask the agent to separate the extras from your chosen replacement.
+- **The button stopped working:** undo the latest edit and repeat the request; a text change does not require a JavaScript edit.
+- **You dislike both options:** write one short phrase yourself or ask the agent for two more suggestions without file edits.
+
+You now have two complete edits. Next, you will turn that experience into three guideposts that are easy to remember.
+
+---
+
+← [01. What the agent saw and did](01-what-is-pair-programming.md) · [03. Three simple guideposts](03-principles.md) →

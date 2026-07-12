@@ -4,6 +4,8 @@
 
 Last verified: **2026-07-12**.
 
+> **Reference page.** The first lesson works in an IDE and browser. Use this comparison only after you have one small edit to anchor the terms.
+
 IDE versus terminal is no longer the important distinction. Both can host read-only assistants, foreground agents, remote sandboxes, and background workers. Choose by visibility, permissions, isolation, and handoff—not by where the chat box appears.
 
 > **Outcome:** use the least autonomous mode that completes the task efficiently, and increase autonomy only inside stronger technical boundaries.
@@ -53,7 +55,7 @@ The [tool matrix](05-environments.md) provides current examples. Vendor UI, comm
 1. Confirm the base branch and working-tree state.
 2. State the outcome, acceptance criteria, constraints, and allowed actions.
 3. Ask for read-only inspection when the task or codebase is unfamiliar.
-4. Approve a proportional plan for medium- or high-risk work.
+4. For consequential [T2/T3 work](../../handbook/en/start-here.md#classify-the-task-once), agree on a plan and required checks before edits.
 5. Let the agent implement in a branch or worktree.
 6. Inspect tool calls and unexpected paths while it works.
 7. Run project checks and behavioral verification.

@@ -1,13 +1,14 @@
 {
   "name": "ai-pair-programming-guide",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "A bilingual, safety-first guide to working with coding agents",
+  "description": "A bilingual, beginner-friendly guide to working with coding agents",
   "type": "module",
   "scripts": {
     "check:docs": "node scripts/check-docs.mjs",
     "check:fixture": "npm --prefix examples/fixture test && npm --prefix examples/fixture run reproduce",
-    "test": "npm run check:docs && npm run check:fixture"
+    "check:workshops": "node scripts/check-workshops.mjs",
+    "test": "npm run check:docs && npm run check:workshops && npm run check:fixture"
   },
   "engines": {
     "node": ">=22"

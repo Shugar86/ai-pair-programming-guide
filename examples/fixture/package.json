@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "reproduce": "node scripts/reproduce.js"
+    "reproduce": "node scripts/reproduce.js",
+    "workshop:reset": "node scripts/workshop.js before",
+    "workshop:solution": "node scripts/workshop.js after"
   },
   "engines": {
     "node": ">=22"

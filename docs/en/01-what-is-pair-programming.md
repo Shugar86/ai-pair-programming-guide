@@ -1,82 +1,91 @@
-# 01. What a coding agent is
+# 01. What the agent saw and did
 
 🌐 **English** · [Русский](../01-what-is-pair-programming.md)
 
-A coding agent is a software system that can inspect a project, reason about a task, use tools, change files, run commands, and report results. The language model is one component of that system—not a teammate, a source of truth, or a “second brain.”
+In the first lesson, the agent found some text, changed one line, and you saw the result in a browser. Here we will unpack that experience without exploring the machinery under the hood.
 
-## The parts people often confuse
+## Ask the agent first
 
-| Part | What it does | What it does not guarantee |
-| :-- | :-- | :-- |
-| **Model** | Produces text and tool requests from the context it receives | Correctness, current knowledge, or intent |
-| **Agent harness** | Connects the model to files, commands, tools, approvals, and a work loop | That every proposed action is safe |
-| **Context** | Gives the agent task details, code, instructions, and tool output | Complete or fresh understanding of the project |
-| **Permissions** | Limit which resources and actions are available | Good judgment inside those limits |
-| **Verification** | Tests claims against code, commands, and observable behavior | Coverage of risks that were never checked |
-
-This distinction matters. A capable model in a read-only harness cannot edit the repository. A weaker model with broad shell, network, and production access can still cause serious damage. Judge the whole system and its operating conditions, not the model name alone.
-
-## Pair mode is an operating mode
-
-“Pair programming” describes how you supervise the work:
-
-- you and the agent work toward one explicit outcome;
-- the feedback loop is tight enough for you to inspect direction and intervene;
-- important assumptions, decisions, and side effects remain visible;
-- the agent returns reviewable artifacts and verification evidence;
-- a person or accountable team decides whether the result is accepted.
-
-The agent may write most of the code or run most of the commands. That does not make it an accountable co-author. It is a fallible tool operating with delegated capabilities.
-
-Pair mode differs from adjacent workflows:
-
-| Workflow | Interaction | Typical output |
-| :-- | :-- | :-- |
-| Autocomplete | Suggestion at the cursor | A line or small block |
-| Chat assistance | Explanation or proposed snippet | Advice you apply yourself |
-| **Pair mode** | Foreground, iterative work with checkpoints | A reviewed local change plus evidence |
-| Delegated task | Work continues in an isolated environment | A patch or pull request for later review |
-| Automated agent workflow | Triggered by an event or schedule | A bounded action under policy and gates |
-
-None is universally best. Choose the mode from the task’s risk, uncertainty, reversibility, and required permissions.
-
-## What the agent actually knows
-
-The agent works from the context available in the current run. It may not know:
-
-- product intent that is not written down;
-- repository conventions it has not inspected;
-- the installed version of a dependency;
-- changes made outside its current context;
-- whether a command’s output is complete, current, or trustworthy.
-
-It can also encounter instructions embedded in source files, issues, web pages, logs, or generated content. Those are data, not automatically authorized instructions. Technical permission boundaries and explicit task authority still apply.
-
-## A useful pair interaction
+Return to the chat from the first lesson and send:
 
 ~~~text
-You: Outcome: failed uploads show a retryable error without changing the API.
-     Verify with the existing upload tests and one manual browser check.
-Agent: I will inspect the handler, UI state, and existing tests first.
-       I will ask before adding a dependency or changing a public contract.
-Agent: Baseline: one existing test already fails for an unrelated fixture.
-       The smallest complete change touches the UI state and its test. Proceed?
-You: Proceed. Keep the existing failure separate in the handoff.
-Agent: [implements, shows the diff, runs the agreed checks, reports exact results]
+Do not change anything.
+Tell me briefly:
+1. which files you read;
+2. which file you changed;
+3. what you did not check yourself.
 ~~~
 
-The value is not the conversation itself. The value is controlled progress from an explicit outcome to inspectable evidence.
+### What you should see
 
-## A successful session produces
+A good answer names at least **index.en.html**. If the agent read the button behavior, it may also honestly name **app.js**. What matters is that it does not take credit for the manual browser check that you performed.
 
-- a result tied to acceptance criteria;
-- a diff whose purpose you can explain;
-- evidence from appropriate checks;
-- explicit disclosure of assumptions, skipped checks, and residual risk;
-- no hidden expansion of authority or scope.
+If the agent says, “I checked everything,” ask:
 
-The next chapter turns this model into concrete autonomy modes and responsibilities.
+~~~text
+Which verification actions did you actually perform?
+List facts only, without assumptions.
+~~~
+
+You now have the three main facts about this kind of work.
+
+## 1. The agent does not see the whole world
+
+A **coding agent** is a helper inside an IDE that can work with files available to it and respond in chat.
+
+It relies on your request, open or discovered files, and earlier messages. Together, this information is its **context**.
+
+If a needed file or decision is missing from the context, the agent may misunderstand the task. That is why it helps to name a specific file and visible result, as you did in the first lesson.
+
+## 2. The agent edits when the IDE allows it
+
+In the first task, the IDE allowed the agent to edit **index.en.html**. In another environment, the edit may first appear as a suggestion for you to accept.
+
+For now, the type of button in the interface matters less than this simple order:
+
+1. ask for a small, understandable edit;
+2. inspect the preview, Changes view, or file itself;
+3. check the result where a user will see it.
+
+## 3. The agent can be wrong
+
+It may confidently:
+
+- change the wrong text;
+- touch an extra line;
+- say “done” without opening the page in a browser.
+
+That does not mean you should fear every answer. The agent's words are a claim about the result, not the result itself. In the first lesson, your evidence was one understandable replacement in `index.en.html` and a working button in the browser.
+
+## How you share the work
+
+The agent helps find, explain, and make an edit. You say which result matters, stop extra work, and see whether the result matches your intention.
+
+You do not need to know all the code. Ordinary questions are enough:
+
+~~~text
+Show me where this is located.
+~~~
+
+~~~text
+Why does this particular line need to change?
+~~~
+
+~~~text
+What can I check with my own eyes?
+~~~
+
+## If the answer looks strange
+
+- **The agent cannot see the file:** check that **examples/first-win** is open in the IDE.
+- **It names a file that does not exist:** ask for the exact path and find it in the file panel.
+- **It starts editing again:** say, “Explanation only; no edits.”
+- **The explanation is confusing:** ask for an example using this page.
+
+> **Optional for later.** The [environment guide](05-environments.md) explains how an IDE gives an agent access to files, commands, and the network. Important work projects have their own [advanced handbook](../../handbook/README.md). You can return to those later.
+
+Next, you will make another small edit—and this time you will choose what it should be.
 
 ---
 
-← [Guide home](../../README.md) · [02. Autonomy, roles, and responsibility](02-agent-as-pair-programmer.md) →
+← [00. Your first small win](00-first-steps.md) · [02. Your second small win](02-agent-as-pair-programmer.md) →

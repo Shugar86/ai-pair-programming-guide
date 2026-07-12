@@ -4,8 +4,12 @@
 
 These files turn repository context, durable decisions, and unfinished work into reviewable artifacts. Copy only the template you need, replace every placeholder, and assign an owner and review date.
 
+If this is your first day with an agent, start with the two small templates in [`starter/`](starter/): a [task card](starter/task-card.md) before an edit and a [short session note](starter/session-note.md) after it. The full repository, ADR, and handoff templates below are reference material for real project and team workflows.
+
 | Template | Use it for | Do not use it for |
 | :-- | :-- | :-- |
+| [`starter/task-card.md`](starter/task-card.md) | One small learning or local task | Architecture, policy, or consequential shared work |
+| [`starter/session-note.md`](starter/session-note.md) | A short result or request for help | A secret store or full project handoff |
 | [`AGENTS.md`](AGENTS.md) | Short repository instructions: map, exact commands, invariants, definition of done, protected paths, action policy | Security enforcement, architecture history, generic tutorials, or several stack examples |
 | [`ADR-template.md`](ADR-template.md) | A consequential and durable decision with evidence, options, security, rollout, rollback, validation, and revisit trigger | Routine implementation detail or a decision that is still only chat speculation |
 | [`session-template.md`](session-template.md) | A reproducible handoff across people, agents, sessions, branches, or repositories | A private chat dump, secret store, diary, or substitute for an issue/PR |
@@ -22,7 +26,7 @@ Copy [`AGENTS.md`](AGENTS.md) to the repository root, then:
 4. Add narrower nested instruction files only where the approved agent tools define and test their precedence.
 5. Assign an owner and re-verify after build, layout, policy, or tool changes.
 
-An instruction file helps an agent choose the right action. It cannot prevent file access, network egress, credential use, push, merge, or deployment. Enforce those boundaries with sandboxing, identity and network policy, protected CI/CD, and human authorization. See [security and policy](../docs/en/19-security-and-policy.md).
+An instruction file helps an agent choose the right action. It cannot prevent file access, network egress, credential use, push, merge, or deployment. Enforce those boundaries with sandboxing, identity and network policy, protected CI/CD, and human authorization. See the [Advanced Security & Governance Handbook](../handbook/README.md).
 
 Keep examples outside the live instruction file. A copied block for a different stack creates contradictory commands and stale versions.
 
@@ -73,4 +77,4 @@ Avoid maintaining the same fact in all three artifacts:
 
 When a fact changes, update its source of truth and link to it elsewhere.
 
-Related chapters: [advanced execution patterns](../docs/en/11-advanced-scenarios.md), [team rollout and governance](../docs/en/18-senior-playbook.md), and [balanced measurement](../docs/en/20-metrics-and-retro.md).
+Related handbook chapters: [execution patterns](../handbook/en/operations/execution-topologies.md), [team rollout and governance](../handbook/en/governance/rollout-and-quality-gates.md), and [balanced measurement](../handbook/en/governance/measurement-and-retrospectives.md).

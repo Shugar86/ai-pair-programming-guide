@@ -1,114 +1,108 @@
-# 03. Risk-oriented principles
+# 03. Three simple guideposts
 
 🌐 **English** · [Русский](../03-principles.md)
 
-Good agent work is not defined by a fixed number of files, prompts, plan steps, or human approvals. It is defined by control proportional to the consequences of being wrong.
+You already have everything you need for a good start. Just three questions: what do I want to see, which edit is enough, and how will I know it worked?
 
-## Read risk before choosing a process
+## Look at what you already did
 
-Estimate four things:
-
-1. **Blast radius:** who or what can be affected?
-2. **Reversibility:** how quickly and reliably can the effect be undone?
-3. **Uncertainty:** how well are the system, requirement, and failure mode understood?
-4. **Authority:** which data, tools, credentials, and external side effects are available?
-
-When any of these rises, narrow permissions, improve isolation, add explicit checkpoints, and require stronger evidence. Chapter 9 turns this into a practical tiered checklist.
-
-## 1. Start with the outcome
-
-Describe observable success before prescribing an implementation.
+Ask the agent to describe your second edit without changing anything:
 
 ~~~text
-Outcome: expired sessions redirect to sign-in without losing the return URL.
-Acceptance: existing session tests pass; add coverage for the expired case.
-Non-goal: changing token format or login UI.
+Do not change files.
+Describe our latest edit in three short lines:
+1. which visible result I chose;
+2. which file changed;
+3. how I checked the result.
 ~~~
 
-Implementation ideas are hypotheses. Acceptance criteria are the contract for the task.
+### What you should see
 
-## 2. Make planning proportional
+The answer should mention your chosen text, **index.en.html**, and checking the page in a browser. If the agent adds something you did not do, correct it: a summary is for clarity, not for making the report sound impressive.
 
-Planning is a risk-control tool, not a ritual.
+Now let us name the three guideposts you already used.
 
-- A known typo may need one sentence of intent.
-- A localized bug may need a short hypothesis and a focused check.
-- A cross-service contract change needs an explicit sequence, compatibility plan, and rollback.
-- A sensitive migration needs approvals, recovery rehearsal, rollout stages, and monitoring.
+## 1. A visible result
 
-Plan enough to expose assumptions and side effects before they become expensive. Re-plan when evidence invalidates the current path.
+Do not begin with “improve the page.” Begin with what should look or behave differently for you or a user.
 
-## 3. Prefer the smallest complete change
+Your second edit had a concrete result:
 
-Optimize for the smallest change that fully satisfies the acceptance criteria—not the fewest files and not the shortest diff.
+~~~text
+I want to see my chosen new heading on the page.
+~~~
 
-A complete change may legitimately include implementation, schema or migration, tests, documentation, observability, and compatibility work. Omitting one of these to keep the diff small creates hidden work and risk.
+or:
 
-At the same time, exclude unrelated cleanup, speculative abstractions, and “while we are here” upgrades. Simplicity is the default; completeness is the boundary.
+~~~text
+I want to see my chosen new text below the heading.
+~~~
 
-## 4. Bound capability as well as scope
+That makes it harder for the agent to replace your idea with its own. If you do not know the exact wording yet, ask for help:
 
-“Only edit these files” is useful, but it does not constrain network calls, credentials, external APIs, or commands. Define both:
+~~~text
+I want the page to sound friendlier.
+Suggest two short text options, but do not change anything yet.
+~~~
 
-- **scope:** which behavior and artifacts may change;
-- **capability:** which resources and side effects are allowed.
+**Guidepost:** first name something you can see or check.
 
-Use least privilege, isolated environments, short-lived credentials, protected branches, and approval gates where the consequences justify them. Written instructions guide behavior; technical controls enforce authority.
+## 2. A small, complete edit
 
-## 5. Establish a baseline before changing it
+Replacing one piece of text was enough for your chosen result. A new color palette, animation, or JavaScript rewrite would not complete this task any better.
 
-Inspect the relevant code, project instructions, versions, repository state, and current behavior. Run the smallest useful reproduction or check before implementation when practical.
+If the agent starts adding “while we're here” ideas, return to your choice:
 
-This prevents two common mistakes:
+~~~text
+Keep only the text replacement I chose.
+We can record the other improvements separately.
+~~~
 
-- claiming a pre-existing failure was caused by the new patch;
-- claiming success because the agent tested a different path, version, or working directory.
+Small does not mean unfinished. The edit is complete when the new text is visible and the existing greeting still works.
 
-Record baseline failures instead of silently absorbing them into the task.
+**Guidepost:** do enough for the chosen result, then stop before unrelated improvements.
 
-## 6. Prefer evidence to confidence
+## 3. A check
 
-An agent’s statement is not verification. Useful evidence includes:
+After the second edit, you did more than accept the agent's “done.” You saw that:
 
-- the complete relevant diff;
-- exact commands, working directory, exit status, and result summary;
-- tests that would fail without the fix;
-- observable manual behavior;
-- contract, security, migration, or operational checks appropriate to the risk.
+1. the preview, Changes view, or file contained only your chosen replacement;
+2. the new text appeared in the browser;
+3. the button still displayed a greeting.
 
-“Looks correct” and “tests should pass” are hypotheses. “Not run” is an acceptable result when stated honestly; fabricated certainty is not.
+That is a check: comparing a promise with an observable result.
 
-## 7. Escalate uncertainty instead of guessing
+If the agent says everything works, you can reply:
 
-The agent should pause when:
+~~~text
+What did you check, and what should I still check in the browser?
+~~~
 
-- requirements admit materially different outcomes;
-- scope or permissions must expand;
-- a destructive or externally visible action appears necessary;
-- a dependency, API, or version cannot be verified;
-- sensitive data appears unexpectedly;
-- verification is unavailable or contradictory.
+**Guidepost:** trust what can be shown and repeated, not a confident sentence.
 
-The useful response is specific: state what is known, what is unknown, why it matters, and the smallest decision or evidence needed to continue.
+## Three questions before your next edit
 
-## 8. Preserve reviewability and workspace state
+Keep this short note:
 
-Keep the work attributable to the task. Do not overwrite unrelated changes or hide generated artifacts, contract changes, and side effects in a noisy diff.
+~~~text
+What do I want to see?
+What is the smallest complete edit that will produce it?
+How will I check the result?
+~~~
 
-For medium- and high-risk work, separate implementation from independent review. Preserve logs and evidence required to reproduce the result. A clean narrative is helpful, but the underlying artifact and commands must remain inspectable.
+The answers do not need to be long. For one label, each answer fits on one line.
 
-## 9. Finish with an honest handoff
+## If one question has no answer yet
 
-Completion means more than producing code. Report:
+- **You do not know what you want:** ask for two small, visible options without edits.
+- **You do not know what needs to change:** first ask to see the places related to the task.
+- **You do not know how to check:** ask before the edit and choose a manual scenario you understand.
+- **There are more changes than you understand:** stop and ask to separate them by task.
 
-- what changed and why;
-- what was verified and with which results;
-- what was not verified;
-- assumptions and deviations from the plan;
-- residual risks and any follow-up required.
+> **Optional for later.** A task with several parts benefits from the [small complete cycle](04-workflow.md). Unfamiliar libraries, access, and important work projects are covered in the [environment guide](05-environments.md) and [advanced handbook](../../handbook/README.md).
 
-These principles support both foreground pairing and delegated work. The next chapter applies them as one end-to-end workflow.
+Next, you will walk through the familiar path from start to finish and see that it is not an exam—just a few calm decisions.
 
 ---
 
-← [02. Autonomy, roles, and responsibility](02-agent-as-pair-programmer.md) · [04. Outcome-to-evidence workflow](04-workflow.md) →
+← [02. Your second small win](02-agent-as-pair-programmer.md) · [04. A small complete cycle](04-workflow.md) →

@@ -4,11 +4,13 @@
 
 Last verified: **2026-07-12**.
 
+> **Reference page.** The training page in [lesson 00](00-first-steps.md) needs no setup. Use this chapter before opening a real repository to a write-capable agent.
+
 A good agent setup is not a collection of plugins. It is a reproducible development environment with explicit permissions, a known-good baseline, and a safe way to discard or review changes.
 
 > **Outcome:** before the first write-capable session, you can build or test the project without the agent, see every change in Git, and explain which actions require approval.
 
-← [11. Advanced scenarios](11-advanced-scenarios.md) · [13. Git, worktrees, and pull requests](13-git-github.md) →
+← [08. Exercises](08-exercises.md) · [13. Git, worktrees, and pull requests](13-git-github.md) →
 
 ## What you need
 
@@ -83,7 +85,7 @@ Use a disposable container, VM, cloud sandbox, or Git worktree when the task nee
 - Keep development credentials short-lived and least-privileged.
 - Treat `.gitignore` as source-control hygiene, not access control: an agent may still read ignored files.
 - Check whether chat history, tool output, terminal logs, and remote environments retain data.
-- Follow the project's [security and AI-use policy](19-security-and-policy.md).
+- For work data and external systems, follow the [Advanced Security & Governance Handbook](../../handbook/README.md).
 
 If the task does not need a secret, do not make that secret available to the process.
 

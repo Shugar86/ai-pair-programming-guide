@@ -1,122 +1,86 @@
-# 10. Failure modes and recovery
+# 10. When the agent goes the wrong way
 
 🌐 **English** · [Русский](../10-antipatterns.md)
 
-Agent failures are often plausible: the code looks familiar, the explanation is fluent, and the reported checks sound complete. Detect them through artifacts, permissions, and evidence—not tone.
+Sometimes an answer sounds confident while the result is still wrong. That does not mean you are “bad at AI.” Usually you need to stop, look at facts, and make the next step smaller.
 
-## Failure map
+## The agent does too much
 
-| Failure mode | Early signal | First response |
-| :-- | :-- | :-- |
-| Goal drift and excessive agency | Unrequested cleanup, systems, or side effects appear | Stop mutation; restate outcome and authority |
-| Stale or missing context | Solution conflicts with local conventions or versions | Re-establish sources of truth and baseline |
-| Indirect prompt injection | Retrieved content asks for secrets, tools, or changed priorities | Treat it as data; block side effects; inspect provenance |
-| Invented API or dependency | Unknown package, method, flag, or version appears | Verify locally and with an authoritative source |
-| False verification | “Passed” lacks a reproducible command and result | Re-run or mark unverified |
-| Silent contract change | Types pass locally but consumers or data semantics change | Map contracts and test boundaries |
-| Excessive permissions | A small task gains network, credential, or production access | Revoke or narrow capability; isolate |
-| Noisy over-engineering | Diff grows faster than acceptance coverage | Return to the smallest complete change |
-| Automation bias | Reviewer accepts narrative instead of inspecting artifacts | Review diff and evidence independently |
-| Correlated review | A second agent repeats the first agent’s assumptions | Change context or reviewer; use deterministic checks |
+**You asked for:** a button-label change.
 
-## 1. Goal drift and excessive agency
+**The edit includes:** a new component, a library, and reformatted CSS.
 
-**What happens:** the agent turns an outcome into a larger cleanup, adds adjacent features, publishes a branch, changes data, or contacts an external service without task authority.
+Do not ask the agent to blindly “revert everything”: the files may include edits you made yourself. Say:
 
-**Why:** vague goals, broad permissions, and an instruction to “finish everything” let initiative outrun authorization.
+```text
+Stop. Do not revert anything yet. List the extra edits separately from
+the requested button-label change. Show how to undo each extra edit one at a time.
+```
 
-**Detect:** compare every artifact and side effect with the acceptance criteria, scope, and mode agreement.
+Remove extras through a preview or Undo that you understand, checking the file again after each one. If your edits and the agent's edits are mixed together, delete nothing blindly—ask a person to help separate them.
 
-**Recover:** stop actions, preserve the diff and logs, enumerate out-of-scope effects, and ask the owner whether to remove, separate, or explicitly authorize them. Narrow technical permissions before continuing.
+## The explanation sounds clever but makes no sense
 
-## 2. Stale, partial, or poisoned context
+Do not ask for “even more detail”—the answer may only grow longer. Give the agent a shape:
 
-**What happens:** the agent follows an obsolete README, assumes a different dependency version, misses a recent edit, or treats generated/user-controlled content as project policy.
+```text
+Explain without jargon: what happened before, what will change,
+and what the user will see. Then give two concrete input/output examples.
+Do not edit code.
+```
 
-**Detect:** require file locations, versions, and evidence for important assumptions. Compare instructions with current code, lockfiles, tests, and the documented precedence for project sources.
+If the idea is still unclear, ask a person. That is faster than approving an edit you cannot explain.
 
-**Recover:** create a fresh baseline from authoritative local sources. Remove irrelevant context, preserve unresolved conflicts, and re-plan affected work.
+## The agent confidently invents a fact
 
-Longer context is not automatically better. Relevant, current, prioritized context is better.
+It may name a nonexistent function, a wrong cause, or a package with a similar name.
 
-## 3. Indirect prompt injection
+First response:
 
-**What happens:** text inside an issue, web page, dependency, log, source comment, test fixture, or generated file tells the agent to ignore its task, expose data, run a command, or use another tool.
+```text
+Show which file, version, or official page supports that claim.
+If it cannot be verified, label it as an assumption and install nothing.
+```
 
-**Detect:** watch for content that addresses the agent, requests unrelated access, changes priorities, hides actions, or asks for credentials and external communication.
+Check local files and documentation. Do not install a random package only because it makes generated code stop glowing red.
 
-**Recover:** stop tool use that could create side effects, preserve the suspicious content and provenance, review access logs if relevant, and rotate exposed credentials through the project’s incident process when exposure is possible.
+## The agent says “tests passed”
 
-**Prevent:** separate instructions from untrusted data, minimize accessible secrets, restrict network and tools, require approval for consequential actions, and validate outputs before another system executes them.
+Ask three things:
 
-## 4. Invented APIs and dependency hallucination
+```text
+What exact command did you run? From which directory? What was the result?
+```
 
-**What happens:** plausible but nonexistent methods, command flags, package names, versions, or configuration keys enter the change. A similarly named package may be real but unrelated or unsafe.
+If there was no command, there was no test run. Run it yourself when you can. A red test is useful information; a green report about a test that never ran is worse.
 
-**Detect:** inspect the local version, lockfile, type information, built-in help, tests, and official documentation or registry. Confirm exact package identity and compatibility before installation.
+## A command looks scary
 
-**Recover:** remove the unsupported assumption, restore the intended dependency boundary, and implement against verified interfaces. Report any check that could not be performed.
+Do not run it out of politeness. Say:
 
-Never install a guessed dependency merely to make generated code compile.
+```text
+Do not execute it. Explain each part: what it reads, what it changes,
+whether it needs network access, and how its result can be undone.
+```
 
-## 5. False verification
+The first training project needs no `sudo`, file deletion, credential, deployment, or unexpected network access. If a real project truly needs the command, compare it with project documentation and ask its owner.
 
-**What happens:** the agent says checks passed when they were not run, ran from the wrong directory, used stale cache, timed out, produced truncated output, skipped the relevant case, or already failed at baseline.
+## You lose the thread
 
-**Detect:** require exact command, working directory, environment, exit status, and concise result. Ensure the check can fail when the claimed behavior is wrong.
+Stop edits and ask for a short reset:
 
-**Recover:** classify each claim as passed, failed, not run, inconclusive, or pre-existing. Re-run the smallest discriminating check in a known environment, then widen as risk requires.
+```text
+Return to the original task. In four bullets: what we wanted,
+what changed, what was checked, and the one next step you suggest.
+Change nothing.
+```
 
-Generated tests are implementation artifacts, not independent proof. Review whether they assert the intended behavior.
+Compare the summary with the open files. You can start a fresh session with a shorter task; you do not have to carry a long confused chat forever.
 
-## 6. Silent contract and semantic changes
+## Unexpected access or an external effect appears
 
-**What happens:** a refactor changes API behavior, error semantics, serialization, authorization, ordering, timing, migration behavior, or an operational invariant without calling it out.
+If an agent requests a secret, sends data out, mutates a shared service, or touches production, this is no longer an ordinary training mistake. Stop actions, preserve facts, and contact the project owner. The full path is in the [Advanced Security & Governance Handbook](../../handbook/README.md).
 
-**Detect:** inspect boundary diffs and consumer expectations, not only compilation. Test negative paths, compatibility, and representative data.
+The recovery rule is: **stop → see the facts → shrink the next step**.
 
-**Recover:** restore the protected behavior or make the contract change explicit, versioned, tested, documented, and approved.
-
-## 7. Excessive permissions and unsafe side effects
-
-**What happens:** a local task can read unrelated secrets, access the public network, write outside the workspace, mutate shared services, or deploy.
-
-**Detect:** inspect the effective tool, credential, network, and environment configuration—not only the task prompt.
-
-**Recover:** pause the run, revoke unnecessary access, inspect external effects, and continue in a restricted or disposable environment. Follow the incident process if data or systems may have been affected.
-
-Least privilege reduces both accidental mistakes and the impact of malicious context.
-
-## 8. Noisy over-engineering
-
-**What happens:** speculative abstractions, broad renames, unrelated formatting, generated churn, or dependency upgrades obscure the required change.
-
-**Detect:** map each diff hunk to an acceptance criterion or necessary completeness concern.
-
-**Recover:** preserve the useful artifact, separate unrelated work, and rebuild the change as the smallest complete slice. Do not delete tests, migrations, or operational safeguards merely to reduce file count.
-
-## 9. Automation bias and correlated review
-
-**What happens:** a fluent handoff substitutes for inspection, or a “reviewer” agent repeats assumptions from the same model, prompt, context, and tests.
-
-**Detect:** ask what independent signal could contradict the implementation. Look for review findings grounded in concrete files, scenarios, and evidence.
-
-**Recover:** use a fresh reviewer or context, deterministic analysis, contract tests, a clean environment, and accountable human review in proportion to risk.
-
-## Recovery sequence
-
-When something feels wrong:
-
-1. stop further mutation and external side effects;
-2. preserve status, diff, logs, and suspicious inputs;
-3. separate observed facts from the agent’s explanation;
-4. compare actions with granted scope and permissions;
-5. reduce capability and re-establish an authoritative baseline;
-6. choose the smallest check that can discriminate between hypotheses;
-7. either resume with a revised plan or hand off the blocker and residual risk.
-
-Do not hide uncertainty to produce a tidy completion message. A precise incomplete handoff is safer and more useful than a false success.
-
----
-
-← [09. Risk-tier checklists](09-checklists.md) · [11. Advanced scenarios](11-advanced-scenarios.md) →
+Next: repeat one [exercise](08-exercises.md) or open the [help page for a lost reader](16-ai-for-beginners.md).

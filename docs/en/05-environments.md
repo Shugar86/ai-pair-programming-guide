@@ -4,6 +4,8 @@
 
 > **Last verified: 2026-07-12.** Interfaces change quickly; verify them against official documentation before adoption.
 
+> **Reference page.** On your first day, start with [one visible edit](00-first-steps.md). Return here when you are choosing between a local, cloud, background, or multi-agent mode.
+
 Choose a work mode, trust boundary, and verification path—not a brand. One product may support several modes.
 
 ## Capability map
@@ -25,7 +27,7 @@ Autonomy is not quality. Increase it only when the environment is isolated, chec
 4. **Side effects.** Can the agent push, open a PR, comment on issues, deploy, or mutate data?
 5. **Verification.** Do you get a complete diff, command log, reproducible checks, and a protected branch?
 
-Privacy Mode and a local CLI do not answer these questions by themselves. A local client may call a hosted model; a cloud agent may run inside an isolated VM. See [Security and policy](../19-security-and-policy.md).
+Privacy Mode and a local CLI do not answer these questions by themselves. A local client may call a hosted model; a cloud agent may run inside an isolated VM. See the Handbook's [threat-model and data chapter](../../handbook/en/security/threat-model-and-data.md).
 
 ## Current adapters
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createOrder } from "../after/create-order.js";
+import { createOrder } from "../work/create-order.js";
 
 test("missing address returns the public validation error", () => {
   assert.deepEqual(createOrder({}), {

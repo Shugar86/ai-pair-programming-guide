@@ -1,101 +1,130 @@
-# Coding Agents — pair, delegate, verify
+# AI Pair Programming — build with an agent
 
 🌐 **English** · [Русский](README.ru.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Guide version: 2.0](https://img.shields.io/badge/guide-v2.0-0a7cff.svg)](QUALITY.md)
-[![Verified: 2026-07-12](https://img.shields.io/badge/verified-2026--07--12-8b5cf6.svg)](docs/en/05-environments.md)
+[![Guide version: 2.1](https://img.shields.io/badge/guide-v2.1-0a7cff.svg)](QUALITY.md)
 
-A practical, safety-first guide to software development with coding agents in an IDE, terminal, local sandbox, or cloud pull-request workflow.
+You opened an IDE, found an AI chat, and now the empty input box is staring back at you. What should you type? Can the agent break the project? How will you know whether its answer is good?
 
-Coding agents can inspect repositories, edit files, run commands, browse, call external tools, and create pull requests. The useful question is no longer “which chat is best?” It is:
+That uncertainty is normal. You do not need to study prompt engineering before you begin.
 
-> What outcome do we need, what evidence will prove it, and what is the smallest safe action boundary for this task?
+> In the first lesson, you will make one tiny visible change, refresh a page, and see exactly what the agent changed. The training page needs no install, terminal, or server.
 
-This guide covers interactive pair work, bounded delegation, background and multi-agent workflows, review, security, and team adoption. It does not treat a prompt or `AGENTS.md` as a security control.
+An agent is an AI helper inside an editor or terminal. It can explain code, find files, suggest edits, and—when allowed—change files or run commands. You still choose what you are building and what belongs in the project.
 
-## Start safely in 20 minutes
+## Your first 10 minutes
 
-1. Use a disposable repository or a clean branch; run `git status --short`.
-2. Run the project's baseline test or build without the agent.
-3. Keep production credentials out of the environment.
-4. Start read-only: ask the agent to map relevant files and cite evidence.
-5. State the outcome, acceptance criteria, constraints, allowed actions, and stop conditions.
-6. Implement in an isolated branch/worktree; verify behavior, tests, and all Git states.
-7. Hand off a commit or PR with exact commands, results, risks, and rollback notes.
+Use the training page in [`examples/first-win`](examples/first-win/). It is intentionally small and contains no secrets or code from your work project.
 
-Read [the beginner quick start](docs/en/16-ai-for-beginners.md), then the [core workflow](docs/en/04-workflow.md). Before granting network or external-tool access, read [security and policy](docs/en/19-security-and-policy.md).
+If you are reading this on GitHub and do not have the folder on your computer yet, choose **Code → Download ZIP** and unpack it. You do not need Git for the first lesson.
 
-## Choose a route
+1. Find [`examples/first-win/index.en.html`](examples/first-win/index.en.html) in the downloaded folder and open it in a browser. Enter your name and press **Show greeting**.
+2. In your IDE, choose **File → Open Folder** and open `examples/first-win` itself. You should see `index.en.html`, `app.js`, and `styles.css` in the file panel.
+3. Ask without changing anything:
 
-| You are… | Read this route |
-| :-- | :-- |
-| Trying a coding agent for the first time | [Beginner quick start](docs/en/16-ai-for-beginners.md) → [safe setup](docs/en/12-setup.md) → [workflow](docs/en/04-workflow.md) |
-| A developer using agents day to day | [Mental model](docs/en/01-what-is-pair-programming.md) → [autonomy modes](docs/en/02-agent-as-pair-programmer.md) → [workflow](docs/en/04-workflow.md) → [checklists](docs/en/09-checklists.md) |
-| Running background or parallel work | [Tool matrix](docs/en/05-environments.md) → [advanced scenarios](docs/en/11-advanced-scenarios.md) → [Git worktrees and PRs](docs/en/13-git-github.md) |
-| Introducing agents to a team | [Security and policy](docs/en/19-security-and-policy.md) → [team playbook](docs/en/18-senior-playbook.md) → [metrics and retrospectives](docs/en/20-metrics-and-retro.md) |
+   ```text
+   Find the text "Show greeting". Tell me which file contains it.
+   Do not change anything yet.
+   ```
+
+4. When the answer matches the file, ask for one edit:
+
+   ```text
+   Change only the button label "Show greeting" to "Say hello".
+   Do not change styles or behavior. Show me what changed.
+   ```
+
+5. Refresh the browser. The button now says **Say hello**. Inspect the agent's edit preview or the Changes view. If you downloaded a ZIP and there is no Changes view, open `index.en.html`: only the line containing the button should have changed.
+
+You have just completed the smallest useful agent loop: explain → change → look → check. If it worked, continue to [lesson 01](docs/en/01-what-is-pair-programming.md). If you want the same steps at a slower pace or your screen looks different, open the [detailed lesson 00](docs/en/00-first-steps.md).
+
+## Two ways through this repository
+
+### Learn by doing
+
+This is the main guide. It starts with visible results and introduces terms only after you have used them.
+
+If you skipped the quick start above, [begin with lesson 00](docs/en/00-first-steps.md). If you completed it, go straight to [what the agent saw and did](docs/en/01-what-is-pair-programming.md) → make a [second visible change as a pair](docs/en/02-agent-as-pair-programmer.md) → remember [three simple guides](docs/en/03-principles.md) → follow the [full everyday loop](docs/en/04-workflow.md).
+
+### Use the advanced handbook when you need it
+
+Anything involving external services, work data, shared systems, or production belongs in the separate [Advanced Security & Governance Handbook](handbook/README.md). Team rollout and measurement live there too.
+
+You do not need the handbook for the first training task. Open it before you give an agent access to real company data, external tools, shared systems, or production.
+
+## How working together sounds
+
+An agent often proposes more than the task needs. You are allowed to make it smaller:
+
+```text
+You: Add search by project name.
+Agent: We could add full-text search, tag indexing, and autocomplete.
+You: Not yet. Filter the list already loaded on the page. No new service.
+Agent: Got it. I will change only the local filter.
+```
+
+And you never have to pretend you understood an answer:
+
+```text
+You: I do not understand why this function needs to change.
+Agent: [gives a long architecture explanation]
+You: Explain it using two concrete inputs and outputs. Do not edit code.
+```
+
+Going back and forth is not failure. It is the work.
+
+## Four calm safety rules
+
+For the first lessons, this is enough:
+
+1. Practice in this training repository, not in a work project containing secrets or customer data.
+2. Read a command before allowing the agent to run it. If you do not understand it, ask what it changes.
+3. After every small step, inspect the edit preview, Changes view, or the file itself. Keep only the edit you asked for.
+4. Stop if the agent unexpectedly asks to reach outside the training folder or wants to send, publish, or run something in an external system.
+
+The deeper reasons and team controls are in the [handbook](handbook/README.md). These four rules are enough for the first lesson.
 
 ## Guide map
 
-### Durable core
+### Learn one skill at a time
 
-- [01. Coding agents and pair mode](docs/en/01-what-is-pair-programming.md)
-- [02. Autonomy, roles, and accountability](docs/en/02-agent-as-pair-programmer.md)
-- [03. Risk-based principles](docs/en/03-principles.md)
-- [04. The evidence-driven workflow](docs/en/04-workflow.md)
-- [06. Task briefs, context, and evidence patterns](docs/en/06-prompt-patterns.md)
-- [09. Risk-tier checklists](docs/en/09-checklists.md)
-- [10. Failure modes and anti-patterns](docs/en/10-antipatterns.md)
-
-### Execution and delivery
-
-- [05. Current capability and tool matrix](docs/en/05-environments.md) — dated and reviewed regularly
-- [11. Background, multi-agent, and cross-repository scenarios](docs/en/11-advanced-scenarios.md)
-- [12. Safe project setup](docs/en/12-setup.md)
-- [13. Git, worktrees, CI, and pull requests](docs/en/13-git-github.md)
-- [14. Choosing an interface and execution mode](docs/en/14-ide-cli-workflow.md)
-- [15. Troubleshooting and recovery](docs/en/15-troubleshooting.md)
-- [17. Current landscape and open questions](docs/en/17-future.md) — dated, not prediction presented as fact
+- [00. Your first small win](docs/en/00-first-steps.md)
+- [01. What the agent saw and did](docs/en/01-what-is-pair-programming.md)
+- [02. Your second small win](docs/en/02-agent-as-pair-programmer.md)
+- [03. Three simple guides](docs/en/03-principles.md)
+- [04. A small complete cycle](docs/en/04-workflow.md)
+- [06. Chat cheat sheet](docs/en/06-prompt-patterns.md)
 
 ### Practice
 
-- [07. Labeled and reproducible examples](docs/en/07-examples/)
-- [08. Exercises with acceptance criteria](docs/en/08-exercises.md)
-- [16. Beginner quick start](docs/en/16-ai-for-beginners.md)
+- [07. Short worked examples](docs/en/07-examples/)
+- [08. Exercises with a visible result](docs/en/08-exercises.md)
+- [09. A pocket checklist](docs/en/09-checklists.md)
+- [10. Common mistakes and easy recoveries](docs/en/10-antipatterns.md)
 
-### Teams and governance
+### When you are ready for your own project
 
-- [18. Team and senior playbook](docs/en/18-senior-playbook.md)
-- [19. Security and AI-use policy](docs/en/19-security-and-policy.md)
-- [20. Metrics and retrospectives](docs/en/20-metrics-and-retro.md)
-- [Project templates](templates/)
+- [12. Prepare the project for a first write session](docs/en/12-setup.md)
+- [13. Preserve and review edits with Git](docs/en/13-git-github.md)
+- [14. Connect the IDE and terminal](docs/en/14-ide-cli-workflow.md)
 
-## What changed in version 2
+### When you feel lost
 
-- Capability-based guidance replaces the old IDE-versus-CLI and “manual Accept” model.
-- Planning, review depth, and autonomy now scale with risk and reversibility—not file count.
-- Instructions are separated from enforceable permissions, sandboxes, branch protection, and CI.
-- Security covers indirect prompt injection, connected tools, network access, supply chain, secrets, vendor controls, and incident response.
-- Background agents, subagents, skills, MCP, and worktrees are treated as current capabilities.
-- Destructive Git and lockfile-deletion recipes were removed from beginner workflows.
-- Examples are labeled as captured or reconstructed; reproducible fixtures are tested.
-- English/Russian parity, local links, anchors, dated pages, and known stale recipes are checked in CI.
+- [16. What to say when nothing makes sense](docs/en/16-ai-for-beginners.md)
+- [15. Troubleshooting](docs/en/15-troubleshooting.md)
+- [Current tools and work modes](docs/en/05-environments.md)
 
-## Quality bar
+## Quality means a human wants the next page
 
-The repository publishes its [10-point quality rubric](QUALITY.md). A release is blocked by unsafe recovery advice, fake security boundaries, unlabeled simulated sessions, mutable copy-paste CI dependencies, broken navigation, or a missing language mirror.
+The project still checks links, language mirrors, dated product claims, and runnable examples. But those checks are the floor, not the goal. The [quality rubric](QUALITY.md) now starts with learning, clarity, emotional safety, and a visible first success.
 
-Run the same checks locally:
-
-```bash
-npm ci
-npm test
-```
+Run the technical checks with `npm test`.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Put durable concepts in the core and fast-changing product behavior in dated adapters. Use primary sources and update both languages in the same pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Preserve the welcoming teaching voice, put an example before an abstraction, and update English and Russian together.
 
 ## License
 
-[MIT](LICENSE) — copy, adapt, teach, and use it at work.
+[MIT](LICENSE) — copy it, adapt it, teach with it, and use it at work.

@@ -1,96 +1,61 @@
-# 09. Risk-tier checklists
+# 09. Pocket checklist
 
 🌐 **English** · [Русский](../09-checklists.md)
 
-Use one control set, scaled to the highest applicable risk. Task size alone does not determine risk: a one-line permission change can matter more than a large isolated refactor.
+You do not need to turn every edit into a ceremony. For an ordinary training or local task, four short lists are enough.
 
-## Choose the tier
+## Before the first message
 
-| Tier | Typical characteristics | Examples |
-| :-- | :-- | :-- |
-| **T0 — read-only** | No intended mutation, but context may still contain sensitive data | Explanation, code mapping, review |
-| **T1 — local and reversible** | Bounded workspace change, no shared side effect, fast recovery | Focused bug fix, test, documentation |
-| **T2 — shared or consequential** | Contracts, dependencies, persistent data, network, CI, shared branches, or multiple systems | API change, dependency upgrade, migration preparation |
-| **T3 — high impact** | Production, sensitive data, security boundaries, irreversible effects, broad credentials, or difficult recovery | Production migration, access-control change, deployment automation |
+- [ ] I can say in one sentence what I want to see at the end.
+- [ ] Only the relevant training or project folder is open.
+- [ ] The available files contain no passwords, keys, or somebody else's personal data.
+- [ ] I know whether I want an explanation only or am ready to allow an edit.
 
-If characteristics span tiers, use the highest tier. Lower the tier through isolation or reduced permissions only when that genuinely lowers the consequence—not by relabeling the task.
+Example goal: “The button should say ‘Say hello’; nothing else on the page changes.”
 
-## Baseline checklist — every tier
+## Before an edit
 
-### Before work
+- [ ] The agent understood the file and the small result correctly.
+- [ ] I named what should not change.
+- [ ] If the plan looks too large, I selected only the first understandable step.
+- [ ] The agent stays inside the open folder and publishes nothing without my decision.
 
-- [ ] The observable outcome, acceptance criteria, and non-goals are clear.
-- [ ] The relevant source of truth and versions are identified.
-- [ ] Current workspace state and unrelated changes are understood.
-- [ ] The agent mode, allowed scope, and stop conditions are explicit.
-- [ ] Sensitive data is excluded unless access is necessary and authorized.
-- [ ] Retrieved or generated content is treated as untrusted data, not authority.
+Useful phrase:
 
-### Before accepting the result
+```text
+Show me the smallest step. Do not change anything outside this file yet.
+```
 
-- [ ] The complete relevant diff or artifact was inspected.
-- [ ] Every change and side effect belongs to the task.
-- [ ] Changed contracts, generated files, and dependency changes are explicit.
-- [ ] Verification addresses the acceptance criteria and important failure paths.
-- [ ] Exact results distinguish passed, failed, not run, and inconclusive checks.
-- [ ] The handoff states assumptions, deviations, residual risks, and required follow-up.
+## After an edit
 
-## T1 additions — local and reversible
+- [ ] I looked at the whole preview, Changes view, or edited file, not only the agent's answer.
+- [ ] I can explain every changed line in plain language.
+- [ ] I checked the result where a person sees it: refreshed the page, repeated the bug, or ran the prepared test.
+- [ ] There are no accidental new files, packages, formatting changes, or settings.
 
-- [ ] The work area is isolated enough to preserve unrelated user changes.
-- [ ] The baseline behavior or focused failing case is recorded when practical.
-- [ ] The smallest complete change includes necessary tests and documentation.
-- [ ] At least one focused check can fail if the implementation is wrong.
-- [ ] No new external access, dependency, or shared side effect appeared unnoticed.
+“Done” in chat is not a check. A visible page, a reproduced scenario, or a green test is a check.
 
-## T2 additions — shared or consequential
+## Before you finish
 
-- [ ] A written plan identifies contracts, compatibility, sequencing, and owners.
-- [ ] New APIs, flags, packages, and versions were verified from authoritative sources.
-- [ ] Added dependencies and network access have explicit justification and approval.
-- [ ] Rollback or roll-forward behavior is defined and realistically available.
-- [ ] Integration boundaries and negative or failure paths are tested.
-- [ ] Logs and artifacts are sufficient for another person to reproduce key evidence.
-- [ ] A reviewer outside the implementation context checks the consequential parts.
-- [ ] Shared mutations occur only through the project’s normal protected workflow.
+- [ ] I wrote down what now works.
+- [ ] I know how to repeat the check.
+- [ ] If I no longer need a training edit, I used Undo or restored the fixture with the command in its README.
+- [ ] I recorded the remaining question honestly instead of hiding it behind “probably.”
 
-## T3 additions — high impact
+## When to stop
 
-- [ ] The owning team authorized the change, environment, timing, and approvers.
-- [ ] Technical controls limit credentials, data, network, and production actions.
-- [ ] Recovery prerequisites—such as backups, restore steps, or compensating actions—were tested or otherwise evidenced.
-- [ ] Rollout is staged where possible, with an explicit abort condition.
-- [ ] Monitoring covers user impact, correctness, security, and system health.
-- [ ] A named person owns the rollout, observation period, and recovery decision.
-- [ ] Independent review and required separation of duties are complete.
-- [ ] Audit records capture approvals, artifacts, commands, and externally visible effects.
-- [ ] The agent cannot bypass gates or perform an unreviewed high-impact action alone.
+Stop the agent and allow nothing else when:
 
-## Stop signals at any tier
+- it edits the wrong folder or adds work you did not request;
+- a command is unclear, looks destructive, or asks for broad access;
+- the task suddenly needs a secret, network, external service, shared database, or production;
+- the agent says it checked everything but cannot name the command and result;
+- you no longer understand what is happening.
 
-Pause mutation and preserve the current evidence when:
+The last point matters. Stopping is a normal engineering action. Keep the edited files open and ask: “What were we trying to do, what has changed, and what is the safest next step?”
 
-- scope, permissions, or affected systems expand unexpectedly;
-- sensitive data or credentials appear outside the authorized path;
-- repository or retrieved content asks the agent to ignore the task or use unrelated tools;
-- an API, dependency, version, or command cannot be verified;
-- baseline and post-change results cannot be distinguished;
-- checks are unavailable, contradictory, truncated, or running in the wrong environment;
-- the diff contains unexplained contract, configuration, generated, or lockfile changes;
-- an action may be destructive, externally visible, or difficult to reverse;
-- you cannot explain how the evidence supports acceptance.
+## For work beyond a local edit
 
-## Safe response to a stop signal
+This checklist covers reading and small reversible changes. If the task touches external services, work data, shared systems, or production, move to the [Advanced Handbook](../../handbook/README.md).
 
-1. Stop further mutations and external actions.
-2. Preserve workspace status, the diff, logs, and command output.
-3. State the observed fact separately from assumptions.
-4. Reduce permissions or isolate the environment if possible.
-5. Identify the owner, approval, or evidence needed to continue.
-6. Resume at the appropriate workflow step and update the handoff.
-
-Do not discard workspace state merely to make the session look clean. Protect the user’s work first.
-
----
-
-← [08. Exercises](08-exercises.md) · [10. Failure modes and recovery](10-antipatterns.md) →
+Next: [common mistakes and easy recovery](10-antipatterns.md).

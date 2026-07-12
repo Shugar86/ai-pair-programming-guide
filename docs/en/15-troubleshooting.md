@@ -2,6 +2,8 @@
 
 🌐 **English** · [Русский](../15-troubleshooting.md)
 
+> **Lost during a first lesson?** Stop edits, keep the Changes view open, and ask: “In four bullets, what did we want, what changed, what was checked, and what is one safe next step? Change nothing.” If that is enough, you can skip the rest of this reference chapter.
+
 Troubleshooting is an evidence loop: reproduce, observe, form a hypothesis, change one thing, and verify. An agent can accelerate each step, but additional guesses do not become evidence merely because they are generated quickly.
 
 > **Outcome:** preserve work and logs, distinguish baseline failures from new regressions, and recover with the narrowest reversible action.

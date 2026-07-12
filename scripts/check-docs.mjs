@@ -64,7 +64,9 @@ const textFiles = walk(root).filter((file) => {
   const name = path.basename(file);
   return (
     ['.gitignore', '.nvmrc'].includes(name) ||
-    ['.md', '.mjs', '.js', '.json', '.yml', '.yaml'].includes(path.extname(file))
+    ['.md', '.mjs', '.js', '.json', '.yml', '.yaml', '.html', '.css'].includes(
+      path.extname(file),
+    )
   );
 });
 for (const file of textFiles) {
@@ -135,6 +137,28 @@ for (const russian of russianDocs) {
   }
 }
 
+const englishHandbook = markdownFiles.filter((file) =>
+  relative(file).startsWith('handbook/en/'),
+);
+for (const english of englishHandbook) {
+  const russian = path.join(root, relative(english).replace(/^handbook\/en\//, 'handbook/ru/'));
+  if (!fs.existsSync(russian)) {
+    failures.push(`${relative(english)}: missing Russian handbook mirror ${relative(russian)}`);
+  } else {
+    mirrorPairs.push([english, russian]);
+  }
+}
+
+const russianHandbook = markdownFiles.filter((file) =>
+  relative(file).startsWith('handbook/ru/'),
+);
+for (const russian of russianHandbook) {
+  const english = path.join(root, relative(russian).replace(/^handbook\/ru\//, 'handbook/en/'));
+  if (!fs.existsSync(english)) {
+    failures.push(`${relative(russian)}: missing English handbook mirror ${relative(english)}`);
+  }
+}
+
 const englishTemplates = markdownFiles.filter((file) => {
   const name = relative(file);
   return name.startsWith('templates/') && !name.endsWith('.ru.md');
@@ -153,6 +177,9 @@ for (const [englishName, russianName] of [
   ['CONTRIBUTING.md', 'CONTRIBUTING.ru.md'],
   ['QUALITY.md', 'QUALITY.ru.md'],
   ['SECURITY.md', 'SECURITY.ru.md'],
+  ['handbook/README.md', 'handbook/README.ru.md'],
+  ['examples/first-win/README.md', 'examples/first-win/README.ru.md'],
+  ['examples/fixture/README.md', 'examples/fixture/README.ru.md'],
 ]) {
   const english = path.join(root, englishName);
   const russian = path.join(root, russianName);
@@ -160,6 +187,29 @@ for (const [englishName, russianName] of [
     failures.push(`${englishName}: missing root language mirror ${russianName}`);
   } else {
     mirrorPairs.push([english, russian]);
+  }
+}
+
+const englishMirrorFiles = new Set(mirrorPairs.map(([english]) => english));
+const russianMirrorFiles = new Set(mirrorPairs.map(([, russian]) => russian));
+for (const [english, russian] of mirrorPairs) {
+  for (const [file, forbiddenTargets, allowedTarget] of [
+    [english, russianMirrorFiles, russian],
+    [russian, englishMirrorFiles, english],
+  ]) {
+    const markdown = proseFor(markdownByPath.get(file));
+    for (const match of markdown.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)) {
+      const raw = match[1].trim().replace(/^<|>$/g, '');
+      if (/^(https?:|mailto:)/.test(raw)) continue;
+      const [rawTarget] = raw.split('#', 1);
+      if (!rawTarget) continue;
+      const target = path.resolve(path.dirname(file), decodeURIComponent(rawTarget));
+      if (forbiddenTargets.has(target) && target !== allowedTarget) {
+        failures.push(
+          `${relative(file)}: local link crosses into the other language: ${raw}`,
+        );
+      }
+    }
   }
 }
 
@@ -207,12 +257,42 @@ const unsafePatterns = [
 
 for (const [file, markdown] of markdownByPath) {
   const name = relative(file);
-  if (!name.startsWith('docs/') && !name.startsWith('templates/')) continue;
+  if (
+    !name.startsWith('docs/') &&
+    !name.startsWith('handbook/') &&
+    !name.startsWith('templates/')
+  ) continue;
   for (const [pattern, description] of unsafePatterns) {
     if (pattern.test(markdown)) {
       failures.push(`${name}: contains ${description}`);
     }
   }
+}
+
+const firstWinFiles = [
+  'examples/first-win/index.html',
+  'examples/first-win/index.en.html',
+  'examples/first-win/styles.css',
+  'examples/first-win/app.js',
+];
+for (const name of firstWinFiles) {
+  if (!fs.existsSync(path.join(root, name))) {
+    failures.push(`${name}: missing no-install first-win asset`);
+  }
+}
+const firstWinRussian = path.join(root, 'examples/first-win/index.html');
+const firstWinEnglish = path.join(root, 'examples/first-win/index.en.html');
+if (
+  fs.existsSync(firstWinRussian) &&
+  !fs.readFileSync(firstWinRussian, 'utf8').includes('Показать приветствие')
+) {
+  failures.push('examples/first-win/index.html: expected lesson button label is missing');
+}
+if (
+  fs.existsSync(firstWinEnglish) &&
+  !fs.readFileSync(firstWinEnglish, 'utf8').includes('Show greeting')
+) {
+  failures.push('examples/first-win/index.en.html: expected lesson button label is missing');
 }
 
 const volatilePairs = [

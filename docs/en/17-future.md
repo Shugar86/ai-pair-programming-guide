@@ -4,6 +4,8 @@
 
 > **Last verified: 2026-07-12.** This is a map of current capabilities, not a two-year prediction.
 
+> **Advanced outlook.** This page makes more sense after the beginner path. It names capabilities you do not need for a first local task.
+
 A coding agent is no longer just chat plus Accept. Current harnesses can read and edit repositories, run shell/tests, delegate to subagents, connect tools through MCP, use skills/hooks, work in worktrees or remote VMs, and create PRs. The question is no longer whether agents will arrive, but where their autonomy is worth its risk.
 
 ## System layers
@@ -63,4 +65,4 @@ A model may spend extra compute on reasoning, but users do not thereby receive i
 
 People own the goal, priority, acceptable risk, and acceptance. An agent may prepare the plan, code, tests, and PR; that does not make it the owner of business decisions or production consequences.
 
-Next: [senior/lead playbook](18-senior-playbook.md), [security](19-security-and-policy.md), and [metrics/retro](20-metrics-and-retro.md).
+Next: choose your route in the [Advanced Security & Governance Handbook](../../handbook/README.md).

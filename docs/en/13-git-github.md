@@ -2,6 +2,8 @@
 
 🌐 **English** · [Русский](../13-git-github.md)
 
+> **Reference page.** You do not need worktrees or pull requests for the first lesson. Return when you are ready to preserve real work, collaborate, or run agents in parallel.
+
 Git is the evidence trail and recovery mechanism for agent-assisted work. It is not a sandbox by itself: an agent with shell access can still alter files, credentials, remotes, and history.
 
 > **Outcome:** every task starts from a known base, runs in an isolated branch or worktree when needed, and ends as a reviewable commit or pull request with verification evidence.

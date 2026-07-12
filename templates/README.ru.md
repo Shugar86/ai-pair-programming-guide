@@ -4,8 +4,12 @@
 
 Эти файлы превращают контекст репозитория, долгосрочные решения и незавершённую работу в проверяемые артефакты. Копируйте только нужный шаблон, заменяйте все placeholders, назначайте владельца и дату пересмотра.
 
+Если это ваш первый день с агентом, начните с двух маленьких шаблонов в [`starter/`](starter/): [карточки задачи](starter/task-card.ru.md) перед правкой и [короткой записи](starter/session-note.ru.md) после неё. Полные repository, ADR и handoff templates ниже — справочный материал для реального проекта и командной работы.
+
 | Шаблон | Для чего | Для чего не подходит |
 | :-- | :-- | :-- |
+| [`starter/task-card.ru.md`](starter/task-card.ru.md) | Одна маленькая учебная или локальная задача | Архитектура, policy или существенная общая работа |
+| [`starter/session-note.ru.md`](starter/session-note.ru.md) | Короткий итог или просьба о помощи | Secret store или полный handoff проекта |
 | [`AGENTS.ru.md`](AGENTS.ru.md) | Короткие инструкции репозитория: карта, точные команды, инварианты, definition of done, защищённые пути, action policy | Security enforcement, история архитектуры, общий учебник или примеры нескольких стеков |
 | [`ADR-template.ru.md`](ADR-template.ru.md) | Существенное долгосрочное решение с evidence, вариантами, security, rollout, rollback, validation и условием пересмотра | Обычная деталь реализации или пока лишь обсуждаемая в чате идея |
 | [`session-template.ru.md`](session-template.ru.md) | Воспроизводимый handoff между людьми, агентами, сессиями, ветками и репозиториями | Дамп приватного чата, хранилище секретов, дневник или замена issue/PR |
@@ -22,7 +26,7 @@
 4. Добавляйте более узкие вложенные instructions, только если разрешённые агентские tools определяют их precedence и вы его проверили.
 5. Назначьте владельца и повторяйте проверку после изменений build, layout, policy или tool.
 
-Instruction file помогает агенту выбрать действие, но не может запретить доступ к файлу, network egress, использование credentials, push, merge или deploy. Эти границы обеспечивают sandbox, identity/network policy, protected CI/CD и human authorization. См. главу о [безопасности и политике](../docs/19-security-and-policy.md).
+Instruction file помогает агенту выбрать действие, но не может запретить доступ к файлу, network egress, использование credentials, push, merge или deploy. Эти границы обеспечивают sandbox, identity/network policy, protected CI/CD и human authorization. См. [Advanced Security & Governance Handbook](../handbook/README.ru.md).
 
 Держите примеры отдельно от действующего instruction file. Скопированный блок для другого стека создаёт противоречивые команды и устаревшие версии.
 
@@ -73,4 +77,4 @@ ADR хранит ответ «почему». В repository instructions ост�
 
 При изменении факта обновляйте его source of truth, а в остальных местах оставляйте ссылку.
 
-Связанные главы: [продвинутые схемы выполнения](../docs/11-advanced-scenarios.md), [командное внедрение и governance](../docs/18-senior-playbook.md), [сбалансированные метрики](../docs/20-metrics-and-retro.md).
+Связанные главы handbook: [схемы выполнения](../handbook/ru/operations/execution-topologies.md), [командное внедрение и governance](../handbook/ru/governance/rollout-and-quality-gates.md), [сбалансированные метрики](../handbook/ru/governance/measurement-and-retrospectives.md).

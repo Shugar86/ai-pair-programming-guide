@@ -1,39 +1,58 @@
-# Инфраструктура: Docker-образ
+# Advanced: секрет, которого «нет» в контейнере
 
 🌐 [English](../en/07-examples/infra-docker.md) · **Русский**
 
-**Статус:** учебная реконструкция; Docker fixture и замеров размера здесь нет.
+Контейнер запущен, `find / -name .env` ничего не нашёл. Команда считает образ безопасным — пока `docker history` не показывает token из старого build step. Файл исчез из final filesystem, но данные остались в artifact.
 
-## Acceptance criteria
+Навык этой истории: **проверять отсутствие секрета во всём образе, а не только в запущенном контейнере**.
 
-- build context и `.dockerignore` исключают `.env*`, VCS metadata, credentials, caches и локальные artifacts;
-- сборка воспроизводима по lockfiles; build secrets передаются через BuildKit secret mounts, а не `ARG`/`ENV`;
-- final stage содержит только runtime artifacts, запускается не от root и не хранит секреты;
-- base images привязаны к проверенным digest и обновляются контролируемо;
-- health/readiness проверяются на запущенном контейнере; image проходит скан с зафиксированной policy.
+> Это advanced-сценарий. До сборки company image или передачи registry credentials откройте [Advanced Security & Governance Handbook](../../handbook/README.ru.md). Ниже — учебная реконструкция: Docker fixture, собранного image и замеров размера здесь нет.
 
-## Запрос
+## Короткий диалог
 
 ```text
-Изучи manifests, lockfiles и как фронт и API разворачиваются в production.
-Снача покажи stages, runtime processes, ports и secret threat model.
-Затем подготовь Dockerfile и .dockerignore. Не копируй .env,
-не передавай секреты через ARG/ENV, запускай runtime не от root.
-До изменений проверь, не разумнее ли два deployable images/сервиса.
+Ты: Изучи manifests, lockfiles и production deployment model. Пока не собирай.
+    Покажи, что попадёт в build context, какие stages нужны и где появляются secrets.
+
+Агент: Добавлю .env в .dockerignore и после сборки проверю final container.
+
+Ты: Этого мало. Не передавай secrets через ARG/ENV. Для build-time доступа
+    используй secret mount. Проверь history, image config и layers, затем runtime.
 ```
 
-Один контейнер с nginx и API — не автоматически хорошая архитектура. Попроси агента сначала проверить deploy target и process model.
+До написания Dockerfile отдельно реши, действительно ли nginx и API должны жить в одном image/process model. Один контейнер — не автоматическая цель.
 
-## Проверка секретов
+## Что должно быть в решении
 
-`find / -name .env` в запущенном контейнере недостаточно: секрет мог остаться в layer, history, image config или build cache. Проверь:
+| Область | Проверяемое правило |
+| :-- | :-- |
+| Build context | `.dockerignore` исключает `.env*`, VCS metadata, credentials, caches и локальные artifacts. Проверь фактически отправляемый context, а не только текст файла. |
+| Зависимости | Сборка следует lockfiles. Build-time secrets передаются через BuildKit secret mounts, не через `ARG` или `ENV`. |
+| Stages | Final stage получает только runtime artifacts; build tools и dev-зависимости в него не копируются. |
+| Base image | Используется проверенный digest и контролируемый процесс обновления, а не навсегда забытый tag/digest. |
+| Runtime | Процесс работает не от root; image config не содержит secrets; ports, entrypoint и health/readiness соответствуют deployment model. |
+| Supply chain | Команда сохраняет SBOM и проверяет vulnerabilities/secrets одобренным scanner по зафиксированной policy. |
 
-1. фактический build context и `.dockerignore`;
-2. `docker history --no-trunc` и `docker image inspect` на секреты в commands/config;
-3. экспорт и послойный анализ image одобренным командой сканером;
-4. image config: user, entrypoint, env, exposed ports и healthcheck;
-5. скан уязвимостей/SBOM по политике команды.
+## Что ты увидишь
 
-Не сравнивай размер образа с выдуманной целью: зафиксируй digest, command и фактический размер.
+- сборка завершается из чистого checkout без локального `.env`;
+- `docker history --no-trunc` и `docker image inspect` не раскрывают credentials в commands, environment или config;
+- послойный анализ не находит удалённый позднее secret-файл;
+- runtime запускается от ожидаемого non-root user и отвечает на health/readiness probe;
+- отчёты SBOM/scan привязаны к точному image digest.
 
-Дальше: [CI](infra-ci.md).
+Размер не сравнивай с выдуманной целью. Если он важен, зафиксируй команду, digest и фактическое значение.
+
+## Если получилось иначе
+
+- **Secret был в `ARG` или `RUN echo ...`.** Считай его раскрытым, удали из истории сборки, ротируй credential и перейди на secret mount.
+- **`.env` нет в final container, но он был в build context.** Исправь `.dockerignore`, очисти небезопасный cache/artifact и пересобери с новым credential при возможной утечке.
+- **Scanner зелёный, но policy неизвестна.** Зафиксируй tool/version, базы, severity threshold и исключения; слово «зелёный» без них непроверяемо.
+- **Final image работает только от root.** Исправь ownership, writable paths и пользователя; не маскируй проблему privileged runtime.
+- **Base digest устарел.** Обнови его через review и повтори build/test/scan, а не снимай pinning.
+
+## Термины после проверки
+
+Docker image состоит из **layers**; удаление файла в позднем layer не стирает его байты из раннего. `docker history` показывает команды сборки, а `docker image inspect` — итоговую config. **BuildKit secret mount** делает credential доступным конкретному build step без записи в layer по штатному механизму. **SBOM** перечисляет компоненты образа; digest однозначно указывает на проверенный artifact.
+
+Дальше: [CI как граница доверия](infra-ci.md).

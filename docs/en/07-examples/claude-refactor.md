@@ -1,36 +1,46 @@
-# Refactor: shared validation
+# Refactor: stop after the first edits
 
 🌐 **English** · [Русский](../../07-examples/claude-refactor.md)
 
-**Status:** teaching reconstruction; not a transcript or runnable fixture.
+We enter **after-first-edits**: the agent has already extracted similar validation from three handlers into `validate_payload`. The code is shorter, but a payment test is red because only that path had an additional `strict` rule.
 
-## Risk
+This story teaches one skill: **capture old behavior before continuing the refactor**.
 
-Three handlers have similar validation, but one path has a `strict` rule. A green old suite does not prove that special branches are protected.
-
-## Sequence
-
-1. Map all three paths: input, status/error, and side effects.
-2. Add characterization tests for shared and divergent behavior. Run them **before** refactoring.
-3. Extract only equivalent behavior; keep `strict` policy at its boundary.
-4. Run focused and full tests again; compare public output and side effects.
-
-## Request
+## Short dialogue
 
 ```text
-This is a behavior-preserving refactor. Do not start with edits.
-Show differences among the three handlers and gaps in their tests.
-First add characterization tests, run them against the old code, and show output.
-Then extract the shared part into validate_payload without unifying the strict path.
+Agent: I will add strict to the shared helper to make the test green again.
+
+You: Stop. Make no more edits yet. Show the current diff and the three handlers'
+     differences in responses, errors, and side effects.
+
+Agent: Payment rejects one additional case; the other two paths accept it.
+
+You: First add a characterization test for that difference and run it against
+     the pre-refactor version. Then extract only the behavior that is truly shared.
 ```
 
-## Acceptance gates
+If the first edits are already in the working tree, do not destroy them with `reset --hard`. Save the diff and inspect original behavior in a clean worktree or at the starting commit. Then redo the extraction so that `strict` remains with the payment handler.
 
-- New tests are green before and after extraction.
-- Error type/message, logging, ordering, and side effects do not change.
-- The helper does not know handler-specific policy.
-- The diff does not mix refactoring with a feature or fix.
+## What you will see
 
-Re-running the same old tests is insufficient; the new characterization tests provide the evidence.
+- the new test is green against both the original code and the final refactor;
+- the two ordinary paths preserve their responses;
+- payment preserves its additional rejection;
+- error text/types, logging, call order, and other side effects do not change;
+- the helper contains shared mechanics but no payment policy.
 
-Next: [Docker](infra-docker.md).
+## If you see something else
+
+- **The test is green only after the refactor.** It may encode new rather than old behavior; run it against the starting version first.
+- **The helper gained a `strict` flag.** The difference may have been extracted with the shared code. Return policy to the path that owns it.
+- **The agent also fixed behavior.** Split the work: a refactor preserves behavior; a feature/fix gets separate criteria and a separate diff.
+- **The old suite is green but there are no new tests.** That is insufficient; the special branch may never have been covered.
+
+## What “characterization test” means here
+
+It is a test that **records observable behavior before structural change**, even when the design is imperfect. It need not live forever and it does not excuse bugs; in this story it prevents a real difference between paths from disappearing by accident.
+
+This is an after-first-edits teaching reconstruction, not a transcript or runnable fixture.
+
+Next, an advanced story: [the CI trust boundary](infra-ci.md).

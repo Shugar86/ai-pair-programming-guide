@@ -1,88 +1,94 @@
-# 08. Exercises: complete slices
+# 08. Exercises with a visible result
 
 🌐 **English** · [Русский](../08-exercises.md)
 
-The goal is not a file-count limit but a **minimal complete vertical slice**. A form, schema, migration, and tests may be one logical change even when they span five files.
+You do not need to prove that you are “using AI correctly.” Pick one exercise, get one small result, and stop. The next one can wait until tomorrow.
 
-For every exercise, record:
+## 1. Ask it to find, not change — 5 minutes
+
+**Open:** [`examples/first-win`](../../examples/first-win/README.md).
+
+**Tell the agent:**
 
 ```text
-Given / When / Then:
-Out of scope:
-Verification commands:
-Evidence: diff + exit codes + relevant stdout
+Find where the page defines the name field and button, how they look,
+and what happens after the button is pressed. Name the relevant files.
+Change nothing. Use no more than five bullets.
 ```
 
-## 1. First bug fix on the fixture
+**What you should see:** the agent points to HTML, CSS, and JavaScript, while the files remain unchanged.
 
-**Level:** beginner. Starting point: [`examples/fixture`](../../examples/fixture/README.md).
+**Success:** you can say in your own words where the button text lives and where the greeting happens.
 
-**Task:** copy the fixture to a scratch directory, restore `before` as the active version, then ask an agent to reproduce and fix the bug.
+**If the answer is too difficult:** say, “Explain it to someone seeing these three files for the first time.”
 
-**Acceptance tests:**
+## 2. Make one visible edit — 10 minutes
 
-- before the fix, the new test fails with the observed 500;
-- after the fix, missing/blank addresses return 400 and a valid address returns 201;
-- `npm test` passes and the diff has no dependency or formatting churn.
+Follow [lesson 00](00-first-steps.md): change only the button label and refresh the page.
 
-**Retro:** could you distinguish a fix from busy-looking activity using the test alone?
+**Success:** the browser shows the new text, and the preview, Changes view, or `index.en.html` shows only one replacement. If the agent also changes a color, spacing, or JavaScript, first identify the extra edits and then undo them one at a time.
 
-## 2. A complete phone field
+**What you are practicing:** not typing speed, but the connection between your request, the edit, and what a person sees.
 
-**Level:** beginner/practitioner. Starting point: a test application with registration.
+## 3. Keep a task small — 10 minutes
 
-**Task:** add an optional phone from UI through database readback. Before coding, the agent names each affected file and its role. The migration must be backward-compatible with existing rows.
+Start with an intentionally vague request:
 
-**Acceptance tests:**
+```text
+Do not change files yet. Suggest three ways to make this card feel more modern.
+Describe each option in one sentence.
+```
 
-- registration without phone still succeeds;
-- an allowed phone passes UI/API validation, persists, and appears in the profile;
-- an invalid phone returns a stable 4xx and is not persisted;
-- migration checks, backend tests, and frontend tests pass.
+Look at the options and choose one thing only: perhaps the wording, button color, or card width. Then say:
 
-**Out of scope:** SMS verification, a new normalization dependency, form redesign.
+```text
+For now, change only the button color. Suggest two calm options,
+but do not edit code until I choose one.
+```
 
-## 3. Resilient Copy email
+Choose one option and finish the exercise:
 
-**Level:** practitioner. Brief: [UI example](07-examples/cursor-feature.md).
+```text
+I choose the first option. Change only the button color in styles.css.
+Do not change other colors, sizes, or text. Show the changed line and stop.
+```
 
-**Task:** implement accessible success and failure paths.
+Refresh the page and press the button again.
 
-**Acceptance tests:**
+**Success:** the button color changed, the greeting still works, and the edit did not become a redesign of the whole page.
 
-- click calls Clipboard API with the exact email;
-- a resolved promise announces success and a fake timer resets it;
-- a rejected promise announces failure with no unhandled rejection;
-- tests find the button by role/name and the status through its live region.
+## 4. Fix one real small bug — 25–40 minutes
 
-## 4. Refactor with evidence
+This is the next level: it needs Node.js and the integrated terminal. Skip it for now if you have never used a terminal.
 
-**Level:** practitioner/senior. Brief: [refactoring example](07-examples/claude-refactor.md).
+Open [`examples/fixture`](../../examples/fixture/README.md), then run the commands in its README. `npm run workshop:reset` deliberately restores the bug; red tests at that point are expected, not your mistake.
 
-**Task:** extract common behavior from several paths without erasing differences.
+Tell the agent:
 
-**Acceptance tests:**
+```text
+First run the tests and explain one reason for the failure in plain language.
+Then fix only work/create-order.js. Add no dependencies.
+Done means all tests are green. Show how work/create-order.js now differs
+from before/create-order.js, and name the exact check command.
+```
 
-- before the diff, there is a behavior matrix and characterization tests green on old code;
-- the same tests are green after the diff;
-- errors, logging, and side effects are compared, not just return values;
-- the diff contains no new behavior.
+**Success:** you saw a failing scenario before the edit and three green tests after it. The final `work/create-order.js` differs from the buggy version only by the needed check. Git may show an empty diff here; that is normal because the repository stores the finished solution.
 
-## 5. Parallel delegation
+## 5. Introduce the agent to your project — read-only, 15 minutes
 
-**Level:** senior/lead.
+Do this after the training examples and only in a separate learning copy or project that your chosen tool is allowed to see. Do not delete or move unfamiliar files just to complete this exercise.
 
-**Task:** read-only subagent A creates a dependency/change map; read-only subagent B creates a threat/test plan. The main agent synthesizes one plan before edits. Then one writer implements the slice and a reviewer only audits the diff.
+1. Choose an already prepared copy/folder with no passwords, keys, or customer data. If you are unsure, ask the project owner.
+2. Ask the agent to change nothing and find the README, run command, and tests.
+3. Compare every named command with the project files.
+4. Choose one small future task, but do not start it in this session.
 
-**Acceptance tests:**
+**Stop:** if the work needs network access, an external tool, a shared database, CI, company data, or production, open the [Advanced Handbook](../../handbook/README.md) first.
 
-- each subagent has one bounded deliverable and no write access during research;
-- one writer owns changed files; the reviewer does not "clean up" the diff;
-- the handoff separates facts, assumptions, and unresolved risks;
-- compare process quality and cost with one foreground session; do not assume multi-agent is better.
+When you are ready for the first edit in your own project, start with [project preparation](12-setup.md), then read [safe Git workflow](13-git-github.md) and [using the IDE with the terminal](14-ide-cli-workflow.md).
 
-## Team workshop
+## If you are teaching a group
 
-Use one fixture repository and the same starting commit. Spend 45 minutes on a slice, 15 comparing diffs/evidence, and 15 updating team instructions/checklists. Never rank people by speed or prompt count.
+Give everyone the same training folder and 20 minutes for exercises 1–2. Compare not speed or prompt count, but three things: what was requested, what changed, and how it was checked.
 
-Next: [checklists](09-checklists.md).
+Next: keep the [pocket checklist](09-checklists.md) nearby.

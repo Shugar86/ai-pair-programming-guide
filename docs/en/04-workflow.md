@@ -1,142 +1,153 @@
-# 04. A small complete cycle
+# 04. Your first complete bug fix: from red to green
 
 🌐 **English** · [Русский](../04-workflow.md)
 
-You already followed the complete path for your second edit; we simply did not name the steps. Now we will calmly unpack what happened. There is no form to complete for its own sake and no exam to pass.
+You will now run the complete working loop: see a known bug, ask the agent to explain it, limit the fix to one file, and verify the result with tests. The example is real and executable but isolated from your own projects.
 
-## 1. You clarified the result together
+## What you need
 
-You chose a new heading or new text below it. The desired result fit in an ordinary sentence:
+- The whole repository is open in your IDE, not just an individual file.
+- Node.js 22 or newer is installed using [“Before chapter 04: install Node.js”](00-first-steps.md#before-chapter-04-install-nodejs).
+- `node --version` prints `v22...`, `v24...`, or a newer supported version in the terminal.
 
-~~~text
-I want to see my chosen new text on the page.
-The greeting should still work after the edit.
-~~~
+You do not need Python or any npm package installation for this exercise.
 
-### What this gave you
+## Terminal and working directory
 
-The agent knew what should change and what should remain the same. Two sentences were enough for a small task.
+A **terminal** is a window where you give programs text commands. In your IDE, open **Terminal → New Terminal**. You normally type after a prompt and press Enter.
 
-If you cannot name the result in another task yet, that is not a failure or a sign that it is “too early to write code.” Start with this ready-made phrase:
+Every command runs in a **current working directory**. For this exercise, that directory must be `examples/fixture` inside the downloaded course. If a command says it cannot find `package.json`, you are almost certainly in the wrong directory.
 
-~~~text
-I cannot describe the result precisely yet.
-Help me clarify it: ask one question or suggest two visible options.
-Do not change files yet.
-~~~
+## 1. Enter the exact directory
 
-## 2. You looked at the page before the edit
+If the terminal opened at the course root—the folder where both `docs` and `examples` are visible—run:
 
-Before the change, the page showed the old text and the button already displayed a greeting.
+```bash
+cd examples/fixture
+node --version
+```
 
-That simple observation matters: you can now compare “before” and “after.” Looking in the browser was enough for this page. No special command was required.
+If it opened elsewhere, first use `cd` with the path to your extracted or cloned repository, then repeat the commands above. In VS Code, Cursor, and similar IDEs, you can also right-click `examples/fixture` and choose **Open in Integrated Terminal**.
 
-### What this gave you
+## 2. Establish a green baseline
 
-If the button had stopped working, you would have known that it worked before the edit. You would not need to guess whether the problem was old or new.
+Restore the finished state and run the tests first:
 
-## 3. You agreed on a boundary
+```bash
+npm run workshop:solution
+npm test
+```
 
-The request had a short boundary:
+The end of the output should report **3 passing tests and 0 failing tests** (`pass 3`, `fail 0`; formatting depends on your Node.js version). This is a **baseline**: a known working point against which you can compare your result.
 
-~~~text
-Change only my chosen text in index.en.html.
-Do not change other text, styles, or JavaScript.
-Stop after the edit.
-~~~
+If the command does not run, do not ask the agent to rewrite the project. Check your Node.js version, the current directory, and the recovery section below.
 
-### What this gave you
+## 3. Deliberately restore the bug and see red
 
-The agent did not have to guess whether you also wanted a new color, animation, or code rewrite. You could also understand the expected size of the edit.
+```bash
+npm run workshop:reset
+npm test
+```
 
-A boundary does not always mean “one line.” If a future task genuinely needs code and a check, both can belong in it. For this task, one line really was enough.
+Two tests should now fail, and the command should exit with an error. This is an expected **red test**, not accidental damage: the first command copied the training bug into `work/create-order.js`. The test shows that a missing or blank order address currently produces 500 instead of the expected 400.
 
-## 4. The agent edited, and you read
+## 4. Ask for a diagnosis before code
 
-The agent replaced the text. You opened the preview, Changes view, or file and saw one understandable replacement.
+Send this to the agent:
 
-### What this gave you
+```text
+We are working in examples/fixture. Two tests are currently red.
+Do not change files yet. Read test/create-order.test.js and work/create-order.js.
+Explain one failure in plain language: the input, the actual result, and the expected result.
+Then propose a minimal repair plan.
+```
 
-You could notice an extra edit before refreshing the page. If a line is confusing, you do not need to continue silently. Say:
+A good answer connects the failure to checking `payload.address` before calling `.trim()`. If the agent proposes a new library or several files, ask why: one file is sufficient in this example.
 
-~~~text
-Explain this replacement in plain language.
-Show which part belongs to my result.
-Do not change anything else.
-~~~
+## 5. Agree on boundaries and fix it
 
-## 5. You checked the promise
+After the diagnosis, authorize the edit:
 
-The check had three understandable actions:
+```text
+Fix only examples/fixture/work/create-order.js.
+Do not add a dependency or refactor unrelated code.
+Done means: a missing and blank address return 400,
+a valid order still returns 201, and all three tests pass.
+After the edit, run npm test from examples/fixture and report the exact result.
+```
 
-1. refresh the page;
-2. see your chosen new text;
-3. enter a name and confirm that the button still displays a greeting.
+If the agent cannot execute commands, it should say so. Run the check yourself:
 
-### What this gave you
+```bash
+npm test
+```
 
-“Done” now meant a result that you saw yourself, not a message from the agent.
+The expected outcome is again 3 passing tests and 0 failing tests.
 
-Another task will need a different check: open the relevant screen, reproduce an error, or run a familiar test. Begin with a check whose meaning you understand.
+## What pairing looks like
 
-## 6. You finished with an honest summary
+```text
+You: Why is the first test red? Do not change anything yet.
+Agent: payload has no address, but the code immediately calls address.trim(). It throws and returns 500.
+You: Where should the minimal check go, and why?
+Agent: In createOrder before saveOrder; then an invalid request returns 400 before saving begins.
+You: Fix only work/create-order.js and run all three tests.
+Agent: One file changed. npm test: 3 passed, 0 failed.
+You: Show the diff and separately confirm whether the 201 scenario still passes.
+```
 
-Three lines are enough at the end:
+The person owns the goal, boundaries, and acceptance. The agent explores the code, proposes a cause, applies the agreed change, and helps gather evidence.
 
-~~~text
-Changed: replaced my chosen text on the page.
-Checked: the new text is visible; the button still displays a greeting.
-Not checked: this practice page has no automated tests.
-~~~
+## 6. Read the diff, including the fixture caveat
 
-### What this gave you
+Git is not required for this exercise. To compare the bug with your working version, find `before/create-order.js` and `work/create-order.js` in Explorer: right-click the first file and choose **Select for Compare**, then right-click the second and choose **Compare with Selected**. The labels may differ slightly, but the IDE should open both files side by side and highlight changed lines.
 
-If you return tomorrow, you will know what actually happened. “Not checked” does not weaken the work—it keeps a fact from being confused with an assumption.
+If Git is already installed, the same comparison is available with:
 
-## What the whole path is called
+```bash
+git diff --no-index before/create-order.js work/create-order.js
+```
 
-You followed a simple chain:
+For this command, exit code 1 means “the files differ,” not that comparison failed. If you cloned the course with Git, ordinary `git diff` may be empty after the correct fix because the finished solution is already the repository baseline. In a real project, ordinary `git diff` shows your uncommitted changes.
 
-**clarify the result → look at “before” → agree on a boundary → edit and read → check → summarize**
+Check three things:
 
-This guide calls it a **complete cycle**. The point is not to write six sections every time. The point is to keep both the goal and the check in sight between the first message and the word “done.”
+1. only the intended file changed;
+2. address validation happens before the unsafe `.trim()`;
+3. the valid-order test with status 201 remains green.
 
-For one line, the cycle can take two minutes. The same steps become more detailed for a large work task.
+## 7. Restore the training directory
 
-## A card for your next task
+At the end, regardless of the outcome, run:
 
-Copy it and fill in only the useful lines:
+```bash
+npm run workshop:solution
+npm test
+```
 
-~~~text
-I want to see:
-I see this now:
-May change:
-Do not change:
-I will check by:
-At the end, tell me what changed, was checked, and was not checked.
-~~~
+The next run will now begin at a green point. To repeat the exercise, use `npm run workshop:reset` again.
 
-If a line is unclear, do not guess. Say so in ordinary language and clarify it with the agent.
+## If something went wrong
 
-## If the check fails
+- **`npm: command not found`:** Node.js is missing, or the IDE was already open during installation. Restart the IDE and return to [chapter 00](00-first-steps.md).
+- **`Could not read package.json`:** the terminal is not in `examples/fixture`; return to the repository root and run `cd examples/fixture`.
+- **Tests are green immediately after reset:** confirm that reset printed `Bug restored in work/create-order.js` and that tests run from the fixture directory.
+- **A test is still red after the fix:** ask the agent to interpret that exact failure without rewriting other files.
+- **The changes became confusing:** `npm run workshop:reset` restores the bug for another attempt; `npm run workshop:solution` restores the finished version.
 
-1. Stop making new edits.
-2. Keep the preview, Changes view, or edited file and the page with the problem open.
-3. Describe what you expected and what you saw instead.
-4. Ask the agent for one small check of a possible cause.
-5. After a fix, repeat the same browser actions.
+## Optional Git handoff
 
-You do not need to fix everything at once. One understandable next step is more useful than five random attempts.
+Do not commit this fixture: the correct version is already in the repository. In a real task, the same loop ends by showing a teammate `git diff`, the test result, and a focused commit. After [the Git chapter](11-git-github.md), your handoff can look like this:
 
-## If the whole cycle feels too large
+```text
+Result: an invalid address returns 400.
+Changed files: src/... and its related test.
+Verification: npm test — 3 passed, 0 failed.
+Not checked manually: the complete browser journey.
+```
 
-- For obvious text, shorten it to “replace → inspect changes → refresh the page.”
-- For an unclear task, first inspect files together with the agent.
-- If you do not know how to check, ask for the simplest manual option.
-- If the task affects real money, data, or an external service, stop and involve the project owner.
-
-Chapter 05 is an optional reference about tools and environments, so we skip it for now. Next is a cheat sheet of ready-made human phrases. Do not read it from start to finish; open the section you need when a conversation gets stuck.
+You have just completed the core agent-development loop: **baseline → reproduction → diagnosis → bounded edit → test → diff → handoff**.
 
 ---
 
-← [03. Three simple guideposts](03-principles.md) · [06. Chat cheat sheet](06-prompt-patterns.md) →
+← [03. Principles](03-principles.md) · [05. Where and in which mode to work](05-environments.md) →

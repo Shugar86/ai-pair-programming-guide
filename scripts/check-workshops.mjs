@@ -18,26 +18,27 @@ async function checkFirstWin() {
   ]);
 
   for (const [html, language, label] of [
-    [russianHtml, 'ru', 'Показать приветствие'],
-    [englishHtml, 'en', 'Show greeting'],
+    [russianHtml, 'ru', 'Сохранить заметку'],
+    [englishHtml, 'en', 'Save note'],
   ]) {
     assert.match(html, new RegExp(`<html lang="${language}">`));
     assert.ok(html.includes(`>${label}</button>`));
-    assert.ok(html.includes('id="greeting-form"'));
-    assert.ok(html.includes('id="name"'));
+    assert.ok(html.includes('id="note-form"'));
+    assert.ok(html.includes('id="next-step"'));
     assert.ok(html.includes('id="result"'));
     assert.ok(html.includes('href="styles.css"'));
     assert.ok(html.includes('src="app.js"'));
   }
-  assert.ok(styles.includes('.card'));
+  assert.ok(styles.includes('.note-card'));
   assert.ok(styles.includes(':focus-visible'));
 
-  for (const [language, name, expected] of [
-    ['ru', 'Аня', 'Рад знакомству, Аня!'],
-    ['en', 'Sam', 'Nice to meet you, Sam!'],
-    ['ru', '   ', 'Можно и без имени. Всё равно привет!'],
+  for (const [language, note, expected, state] of [
+    ['ru', 'Согласовать дату релиза', 'Сохранено: Согласовать дату релиза', 'saved'],
+    ['en', 'Agree on the release date', 'Saved: Agree on the release date', 'saved'],
+    ['ru', '   ', 'Сначала введи следующий шаг.', 'error'],
   ]) {
     let submit;
+    let clear;
     let prevented = false;
     const form = {
       addEventListener(event, callback) {
@@ -45,11 +46,19 @@ async function checkFirstWin() {
         submit = callback;
       },
     };
-    const nameInput = { value: name };
-    const result = { textContent: '' };
+    const noteInput = { value: note };
+    const clearButton = {
+      disabled: true,
+      addEventListener(event, callback) {
+        assert.equal(event, 'click');
+        clear = callback;
+      },
+    };
+    const result = { textContent: '', dataset: {} };
     const elements = new Map([
-      ['#greeting-form', form],
-      ['#name', nameInput],
+      ['#note-form', form],
+      ['#next-step', noteInput],
+      ['#clear-note', clearButton],
       ['#result', result],
     ]);
     const document = {
@@ -64,6 +73,8 @@ async function checkFirstWin() {
     submit({ preventDefault: () => (prevented = true) });
     assert.equal(prevented, true);
     assert.equal(result.textContent, expected);
+    assert.equal(result.dataset.state, state);
+    if (clear) assert.equal(typeof clear, 'function');
   }
 }
 

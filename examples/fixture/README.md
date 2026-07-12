@@ -4,13 +4,18 @@
 
 This dependency-free fixture lets you see a bug, ask an agent to fix it, and prove the result. It needs a supported Node.js version, but no install or network access.
 
+Open the repository root in the IDE, then open its integrated terminal. The first command moves the terminal from the root into the exact fixture working directory; run every later command on this page there.
+
 ## Start from a clean result
 
 ```bash
+cd examples/fixture
 npm test
 ```
 
 You should see three passing tests.
+
+If the terminal is already in `examples/fixture`, do not repeat `cd`. An error about a missing `package.json` means you are in another directory.
 
 ## Bring the bug back on purpose
 

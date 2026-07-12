@@ -60,6 +60,38 @@ const markdownByPath = new Map(
   markdownFiles.map((file) => [file, fs.readFileSync(file, 'utf8')]),
 );
 
+const courseFiles = [
+  '00-first-steps.md',
+  '01-what-is-pair-programming.md',
+  '02-agent-as-pair-programmer.md',
+  '03-principles.md',
+  '04-workflow.md',
+  '05-environments.md',
+  '06-prompt-patterns.md',
+  '07-examples/README.md',
+  '08-exercises.md',
+  '09-checklists.md',
+  '10-antipatterns.md',
+  '12-real-project.md',
+  '11-git-github.md',
+  '13-ide-cli-workflow.md',
+  '14-troubleshooting.md',
+  '15-advanced-scenarios.md',
+  '16-senior-playbook.md',
+  '17-security-and-policy.md',
+  '18-metrics-and-retro.md',
+  '19-future.md',
+  'help-when-stuck.md',
+];
+for (const courseFile of courseFiles) {
+  for (const languageRoot of ['docs', 'docs/en']) {
+    const expected = path.join(root, languageRoot, courseFile);
+    if (!fs.existsSync(expected)) {
+      failures.push(`${relative(expected)}: missing file from the linear course`);
+    }
+  }
+}
+
 const textFiles = walk(root).filter((file) => {
   const name = path.basename(file);
   return (
@@ -128,7 +160,11 @@ for (const english of englishDocs) {
 
 const russianDocs = markdownFiles.filter((file) => {
   const name = relative(file);
-  return name.startsWith('docs/') && !name.startsWith('docs/en/');
+  return (
+    name.startsWith('docs/') &&
+    !name.startsWith('docs/en/') &&
+    !['docs/README.md', 'docs/README.ru.md'].includes(name)
+  );
 });
 for (const russian of russianDocs) {
   const english = path.join(root, relative(russian).replace(/^docs\//, 'docs/en/'));
@@ -177,7 +213,9 @@ for (const [englishName, russianName] of [
   ['CONTRIBUTING.md', 'CONTRIBUTING.ru.md'],
   ['QUALITY.md', 'QUALITY.ru.md'],
   ['SECURITY.md', 'SECURITY.ru.md'],
+  ['docs/README.md', 'docs/README.ru.md'],
   ['handbook/README.md', 'handbook/README.ru.md'],
+  ['examples/README.md', 'examples/README.ru.md'],
   ['examples/first-win/README.md', 'examples/first-win/README.ru.md'],
   ['examples/fixture/README.md', 'examples/fixture/README.ru.md'],
 ]) {
@@ -284,22 +322,24 @@ const firstWinRussian = path.join(root, 'examples/first-win/index.html');
 const firstWinEnglish = path.join(root, 'examples/first-win/index.en.html');
 if (
   fs.existsSync(firstWinRussian) &&
-  !fs.readFileSync(firstWinRussian, 'utf8').includes('Показать приветствие')
+  !fs.readFileSync(firstWinRussian, 'utf8').includes('Сохранить заметку')
 ) {
   failures.push('examples/first-win/index.html: expected lesson button label is missing');
 }
 if (
   fs.existsSync(firstWinEnglish) &&
-  !fs.readFileSync(firstWinEnglish, 'utf8').includes('Show greeting')
+  !fs.readFileSync(firstWinEnglish, 'utf8').includes('Save note')
 ) {
   failures.push('examples/first-win/index.en.html: expected lesson button label is missing');
 }
 
 const volatilePairs = [
   ['docs/en/05-environments.md', 'docs/05-environments.md'],
-  ['docs/en/12-setup.md', 'docs/12-setup.md'],
-  ['docs/en/14-ide-cli-workflow.md', 'docs/14-ide-cli-workflow.md'],
-  ['docs/en/17-future.md', 'docs/17-future.md'],
+  ['docs/en/00-first-steps.md', 'docs/00-first-steps.md'],
+  ['docs/en/12-real-project.md', 'docs/12-real-project.md'],
+  ['docs/en/13-ide-cli-workflow.md', 'docs/13-ide-cli-workflow.md'],
+  ['docs/en/14-troubleshooting.md', 'docs/14-troubleshooting.md'],
+  ['docs/en/19-future.md', 'docs/19-future.md'],
 ];
 
 for (const pair of volatilePairs.flat()) {

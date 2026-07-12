@@ -1,94 +1,161 @@
-# 08. Exercises with a visible result
+# 08. Practice: seven levels of independence
 
 🌐 **English** · [Русский](../08-exercises.md)
 
-You do not need to prove that you are “using AI correctly.” Pick one exercise, get one small result, and stop. The next one can wait until tomorrow.
+This is not a graded assignment list. Each level adds exactly one difficulty. Move on when you can explain the current result and recover from a mistake.
 
-## 1. Ask it to find, not change — 5 minutes
+| Level | Skill | Enough to move on |
+| :-- | :-- | :-- |
+| 1 | Orientation | Find files and commands without editing |
+| 2 | Static page | Verify a related multi-file change |
+| 3 | Terminal and bug fix | Complete a red → green loop |
+| 4 | Git and review | Read a diff and prepare a clear handoff |
+| 5 | Real project | Make a bounded change under project rules |
+| 6 | Refactoring | Change structure while preserving behavior |
+| 7 | Multiple agents | Design independent work streams and integration |
 
-**Open:** [`examples/first-win`](../../examples/first-win/README.md).
+On your first linear pass, complete levels **1–3**, then continue with chapters 09–10. Return to level 4 after [chapter 11 on Git](11-git-github.md), level 5 after [preparing a real project](12-real-project.md), and levels 6–7 after [advanced scenarios](15-advanced-scenarios.md). This page is a practice ladder for the whole course, not a gate you must finish immediately.
 
-**Tell the agent:**
+## Level 1. Map the repository
 
-```text
-Find where the page defines the name field and button, how they look,
-and what happens after the button is pressed. Name the relevant files.
-Change nothing. Use no more than five bullets.
-```
+**Prerequisites:** your IDE and agent are set up using [chapter 00](00-first-steps.md); the course root, where `docs` and `examples` are visible together, is open in the IDE.
 
-**What you should see:** the agent points to HTML, CSS, and JavaScript, while the files remain unchanged.
-
-**Success:** you can say in your own words where the button text lives and where the greeting happens.
-
-**If the answer is too difficult:** say, “Explain it to someone seeing these three files for the first time.”
-
-## 2. Make one visible edit — 10 minutes
-
-Follow [lesson 00](00-first-steps.md): change only the button label and refresh the page.
-
-**Success:** the browser shows the new text, and the preview, Changes view, or `index.en.html` shows only one replacement. If the agent also changes a color, spacing, or JavaScript, first identify the extra edits and then undo them one at a time.
-
-**What you are practicing:** not typing speed, but the connection between your request, the edit, and what a person sees.
-
-## 3. Keep a task small — 10 minutes
-
-Start with an intentionally vague request:
+**Action:** select Ask / Read-only and send:
 
 ```text
-Do not change files yet. Suggest three ways to make this card feel more modern.
-Describe each option in one sentence.
+Do not change anything. Build a concise map of this repository for a newcomer:
+where are the learning chapters, executable examples, templates, and advanced handbook?
+Find package.json and explain which checks can run from the root.
+Cite a concrete path for every claim.
 ```
 
-Look at the options and choose one thing only: perhaps the wording, button color, or card width. Then say:
+Open the paths yourself and verify the answer.
+
+**Expected:** the agent distinguishes `docs/`, `examples/`, `templates/`, and `handbook/`, invents no commands, and changes no files.
+
+**Recovery:** if the agent cannot see paths, confirm that the whole repository folder is open. If it edited, reject the proposed changes or use Undo and repeat “read-only mode.”
+
+## Level 2. A related change on the training page
+
+**Prerequisites:** level 1 is complete; the page in `examples/first-win` opens in a browser without a server.
+
+**Action:** choose one small behavior on the Project note page, such as a remaining-character counter or an explicit message after clearing. First ask the agent to identify the actual HTML, CSS, and JavaScript files, then agree on an observable outcome. Allow only required existing files to change, with no library.
 
 ```text
-For now, change only the button color. Suggest two calm options,
-but do not edit code until I choose one.
+Inspect examples/first-win first and change nothing.
+For the chosen behavior, name the expected outcome, required files,
+and manual check. After I approve, make the minimal related change.
 ```
 
-Choose one option and finish the exercise:
+Check the page before and after reload, and read every part of the diff.
+
+**Expected:** the behavior works in the browser, saving a note still works, and every changed line belongs to the chosen outcome.
+
+**Recovery:** for a blank page, open the browser console and give the agent the first error. If scope grows, reject the changes and request one option with no new files. Use Undo or restore specific files only after reviewing the diff.
+
+## Level 3. A reproducible terminal bug fix
+
+**Prerequisites:** Node.js 22+, the repository root is open, and terminal/working-directory concepts from [chapter 04](04-workflow.md) are familiar.
+
+**Action:** open a terminal at the repository root and run:
+
+```bash
+cd examples/fixture
+npm run workshop:solution
+npm test
+npm run workshop:reset
+npm test
+```
+
+Record the green baseline and then the expected red tests. Ask the agent to explain one failure first, fix only `work/create-order.js`, run `npm test` again, and show its comparison with `before/create-order.js`.
+
+**Expected:** 3 tests pass before the bug, 2 fail after reset, and all 3 pass after the fix. You can explain why address validation belongs before `.trim()`.
+
+**Recovery:** `npm run workshop:reset` begins another attempt; `npm run workshop:solution && npm test` restores the finished green state. A `package.json` error means the current directory is wrong.
+
+## Level 4. Git, diff, and review
+
+**Prerequisites:** Git is installed, levels 2–3 are complete, and the worktree has no unfinished changes belonging to someone else. You have read [chapter 11](11-git-github.md).
+
+**Action:** create a learning branch before a new small edit, or move your still-uncommitted level 2 result onto it:
+
+```bash
+git switch -c learning/project-note-change
+git status
+git diff
+```
+
+Ask the agent to review the diff without fixing it: correctness, extra scope, and a missing manual check. Apply your chosen fixes, verify again, and prepare a short commit message. Publishing the branch is optional.
+
+**Expected:** the branch contains one understandable task; you can name every changed file, the evidence, and what remains unchecked.
+
+**Recovery:** if the branch name exists, choose another. Always run `git status` and `git diff` before undoing. To intentionally discard one file, use the IDE's **Discard Changes** or `git restore -- path/to/file`; do not perform a destructive whole-worktree reset or erase someone else's changes.
+
+## Level 5. Your first change in a real project
+
+**Prerequisites:** you have permission to work on the project, a dedicated branch or separate copy, a known test command, and have read README plus local instructions (`AGENTS.md`, `CONTRIBUTING.md`, or equivalents). Do not expose secrets or real user data to the agent.
+
+**Action:** choose a small task with an observable outcome: error text, an isolated bug, or a test for existing behavior. Run two phases:
 
 ```text
-I choose the first option. Change only the button color in styles.css.
-Do not change other colors, sizes, or text. Show the changed line and stop.
+Phase 1, read only: find project rules, a similar implementation, and related tests.
+State the outcome, boundaries, risks, and plan. Do not change anything.
+
+Phase 2, after I approve: implement the smallest complete step,
+run the agreed checks, and prepare the diff for review.
 ```
 
-Refresh the page and press the button again.
+**Expected:** the change follows established project style, adds no unapproved dependency, passes relevant checks, and is ready for human review.
 
-**Success:** the button color changed, the greeting still works, and the edit did not become a redesign of the whole page.
+**Recovery:** if there is no baseline or the task touches an unknown contract, stop and ask the owner. If scope grows, preserve the facts, undo only your own understood changes, and split the task.
 
-## 4. Fix one real small bug — 25–40 minutes
+## Level 6. Refactor without changing behavior
 
-This is the next level: it needs Node.js and the integrated terminal. Skip it for now if you have never used a terminal.
+**Prerequisites:** tests for the selected module are green; you know its public contracts; any behavior change is a separate task.
 
-Open [`examples/fixture`](../../examples/fixture/README.md), then run the commands in its README. `npm run workshop:reset` deliberately restores the bug; red tests at that point are expected, not your mistake.
-
-Tell the agent:
+**Action:** choose a small smell: a long function, duplication, or complex conditional. Ask the agent to identify preserved invariants and test gaps first. Then agree on 2–4 stages and execute one at a time.
 
 ```text
-First run the tests and explain one reason for the failure in plain language.
-Then fix only work/create-order.js. Add no dependencies.
-Done means all tests are green. Show how work/create-order.js now differs
-from before/create-order.js, and name the exact check command.
+The goal is simpler structure without behavior changes.
+Before code, list public contracts, invariants, and baseline checks.
+Propose stages with a separate diff and test after each. Execute the first only.
 ```
 
-**Success:** you saw a failing scenario before the edit and three green tests after it. The final `work/create-order.js` differs from the buggy version only by the needed check. Git may show an empty diff here; that is normal because the repository stores the finished solution.
+**Expected:** external behavior and tests do not change, every stage has an explainable small diff, and you can name the concrete improvement rather than merely saying “cleaner.”
 
-## 5. Introduce the agent to your project — read-only, 15 minutes
+**Recovery:** if behavior changes, stop at the current stage. Inspect the diff, reject the specific hunk or file, repeat the baseline, and revise the plan. Do not hide a regression by updating the test expectation.
 
-Do this after the training examples and only in a separate learning copy or project that your chosen tool is allowed to see. Do not delete or move unfamiliar files just to complete this exercise.
+## Level 7. Design a multi-agent task
 
-1. Choose an already prepared copy/folder with no passwords, keys, or customer data. If you are unsure, ask the project owner.
-2. Ask the agent to change nothing and find the README, run command, and tests.
-3. Compare every named command with the project files.
-4. Choose one small future task, but do not start it in this session.
+**Prerequisites:** confident work with Git branches, review, and CI; a task with genuinely independent parts. For the first attempt, run nothing in production and distribute no secrets.
 
-**Stop:** if the work needs network access, an external tool, a shared database, CI, company data, or production, open the [Advanced Handbook](../../handbook/README.md) first.
+**Action:** choose an imaginary or training feature with three parts — API, UI, and documentation — and ask a coordinator for a delegation plan without code:
 
-When you are ready for the first edit in your own project, start with [project preparation](12-setup.md), then read [safe Git workflow](13-git-github.md) and [using the IDE with the terminal](14-ide-cli-workflow.md).
+```text
+Split the feature into independent tasks for three agents.
+For each, define outcome, input context, file ownership, acceptance criteria,
+branch or worktree, and checks. Do not let two agents edit the same file in parallel.
+Separately define integration order, review of shared contracts, and the final test.
+Do not start agents or change the repository yet.
+```
 
-## If you are teaching a group
+After reviewing the plan, you may execute it in a training repository: one integrator accepts results one by one and reruns the shared tests.
 
-Give everyone the same training folder and 20 minutes for exercises 1–2. Compare not speed or prompt count, but three things: what was requested, what changed, and how it was checked.
+**Expected:** tasks have no overlapping file ownership; shared APIs are agreed before work; every branch has a verifiable artifact; integration and rollback are separate steps.
 
-Next: keep the [pocket checklist](09-checklists.md) nearby.
+**Recovery:** if two tasks depend on each other or edit one file, do not run them in parallel. Combine sequential parts or make the shared contract the first stage. A conflict is a signal to fix the plan, not to let agents overwrite one another.
+
+## How to know when to move on
+
+You are ready for the next level when you can answer without help:
+
+1. what exactly was supposed to happen;
+2. what the agent changed and why;
+3. which fact proves the outcome;
+4. how to return to a safe starting point.
+
+If one answer is missing, repeat the level with a smaller task. That is not going backward; it is building the working skill.
+
+---
+
+← [07. Session walkthroughs](07-examples/README.md) · [09. Checklists](09-checklists.md) →

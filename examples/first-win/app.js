@@ -1,20 +1,21 @@
-const form = document.querySelector("#greeting-form");
-const nameInput = document.querySelector("#name");
+const form = document.querySelector("#note-form");
+const noteInput = document.querySelector("#next-step");
 const result = document.querySelector("#result");
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const name = nameInput.value.trim();
+
+  const note = noteInput.value.trim();
   const isRussian = document.documentElement.lang === "ru";
 
-  if (name) {
+  if (!note) {
     result.textContent = isRussian
-      ? `Рад знакомству, ${name}!`
-      : `Nice to meet you, ${name}!`;
+      ? "Сначала введи следующий шаг."
+      : "Enter a next step first.";
+    result.dataset.state = "error";
     return;
   }
 
-  result.textContent = isRussian
-    ? "Можно и без имени. Всё равно привет!"
-    : "No name needed. Hello anyway!";
+  result.textContent = isRussian ? `Сохранено: ${note}` : `Saved: ${note}`;
+  result.dataset.state = "saved";
 });

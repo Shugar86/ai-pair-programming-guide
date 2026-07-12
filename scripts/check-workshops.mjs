@@ -89,7 +89,7 @@ async function checkFixtureLifecycle() {
 
     const expectedRed = runNpm(fixture, ['test']);
     assert.notEqual(expectedRed.status, 0, 'workshop reset should make tests red');
-    assert.match(expectedRed.stdout + expectedRed.stderr, /# fail 2\b/);
+    assert.match(expectedRed.stdout + expectedRed.stderr, /\bfail 2\b/);
 
     const restore = runNpm(fixture, ['run', 'workshop:solution']);
     assert.equal(restore.status, 0, restore.stdout + restore.stderr);

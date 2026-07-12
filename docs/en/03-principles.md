@@ -1,262 +1,114 @@
-# 03. Principles as creative constraints
+# 03. Risk-oriented principles
 
 🌐 **English** · [Русский](../03-principles.md)
 
-Principles aren't a report card. They're the boundaries that make it easier to move. Every constraint frees you from unnecessary decisions and keeps the agent in focus.
+Good agent work is not defined by a fixed number of files, prompts, plan steps, or human approvals. It is defined by control proportional to the consequences of being wrong.
 
-These constraints follow from the agent's role as a partner — see [02-agent-as-pair-programmer.md](02-agent-as-pair-programmer.md).
+## Read risk before choosing a process
 
-> **Verdict:** the clearer the boundaries, the bolder the creativity.
+Estimate four things:
 
-They work in Cursor, Kimi Code, Claude Code, OpenCode, Copilot, Cody — anywhere you hold a dialogue with an agent. Below are the eight constraints that turn chaos into a session.
+1. **Blast radius:** who or what can be affected?
+2. **Reversibility:** how quickly and reliably can the effect be undone?
+3. **Uncertainty:** how well are the system, requirement, and failure mode understood?
+4. **Authority:** which data, tools, credentials, and external side effects are available?
 
-All eight in one line: **KISS**, **minimal diff**, **YAGNI**, **plan first — then code**, **why first — then how**, **verdict first — then details**, **check everything**, **escalate uncertainty**.
+When any of these rises, narrow permissions, improve isolation, add explicit checkpoints, and require stronger evidence. Chapter 9 turns this into a practical tiered checklist.
 
----
+## 1. Start with the outcome
 
-## 1. KISS — look for simplicity first
+Describe observable success before prescribing an implementation.
 
-**Constraint:** the first solution must be the simple one.
+~~~text
+Outcome: expired sessions redirect to sign-in without losing the return URL.
+Acceptance: existing session tests pass; add coverage for the expired case.
+Non-goal: changing token format or login UI.
+~~~
 
-Agents love to build. Sometimes too much. You set the boundary: first a version without factories, interfaces, and configs.
+Implementation ideas are hypotheses. Acceptance criteria are the contract for the task.
 
-**What it gives you creatively:** you quickly see whether the idea works or not. You add complexity deliberately, once simplicity has proven itself.
+## 2. Make planning proportional
 
-**Scenario:**
+Planning is a risk-control tool, not a ritual.
 
-```text
-You:   Add sorting of orders by date.
-Agent: I'll create an abstract OrderSorterStrategy with two implementations...
-You:   Stop. First a single helper that sorts the list by the date field. No strategies.
-Agent: OK, one helper.
-```
+- A known typo may need one sentence of intent.
+- A localized bug may need a short hypothesis and a focused check.
+- A cross-service contract change needs an explicit sequence, compatibility plan, and rollback.
+- A sensitive migration needs approvals, recovery rehearsal, rollout stages, and monitoring.
 
-**Prompt:**
+Plan enough to expose assumptions and side effects before they become expensive. Re-plan when evidence invalidates the current path.
 
-```text
-Make the simplest solution that works.
-No abstractions that aren't needed right now.
-```
+## 3. Prefer the smallest complete change
 
-This simplicity protects the "minimum" step in [04-workflow.md](04-workflow.md).
+Optimize for the smallest change that fully satisfies the acceptance criteria—not the fewest files and not the shortest diff.
 
----
+A complete change may legitimately include implementation, schema or migration, tests, documentation, observability, and compatibility work. Omitting one of these to keep the diff small creates hidden work and risk.
 
-## 2. Minimal diff — touch only what's needed
+At the same time, exclude unrelated cleanup, speculative abstractions, and “while we are here” upgrades. Simplicity is the default; completeness is the boundary.
 
-**Constraint:** one task — one change. No more.
+## 4. Bound capability as well as scope
 
-If neighboring files end up in the diff, review turns into an investigation. The boundary helps the agent stay in its lane.
+“Only edit these files” is useful, but it does not constrain network calls, credentials, external APIs, or commands. Define both:
 
-**What it gives you creatively:** you can experiment without fear. A small diff is easy to revert and rewrite.
+- **scope:** which behavior and artifacts may change;
+- **capability:** which resources and side effects are allowed.
 
-**Scenario:**
+Use least privilege, isolated environments, short-lived credentials, protected branches, and approval gates where the consequences justify them. Written instructions guide behavior; technical controls enforce authority.
 
-```text
-You: [looks at the diff] You changed 8 files, though I only asked you to fix email validation.
-     Remove everything not related to email.
-Agent: Removed. Two files left.
-```
+## 5. Establish a baseline before changing it
 
-**Prompt:**
+Inspect the relevant code, project instructions, versions, repository state, and current behavior. Run the smallest useful reproduction or check before implementation when practical.
 
-```text
-Change only what relates to the task.
-Show the diff before applying.
-```
+This prevents two common mistakes:
 
-Check yourself against the checklist in [09-checklists.md](09-checklists.md) before you hit Accept.
+- claiming a pre-existing failure was caused by the new patch;
+- claiming success because the agent tested a different path, version, or working directory.
 
----
+Record baseline failures instead of silently absorbing them into the task.
 
-## 3. YAGNI — don't cook "for later"
+## 6. Prefer evidence to confidence
 
-**Constraint:** code appears only for the current task.
+An agent’s statement is not verification. Useful evidence includes:
 
-"It might come in handy" is the main source of dead code. The boundary stops you from laying a foundation for a house no one ordered.
+- the complete relevant diff;
+- exact commands, working directory, exit status, and result summary;
+- tests that would fail without the fix;
+- observable manual behavior;
+- contract, security, migration, or operational checks appropriate to the risk.
 
-**What it gives you creatively:** you don't drag along a load of unneeded entities. The space for the next idea stays clean.
+“Looks correct” and “tests should pass” are hypotheses. “Not run” is an acceptable result when stated honestly; fabricated certainty is not.
 
-**Scenario:**
+## 7. Escalate uncertainty instead of guessing
 
-```text
-Agent: I added configuration via YAML so that later we could...
-You:   We're not doing configuration now. Remove the YAML and hardcode the value.
-       When it's needed — as a separate task.
-```
+The agent should pause when:
 
-**Prompt:**
+- requirements admit materially different outcomes;
+- scope or permissions must expand;
+- a destructive or externally visible action appears necessary;
+- a dependency, API, or version cannot be verified;
+- sensitive data appears unexpectedly;
+- verification is unavailable or contradictory.
 
-```text
-Is this needed right now?
-If not — remove it, don't leave it for the future.
-```
+The useful response is specific: state what is known, what is unknown, why it matters, and the smallest decision or evidence needed to continue.
 
----
+## 8. Preserve reviewability and workspace state
 
-## 4. Plan first — then code
+Keep the work attributable to the task. Do not overwrite unrelated changes or hide generated artifacts, contract changes, and side effects in a noisy diff.
 
-**Constraint:** no code is written until there's an agreed plan.
+For medium- and high-risk work, separate implementation from independent review. Preserve logs and evidence required to reproduce the result. A clean narrative is helpful, but the underlying artifact and commands must remain inspectable.
 
-A plan is cheaper than code. Reworking a plan — 30 seconds. Reworking code — 30 minutes.
+## 9. Finish with an honest handoff
 
-**What it gives you creatively:** you can discuss several directions without paying for each one with an implementation.
+Completion means more than producing code. Report:
 
-**Scenario:**
+- what changed and why;
+- what was verified and with which results;
+- what was not verified;
+- assumptions and deviations from the plan;
+- residual risks and any follow-up required.
 
-```text
-You:   I want token-based auth.
-Agent: Starting to write middleware...
-You:   Stop. First a plan: where we store the token, how we refresh it, where we check it. Three steps.
-       Code after we agree.
-```
-
-**Prompt:**
-
-```text
-Before code, propose a 3-step plan.
-Don't write code until we agree on the approach.
-```
-
-How this fits into a session — see [04-workflow.md](04-workflow.md).
+These principles support both foreground pairing and delegated work. The next chapter applies them as one end-to-end workflow.
 
 ---
 
-## 5. Why first — then how
-
-**Constraint:** the problem and value first, the technical options after.
-
-Beautiful code with no task is just beautiful code. The boundary forces you to talk about the stake before the brackets.
-
-**What it gives you creatively:** you don't get lost in formatting arguments before it's clear what should even come out.
-
-**Scenario:**
-
-```text
-Agent: Redux looks like a fit.
-You:   And what problem are we solving? Maybe plain component state is enough?
-Agent: We need to sync filters between two pages.
-You:   OK, then Redux is fine.
-```
-
-**Prompt:**
-
-```text
-First explain what problem we're solving and why it matters to the user.
-Then propose implementation options.
-```
-
----
-
-## 6. Verdict first — then details
-
-**Constraint:** the gist in the first sentence, details after.
-
-Agents can write a lot. You specify: the answer first, the justification after.
-
-**What it gives you creatively:** you quickly understand whether it's worth digging deeper. If the verdict isn't right — you change course immediately.
-
-**Scenario:**
-
-```text
-You:   Should we use a cache here?
-Agent: [3 paragraphs about Redis, TTL, invalidation]
-You:   First one clear answer: yes or no, and why. Then the details.
-```
-
-**Prompt:**
-
-```text
-First a short verdict in one sentence.
-Then the explanation and alternatives.
-If you're not sure, say so.
-```
-
----
-
-## 7. Check everything
-
-**Constraint:** the diff and the tests are part of the creative act, not bureaucracy.
-
-The agent confidently generates almost-correct code. "Almost" is not "correct."
-
-**What it gives you creatively:** you can take risks with ideas because you have fast feedback. Every check is a chance to improve the result.
-
-**Scenario:**
-
-```text
-You:   Accepted the changes, ran the tests. 3 of 12 fail.
-Agent: Strange, it all worked for me.
-You:   Show which tests you ran. And check the diff again — I see an extra argument in the function.
-```
-
-**Prompt:**
-
-```text
-First show the diff.
-Then run the tests and report the result.
-If something fails — explain why and propose a fix.
-```
-
-**Anti-example:**
-
-```text
-You:   Accept.
-Agent: Great.
-You:   [didn't read the diff and didn't run the tests]
-```
-
-See [10-antipatterns.md](10-antipatterns.md).
-
-A verification checklist is in [09-checklists.md](09-checklists.md).
-
----
-
-## 8. Escalate uncertainty
-
-**Constraint:** if you're not sure — ask. No guessing.
-
-A 10-second question saves 2 hours of rework. The agent rarely says "I don't know" on its own. The initiative is on you.
-
-**What it gives you creatively:** you don't hit a dead end over a misunderstood direction. Doubts become decision points, not mistakes.
-
-**Scenario:**
-
-```text
-Agent: I handled errors via middleware.
-You:   I'm not sure middleware fits here. Explain why not in the controller,
-       and propose a simpler option.
-```
-
-**Prompt:**
-
-```text
-If anything is ambiguous — ask again.
-Don't make assumptions about the task.
-```
-
-**Anti-example:**
-
-```text
-You:   Just do it somehow.
-Agent: [makes an assumption and drags in the wrong architecture]
-```
-
-See [10-antipatterns.md](10-antipatterns.md).
-
----
-
-## Principle → where it shows up in the loop
-
-| Principle | Loop steps |
-| :-- | :-- |
-| KISS | 3. Build the minimum |
-| Minimal diff | 3. Build the minimum, 4. Test by feel |
-| YAGNI | 3. Build the minimum |
-| Plan first — then code | 2. Sketch the path |
-| Why first — then how | 1. Capture the idea, 2. Sketch the path |
-| Verdict first — then details | 1. Capture the idea, 2. Sketch the path, 6. Look at what came out |
-| Check everything | 4. Test by feel |
-| Escalate uncertainty | At every step, especially 1–3 |
-
-Next step: see how these constraints become a working loop — [04-workflow.md](04-workflow.md).
+← [02. Autonomy, roles, and responsibility](02-agent-as-pair-programmer.md) · [04. Outcome-to-evidence workflow](04-workflow.md) →

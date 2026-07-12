@@ -1,193 +1,78 @@
-# 05. Environments as task-fit tools
+# 05. Work modes and tool selection
 
 🌐 **English** · [Русский](../05-environments.md)
 
-**Verdict:** an environment isn't a religion, it's a tool for the task.
+> **Last verified: 2026-07-12.** Interfaces change quickly; verify them against official documentation before adoption.
 
-An environment isn't a religion, it's a tool. Cursor is handy when you watch the result. Kimi and Claude are good for large projects and servers. Copilot and Cody help in the moment. Choose by the task, not by the hype.
+Choose a work mode, trust boundary, and verification path—not a brand. One product may support several modes.
 
-To avoid getting lost in each tool, the same template is used below:
+## Capability map
 
-- **How to show context.** How to give the agent files, the project map, and `AGENTS.md`.
-- **Where to see the diff.** Where to check what the agent is about to change.
-- **How to limit scope.** How to keep the agent in the right files.
+| Mode | Best fit | Where it runs | What to verify |
+| :-- | :-- | :-- | :-- |
+| Inline completion/edit | A local function, explanation, or boilerplate | In the IDE, usually without a shell | Every suggestion and the context sent to the vendor |
+| Foreground local agent | A bug fix, vertical slice, or behavior-preserving refactor with fast feedback | On your machine or in a devcontainer | Diff, commands, approvals, and network access |
+| Cloud/PR agent | An isolated background task with clear acceptance criteria | In vendor infrastructure, usually on a separate branch | Isolation, network, secrets, GitHub App/token permissions, and PR checks |
+| Multi-agent | Independent exploration, implementation, and review, or several non-overlapping tasks | Locally and/or in the cloud | Write conflicts, context boundaries, concurrency limits, and one owner for the result |
 
----
+Autonomy is not quality. Increase it only when the environment is isolated, checks are automated, and actions are reversible.
 
-## Cursor
+## Decide these before selecting a product
 
-**When to choose it.** You work with UI, you want the diff next to the code, and you want to quickly click "accept" or "revert."
+1. **Data.** Which files, prompts, tool output, and telemetry leave the machine? Where are they retained, and are they used for training?
+2. **Permissions.** Which directories, shell commands, MCP servers, network destinations, and external systems are available?
+3. **Isolation.** Does work happen in your checkout, a separate worktree/container, or a remote VM?
+4. **Side effects.** Can the agent push, open a PR, comment on issues, deploy, or mutate data?
+5. **Verification.** Do you get a complete diff, command log, reproducible checks, and a protected branch?
 
-**How to start.**
+Privacy Mode and a local CLI do not answer these questions by themselves. A local client may call a hosted model; a cloud agent may run inside an isolated VM. See [Security and policy](../19-security-and-policy.md).
 
-1. Download Cursor from [cursor.com](https://www.cursor.com).
-2. Open the project. Press `Cmd/Ctrl + L` — the chat opens.
-3. Switch to Agent or Composer mode if the task touches several files.
-4. Ask for a plan before code.
+## Current adapters
 
-**How to show context.**
+This is not a ranking. Check feature availability for your plan, organization, and region.
 
-- Use `@AGENTS.md`, `@README.md`, `@file`, or `@folder` in the chat.
-- In Agent mode Cursor sees open files and the project tree. Before a complex task, open the needed files or reference them explicitly with `@`.
-- For a general project map use `@Codebase` — but check that it didn't invent the structure.
+### Codex
 
-**Where to see the diff.**
+- Supports foreground work in CLI/IDE, cloud tasks, and parallel delegation.
+- Before a session, check the workspace, sandbox/approval policy, network access, and loaded instructions/skills.
+- Official sources: [Codex overview](https://developers.openai.com/codex/), [security](https://developers.openai.com/codex/security/), [`AGENTS.md`](https://developers.openai.com/codex/guides/agents-md/).
 
-- Composer/Agent shows the diff before applying it, in the right-hand panel.
-- The **Changes** tab (Ctrl/Cmd + Shift + G) — a list of all changes.
-- Enable inline diff in the editor to see edits line by line.
+### Claude Code
 
-**How to limit scope.**
+- A terminal-first foreground agent with permissions, hooks, subagents, worktrees, and additional working directories.
+- Set access explicitly; do not bypass permissions in a normal checkout.
+- Official sources: [overview](https://code.claude.com/docs/en/overview), [permissions](https://code.claude.com/docs/en/permissions), [subagents](https://code.claude.com/docs/en/sub-agents).
 
-- Select specific code before the request — Cursor will apply the edit only to the selection.
-- Say it explicitly: "Change only `ProfileCard.tsx`, don't touch neighboring components."
-- Disable auto-applying changes in the settings if you want to read the diff first.
+### Cursor
 
----
+- An IDE with inline editing and foreground Agent; Cloud Agents run remotely and have a different risk model.
+- For cloud tasks, inspect GitHub App permissions, retention/privacy, network access, and automatic shell execution.
+- Official sources: [Agents](https://cursor.com/product), [Cloud Agents](https://cursor.com/cloud), [data use and privacy](https://cursor.com/data-use).
 
-## Kimi Code
+### Kimi Code
 
-**When to choose it.** You're in the terminal or IDE, the project is large, and you need an agent that remembers the rules from `AGENTS.md`.
+- A CLI/ACP agent with approvals, plan mode, skills, and subagents. By default, read-only tools are allowed while writes and shell commands require confirmation.
+- Check the selected API provider; do not enable auto/YOLO mode outside an isolated environment.
+- Official sources: [getting started](https://www.kimi.com/help/kimi-code/cli-getting-started), [tools and approvals](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html), [subagents](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/agents.html).
 
-**How to start.**
+### OpenCode
 
-1. Install Kimi Code per the official instructions for your editor or terminal: [kimi.com/code](https://www.kimi.com/code).
-2. Go into the project folder.
-3. Create `AGENTS.md` in the root (template — in [`templates/AGENTS.md`](../../templates/AGENTS.md)).
-4. Start a session and describe the task.
+- An open-source terminal/desktop agent with selectable model providers, agents, and permissions.
+- "Local OpenCode" does not imply a local model. Inspect the provider's data policy, permissions, and MCP integrations.
+- Official sources: [docs](https://opencode.ai/docs/), [permissions](https://opencode.ai/docs/permissions/), [agents](https://opencode.ai/docs/agents/).
 
-**How to show context.**
+### GitHub Copilot
 
-- Kimi Code automatically reads `AGENTS.md` in the project root. Make sure the file is current.
-- Reference files explicitly: "First read `src/orders/service.py` and `tests/test_orders.py`."
-- For a project overview, ask: "Show the structure of the modules related to the task."
+- More than autocomplete: it includes IDE agent mode, CLI, code review, and a cloud agent that works on a branch and creates a PR.
+- Instruction-file support varies by surface. For the cloud agent, inspect repository access, branch protection, Actions, and secret access.
+- Official sources: [agents overview](https://docs.github.com/en/copilot/concepts/agents), [cloud agent](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent), [instruction support](https://docs.github.com/en/copilot/reference/custom-instructions-support).
 
-**Where to see the diff.**
+## Quick decision
 
-- The agent prints the diff in the terminal before applying.
-- After the edit, use `git diff` for a final check.
-- In an IDE the diff shows in the standard changes panel.
+- One function under your eyes → inline/foreground.
+- A small complete slice with local checks → foreground agent.
+- A well-specified background task without production access → cloud/PR agent on a protected branch.
+- Independent subtasks with distinct outputs → subagents. Two agents editing one file is poor decomposition.
+- Migration, deployment, production data, or secrets → a human defines the plan and explicitly approves each irreversible step.
 
-**How to limit scope.**
-
-- List the allowed files in the first message: "We work only with `src/orders/`."
-- Use a selection: highlight a fragment and ask to change only it.
-- Rules in `AGENTS.md` act as a guardrail: "Change no more than 3 files without agreement."
-
----
-
-## Claude Code
-
-**When to choose it.** You're in the terminal, the task is complex and needs discussion. Works well on a server and with large codebases.
-
-**How to start.**
-
-1. Install Claude Code from [claude.ai/code](https://claude.ai/code).
-2. Run `claude` in the project folder.
-3. Describe the task in text.
-4. Use `/clear` when the context grows, and `/help` for commands.
-
-**How to show context.**
-
-- Add files manually: `/add src/orders/service.py` or `/add docs/architecture.md`.
-- Claude sees the working directory, but don't rely on it — point out the key files.
-- At the start of a session say: "Start with `AGENTS.md` and `README.md`."
-
-**Where to see the diff.**
-
-- Claude shows the diff in the terminal before each change and asks for confirmation.
-- Use `/git diff` or the regular `git diff` to compare against the current state.
-
-**How to limit scope.**
-
-- State the boundaries explicitly: "We work only in `src/billing/`, we don't change the API of other modules."
-- Use `/clear` between unrelated tasks so context doesn't mix.
-- Ask for a plan before code and fix the scope in that plan.
-
----
-
-## OpenCode
-
-**When to choose it.** You want an open solution, flexibility in model choice, and integration via MCP.
-
-**How to start.**
-
-1. Install OpenCode from [opencode.ai](https://opencode.ai).
-2. Configure the provider in `opencode.json`.
-3. Open the project and start a dialogue.
-
-**How to show context.**
-
-- Connect `AGENTS.md` and the README as context sources via MCP or explicit references.
-- Use `@file` or similar commands to select specific files.
-- Check which provider and model are set — the context size depends on it.
-
-**Where to see the diff.**
-
-- The diff shows in the UI or terminal depending on the provider.
-- Always double-check via `git diff` before committing — OpenCode isn't uniform in its output.
-
-**How to limit scope.**
-
-- Limit file selection at the UI/CLI level: open only the needed folder.
-- Spell out clear boundaries in the prompt: "Don't change the configuration, only the logic in `src/`."
-- Start with a single provider and a simple setup. Add MCP and extra models once the base works.
-
----
-
-## GitHub Copilot / Cody
-
-**When to choose it.** You're already in the editor and need autocomplete, a quick explanation, or a small in-line edit.
-
-**How to start.**
-
-- Copilot: install the extension in VS Code, JetBrains, or Neovim from [github.com/features/copilot](https://github.com/features/copilot).
-- Cody: install the Sourcegraph extension from [sourcegraph.com/cody](https://sourcegraph.com/cody).
-
-**How to show context.**
-
-- Copilot Chat: use `@workspace` or `@file` for context.
-- Cody: use `@codebase` to search the project and `@file` for specific files.
-- `AGENTS.md` isn't always read automatically — copy the key rules into the prompt or attach the file via `@`.
-
-**Where to see the diff.**
-
-- Copilot: inline suggestions, the Copilot Chat panel with proposals, the diff in the editor.
-- Cody: the diff in the chat and in the changes panel.
-- For large changes, switch to a tool with explicit diff review.
-
-**How to limit scope.**
-
-- Select specific code before the request — both tools orient on the selection.
-- Keep requests short and specific: "Add email validation in this function."
-- For tasks bigger than one file, switch to Cursor, Kimi, or Claude. Don't try to rewrite half the project through autocomplete.
-
----
-
-## Notes on privacy and sending code
-
-Code goes to the vendor in almost every cloud tool. The rule is simple: don't send what you can't show.
-
-| Tool | What goes to the server | What to watch for |
-| :-- | :-- | :-- |
-| Cursor | Project files, diff, chat history | Cloud mode. Don't put `.env`, keys, passwords, or PII in the project. Check the privacy-mode settings if you work with sensitive code. |
-| Kimi Code | Project files, prompts, diff | Cloud service. Avoid sending secrets and personal data. For corporate projects, clear it with policy. |
-| Claude Code | Project files, prompts, diff | Anthropic doesn't use ordinary requests to train models by default, but check the current terms. Still, don't send secrets. |
-| OpenCode | Depends on the chosen provider | The most flexible scenario: you can set up a local model or a self-hosted provider. Check exactly where the data goes. |
-| GitHub Copilot | Editor context, part of the files | Microsoft/GitHub filter secrets, but don't rely on it. Use Copilot carefully with code under NDA. |
-| Cody | The code you reference | Sourcegraph can run in the cloud or self-hosted. For private repos, confirm the deployment. |
-
-**Universal rules:**
-
-- Never send passwords, tokens, private keys, or users' personal data.
-- For secret code, prefer local models or self-hosted solutions.
-- Agree on an internal AI policy in the team: what may be sent to agents and what may not.
-- More in [`docs/19-security-and-policy.md`](19-security-and-policy.md).
-
----
-
-## The universal verdict
-
-Don't hunt for the "best" environment. Take the one already installed and apply the principles from [`03-principles.md`](03-principles.md). A good request in a suitable environment beats a perfect tool with a bad request.
-
-Next step: learn to frame tasks — [`06-prompt-patterns.md`](06-prompt-patterns.md).
+Next: define a verifiable task using the [patterns in chapter 06](06-prompt-patterns.md).

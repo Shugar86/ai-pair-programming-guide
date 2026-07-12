@@ -1,124 +1,101 @@
-# AI Pair Programming — создавай вместе с агентом
+# Coding Agents — работай в паре, делегируй, проверяй
 
-🌐 [English](./README.md) · **Русский**
+🌐 [English](README.md) · **Русский**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](#лицензия)
-[![Язык: RU](https://img.shields.io/badge/язык-русский-0a7cff.svg)](#)
-[![Тип: гайд](https://img.shields.io/badge/тип-практический%20гайд-8b5cf6.svg)](#что-внутри)
-[![Cursor · Claude Code · Kimi](https://img.shields.io/badge/агенты-Cursor%20·%20Claude%20Code%20·%20Kimi-1C3C3C.svg)](docs/05-environments.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![Версия гайда: 2.0](https://img.shields.io/badge/guide-v2.0-0a7cff.svg)](QUALITY.ru.md)
+[![Проверено: 2026-07-12](https://img.shields.io/badge/verified-2026--07--12-8b5cf6.svg)](docs/05-environments.md)
 
-Этот гайд не учит нажимать кнопку «сделай за меня». Он учит работать с Cursor, Kimi Code, Claude Code и другими агентами как с напарником: ты держишь направление, агент помогает писать, проверять и не тупить.
+Практический safety-first гайд по разработке с coding agents в IDE, терминале, локальном sandbox и облачном pull-request workflow.
 
-> **Суть:** AI — усилитель твоего мышления, не замена.
+Современные агенты читают репозитории, меняют файлы, запускают команды, работают с web и внешними tools, создают pull requests. Поэтому главный вопрос теперь не «какой чат лучше», а:
 
----
+> Какой outcome нам нужен, какое evidence его подтвердит и какие минимальные безопасные полномочия нужны этой задаче?
 
-## Кому этот гайд
+Гайд охватывает интерактивную парную работу, ограниченное делегирование, background и multi-agent workflows, review, безопасность и внедрение в команду. Prompt и `AGENTS.md` здесь не считаются security control.
 
-- **Новичок.** Ты только открыл AI-редактор. Начни с установки окружения и первой сессии.  
-  Путь: [`docs/12-setup.md`](docs/12-setup.md) → [`docs/16-ai-for-beginners.md`](docs/16-ai-for-beginners.md) → [`docs/04-workflow.md`](docs/04-workflow.md).
-- **Практик.** Уже пишешь код — хочешь работать с агентом быстрее и чище.  
-  Путь: [`docs/01-what-is-pair-programming.md`](docs/01-what-is-pair-programming.md) → [`docs/03-principles.md`](docs/03-principles.md) → [`docs/06-prompt-patterns.md`](docs/06-prompt-patterns.md) → [`docs/07-examples/`](docs/07-examples/).
-- **Лид.** Решаешь, как команда будет использовать AI, и не хочешь получить лапшу в репозитории.  
-  Путь: [`docs/11-advanced-scenarios.md`](docs/11-advanced-scenarios.md) → [`docs/18-senior-playbook.md`](docs/18-senior-playbook.md) → [`docs/17-future.md`](docs/17-future.md).
+## Безопасный старт за 20 минут
 
-Каждый путь — свой, но принципы одни.
+1. Возьми одноразовый репозиторий или чистую ветку; выполни `git status --short`.
+2. Без агента запусти baseline test или build проекта.
+3. Не добавляй production credentials в среду.
+4. Начни read-only: попроси агента найти релевантные файлы и подтвердить вывод источниками.
+5. Задай outcome, acceptance criteria, constraints, allowed actions и stop conditions.
+6. Реализуй в отдельной branch/worktree; проверь поведение, тесты и все Git states.
+7. Передай commit или PR с точными командами, результатами, рисками и rollback notes.
 
-## Если ты торопишься
+Начни с [быстрого старта новичка](docs/16-ai-for-beginners.md), затем прочитай [основной workflow](docs/04-workflow.md). До включения сети и внешних tools прочитай [безопасность и политику](docs/19-security-and-policy.md).
 
-- [Быстрый старт: одна сессия от задачи до коммита](docs/04-workflow.md)
-- [Антипаттерны и ловушки](docs/10-antipatterns.md)
-- [Для лида/сеньора](docs/18-senior-playbook.md)
+## Выбери маршрут
 
-## Почему это про создание, а не про дисциплину
+| Твоя задача | Маршрут |
+| :-- | :-- |
+| Первый опыт с coding agent | [Быстрый старт](docs/16-ai-for-beginners.md) → [безопасная настройка](docs/12-setup.md) → [workflow](docs/04-workflow.md) |
+| Ежедневная разработка | [Модель](docs/01-what-is-pair-programming.md) → [режимы автономности](docs/02-agent-as-pair-programmer.md) → [workflow](docs/04-workflow.md) → [чеклисты](docs/09-checklists.md) |
+| Background или параллельная работа | [Матрица инструментов](docs/05-environments.md) → [продвинутые сценарии](docs/11-advanced-scenarios.md) → [Git worktree и PR](docs/13-git-github.md) |
+| Внедрение в команду | [Безопасность и policy](docs/19-security-and-policy.md) → [team playbook](docs/18-senior-playbook.md) → [метрики и ретро](docs/20-metrics-and-retro.md) |
 
-Правила здесь — не табель. Они ограничивают хаос, чтобы освободить место для творчества.  
-Когда ты знаешь, кто ведёт, что проверять и куда идти, агент перестаёт быть помехой и становится рабочей рукой.
+## Карта гайда
 
-Пример: ты хочешь добавить тёмную тему в приложение. Без рамок агент может переписать половину CSS, втащить новую библиотеку и сломать формы. С рамками ты говоришь: «Только CSS-переменные, никаких новых зависимостей, проверь обе темы на трёх экранах». Получаешь результат, а не археологию.
+### Устойчивое ядро
 
-## Как это звучит
+- [01. Coding agents и pair mode](docs/01-what-is-pair-programming.md)
+- [02. Автономность, роли и ответственность](docs/02-agent-as-pair-programmer.md)
+- [03. Риск-ориентированные принципы](docs/03-principles.md)
+- [04. Evidence-driven workflow](docs/04-workflow.md)
+- [06. Task brief, контекст и evidence patterns](docs/06-prompt-patterns.md)
+- [09. Чеклисты по уровню риска](docs/09-checklists.md)
+- [10. Failure modes и антипаттерны](docs/10-antipatterns.md)
 
-**Диалог 1. Слишком сложно.**
+### Исполнение и доставка
 
-```text
-Ты: Добавь поиск по названию в списке проектов.
-Агент: Можно взять полнотекстовый поиск, индексировать теги и настроить автодополнение.
-Ты: Стоп. Пока ищем по уже загруженному списку через includes(). Без новых сервисов.
-Агент: Ок, добавляю фильтр на клиенте.
+- [05. Актуальная матрица возможностей и инструментов](docs/05-environments.md) — датируется и регулярно пересматривается
+- [11. Background, multi-agent и cross-repository сценарии](docs/11-advanced-scenarios.md)
+- [12. Безопасная настройка проекта](docs/12-setup.md)
+- [13. Git, worktree, CI и pull request](docs/13-git-github.md)
+- [14. Выбор интерфейса и режима исполнения](docs/14-ide-cli-workflow.md)
+- [15. Диагностика и восстановление](docs/15-troubleshooting.md)
+- [17. Текущий ландшафт и открытые вопросы](docs/17-future.md) — датированный обзор, а не прогноз как факт
+
+### Практика
+
+- [07. Маркированные и воспроизводимые примеры](docs/07-examples/)
+- [08. Упражнения с acceptance criteria](docs/08-exercises.md)
+- [16. Быстрый старт новичка](docs/16-ai-for-beginners.md)
+
+### Команда и governance
+
+- [18. Team и senior playbook](docs/18-senior-playbook.md)
+- [19. Безопасность и AI-use policy](docs/19-security-and-policy.md)
+- [20. Метрики и ретро](docs/20-metrics-and-retro.md)
+- [Шаблоны проекта](templates/)
+
+## Что изменилось в версии 2
+
+- Capability-based подход заменил старую модель «IDE против CLI» и ручного Accept.
+- Планирование, глубина review и автономность теперь зависят от риска и обратимости, а не количества файлов.
+- Instructions отделены от реальных permissions, sandbox, branch protection и CI.
+- Security охватывает indirect prompt injection, connected tools, network, supply chain, secrets, vendor controls и incident response.
+- Background agents, subagents, skills, MCP и worktrees описаны как существующие возможности.
+- Destructive Git и удаление lockfile убраны из beginner workflows.
+- Примеры маркируются как captured или reconstructed, fixtures проверяются тестами.
+- CI проверяет English/Russian parity, local links, anchors, даты и известные устаревшие или опасные рецепты.
+
+## Планка качества
+
+Репозиторий публикует [10-балльную метрику качества](QUALITY.ru.md). Релиз блокируют опасное восстановление, выдуманные security boundaries, немаркированные симуляции, mutable зависимости в copy-paste CI, сломанная навигация и отсутствующее языковое зеркало.
+
+Локальная проверка:
+
+```bash
+npm ci
+npm test
 ```
 
-**Диалог 2. Ты ведёшь.**
+## Как помочь
 
-```text
-Ты: Нужно исправить баг: при пустом email падает валидация.
-Агент: План: проверить input, выбросить кастомное исключение, обернуть форму в try/catch.
-Ты: Нет. Просто верни null и покажи сообщение под полем. Меньше кода — меньше ошибок.
-Агент: Понял. Меняю только обработку пустого значения.
-```
-
-## Что внутри
-
-### База и философия
-
-- [`docs/01-what-is-pair-programming.md`](docs/01-what-is-pair-programming.md) — что такое pair programming с AI.
-- [`docs/02-agent-as-pair-programmer.md`](docs/02-agent-as-pair-programmer.md) — кто за что отвечает: ты vs агент.
-- [`docs/03-principles.md`](docs/03-principles.md) — 8 принципов, которые работают в любой среде.
-
-### Ежедневный цикл
-
-- [`docs/04-workflow.md`](docs/04-workflow.md) — рабочая петля от задачи до коммита.
-- [`docs/08-exercises.md`](docs/08-exercises.md) — практические задания.
-- [`docs/09-checklists.md`](docs/09-checklists.md) — чеклисты на каждом этапе.
-- [`docs/10-antipatterns.md`](docs/10-antipatterns.md) — антипаттерны работы с AI.
-
-### Окружение и инструменты
-
-- [`docs/05-environments.md`](docs/05-environments.md) — Cursor, Kimi, Claude, OpenCode, Copilot, Cody. Официальные сайты: [Cursor](https://www.cursor.com/), [Claude Code](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview), [Kimi Code](https://www.kimi.com/code).
-- [`docs/06-prompt-patterns.md`](docs/06-prompt-patterns.md) — шаблоны запросов, которые экономят время.
-- [`docs/07-examples/`](docs/07-examples/) — реальные текстовые сессии.
-- [`docs/12-setup.md`](docs/12-setup.md) — что скачать, как установить агентов, git, пакеты и стек.
-- [`docs/13-git-github.md`](docs/13-git-github.md) — основы git и GitHub: clone, commit, PR, merge, CI/CD.
-- [`docs/14-ide-cli-workflow.md`](docs/14-ide-cli-workflow.md) — как работать в IDE и в терминале.
-- [`docs/15-troubleshooting.md`](docs/15-troubleshooting.md) — что делать, если ничего не получается: WSL, SSH, VDS, откаты.
-- [`templates/`](templates/) — шаблоны `AGENTS.md`, ADR и карточки сессии для твоих проектов.
-
-### Для новичков
-
-- [`docs/16-ai-for-beginners.md`](docs/16-ai-for-beginners.md) — как показать задачу нейросети и что делать, если ничего не понятно.
-
-### Для сеньоров и лидов
-
-- [`docs/11-advanced-scenarios.md`](docs/11-advanced-scenarios.md) — продвинутые сценарии и рабочие кейсы.
-- [`docs/18-senior-playbook.md`](docs/18-senior-playbook.md) — плейбук сеньора и лида: проектирование, мульти-агентные сетапы, контекст, легаси.
-- [`docs/19-security-and-policy.md`](docs/19-security-and-policy.md) — что нельзя отправлять агентам, секреты и политика использования AI в команде.
-- [`docs/20-metrics-and-retro.md`](docs/20-metrics-and-retro.md) — метрики внедрения AI и формат командного ретро.
-- [`docs/17-future.md`](docs/17-future.md) — агенты как часть команды: что ждёт через 2+ года.
-
-## Быстрый старт
-
-1. Открой проект в редакторе с AI.
-2. Опиши задачу одним предложением, которое можно проверить.
-3. Скажи агенту: «Сначала план, потом код. Не трогай весь проект.»
-4. Выбери минимальный шаг.
-5. Реализуй: агент пишет, ты читаешь diff.
-6. Проверь тесты, diff, здравый смысл.
-7. Коммить с сообщением, которое объясняет, что изменилось.
-
-Подробности — в [`docs/04-workflow.md`](docs/04-workflow.md).
-
-## Если ничего не понятно
-
-Начни с [`docs/16-ai-for-beginners.md`](docs/16-ai-for-beginners.md). Там разобрано, как показать задачу нейросети, что делать, когда агент не понял, и как не утонуть в ответе.  
-Если техническое окружение ломается — иди в [`docs/15-troubleshooting.md`](docs/15-troubleshooting.md).
-
-## Как использовать в команде
-
-- Покажи джунам [`docs/16-ai-for-beginners.md`](docs/16-ai-for-beginners.md), затем [`docs/04-workflow.md`](docs/04-workflow.md).
-- Настрой [`AGENTS.md`](templates/AGENTS.ru.md) из [`templates/`](templates/).
-- Используй [`docs/09-checklists.md`](docs/09-checklists.md) и [`docs/10-antipatterns.md`](docs/10-antipatterns.md) как ретро-чеклисты.
-- Проведи воркшоп по [`docs/08-exercises.md`](docs/08-exercises.md), если хочешь выровнять практику.
+См. [CONTRIBUTING.ru.md](CONTRIBUTING.ru.md). Устойчивые идеи относятся к ядру, быстро меняющееся поведение продуктов — к датированным адаптерам. Используй первичные источники и меняй обе языковые версии в одном PR.
 
 ## Лицензия
 
-MIT — свободно копируй, переделывай, используй в учебе и работе.
+[MIT](LICENSE) — копируй, адаптируй, используй в обучении и работе.

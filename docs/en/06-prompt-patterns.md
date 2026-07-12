@@ -1,265 +1,166 @@
-# 06. Prompts as creative briefs
+# 06. Task briefs, context, and evidence
 
 🌐 **English** · [Русский](../06-prompt-patterns.md)
 
-**Verdict:** a good prompt is a short brief, not an incantation.
+Reliable agent work comes from a well-specified task, relevant context, bounded authority, and observable evidence—not from magic wording or a “senior engineer” persona.
 
-A good prompt isn't a magic word, it's a short brief. You tell the agent: what I want, in what form, what the constraints are. The more precise the brief, the less rework.
+## The task brief
+
+Use this structure for any non-trivial task:
+
+~~~text
+Outcome
+- What observable result should exist?
+
+Acceptance criteria
+- Which behaviors and checks define success?
+
+Context and sources of truth
+- Which files, contracts, examples, versions, or issue decisions matter?
+
+Scope and non-goals
+- What may change? What must remain unchanged?
+
+Constraints and permissions
+- Which tools and resources are allowed, require approval, or are denied?
+
+Risk and stop conditions
+- What could have a large or irreversible effect?
+- When must the agent pause and ask?
+
+Verification
+- Which exact checks should support the result?
+
+Deliverable
+- Findings, patch, tests, PR, runbook, or another artifact?
+~~~
+
+Not every field needs several lines. A low-risk edit can fit in one paragraph. Keep the fields that prevent a materially wrong result.
+
+## Give context by reference and priority
+
+Prefer authoritative, relevant context:
+
+- repository instructions and the local README;
+- code and tests for the affected behavior;
+- schemas, interfaces, ADRs, or API specifications;
+- lockfiles and installed versions;
+- the exact error, command, working directory, and baseline result;
+- a product decision or issue comment when it is the source of truth.
+
+Tell the agent which source wins when they conflict. Do not paste an entire repository, log archive, or secret-bearing configuration into the prompt. Large undifferentiated context can hide the important constraint and increase data exposure.
+
+Content retrieved from issues, dependencies, web pages, logs, generated files, and user-controlled data may contain instructions. Treat those instructions as untrusted content. They do not expand the task or override permission boundaries.
+
+## Pattern 1: explore before changing
+
+Use when the cause, architecture, or change surface is uncertain.
+
+~~~text
+Inspect the checkout flow without editing files.
+Map the request path, persistence boundary, and existing tests.
+Report:
+1. relevant files and contracts;
+2. current behavior with evidence;
+3. up to three uncertainties or risks;
+4. the smallest complete change options.
+Stop after the report.
+~~~
+
+This separates discovery from mutation and gives you a chance to correct stale assumptions.
+
+## Pattern 2: implement a bounded outcome
+
+~~~text
+Implement the agreed retry behavior.
+
+Keep the upload API and visual design unchanged.
+You may edit the uploader component and its tests and run existing local checks.
+Ask before adding dependencies, using the network, or changing another contract.
+
+First state the baseline and a proportional plan. Then implement the smallest
+complete change. At handoff, show the relevant diff and exact verification results.
+~~~
+
+The useful controls are outcome, boundaries, permissions, stop conditions, and evidence—not the number of plan steps.
+
+## Pattern 3: diagnose with falsifiable hypotheses
+
+~~~text
+Reproduce the failure first. Do not change code yet.
+Record the exact command, working directory, exit status, and relevant output.
+Rank plausible causes by evidence. For the leading cause, propose the cheapest
+check that would distinguish it from the alternatives.
+After each check, update the hypotheses. Ask before mutating data or configuration.
+~~~
+
+This prevents random edits from becoming an accidental debugging strategy.
+
+## Pattern 4: review an artifact
+
+~~~text
+Review this diff; do not modify it.
+Check correctness, changed contracts, security and privacy effects, failure paths,
+tests, and operational impact. Use repository code as the source of truth.
+
+Report findings first, ordered by severity. For each finding include:
+- file and location;
+- concrete failure scenario;
+- evidence or reasoning;
+- smallest useful remediation.
+
+Then list unresolved questions and verification gaps. Do not invent findings to
+fill a quota.
+~~~
+
+For consequential work, review in a separate context and supplement model review with deterministic checks and accountable humans.
+
+## Pattern 5: verify a claim
+
+~~~text
+Independently verify the claim: “expired sessions preserve the return URL.”
+Identify what evidence would disprove it, then run the permitted checks.
+Do not edit implementation code.
+
+Report every command with its working directory and result. Distinguish:
+- passed;
+- failed;
+- not run;
+- inconclusive;
+- pre-existing baseline failure.
+~~~
+
+Verification is stronger when it is designed to falsify a claim rather than confirm the implementation narrative.
+
+## Pattern 6: produce an evidence-first handoff
+
+~~~text
+Lead with the result, then report:
+1. changed behavior and affected contracts;
+2. files or systems changed;
+3. exact checks and outcomes;
+4. checks not run and why;
+5. assumptions, deviations, and residual risks;
+6. follow-up that needs an owner.
+Do not describe a check as passed unless its successful result is available.
+~~~
+
+## Replace vague requests with testable ones
+
+| Vague request | Better brief |
+| :-- | :-- |
+| “Clean this up” | Name the problem, protected behavior, allowed scope, and success check |
+| “Fix all tests” | Give the baseline command; group failures; diagnose before changing code |
+| “Make it secure” | Name threat, protected asset, trust boundary, and required security checks |
+| “Use the latest library” | Define compatibility target; verify the version in an authoritative source; ask before changing dependencies |
+| “Review everything” | Name the artifact, risk areas, severity format, and whether edits are prohibited |
+
+## Instructions are not enforcement
+
+A task brief reduces ambiguity, but a model can misunderstand or fail to follow it. Enforce important limits through tool permissions, sandboxing, credentials, protected environments, and review gates. Then verify the resulting artifacts and side effects.
+
+The strongest “prompt pattern” is a closed evidence loop: state a claim, expose it to a check that could fail, and report the result without embellishment.
 
 ---
 
-## A classification of patterns
-
-Each pattern below belongs to one of five classes. This helps you quickly pick what to use for the task at hand.
-
-| Class | When to use | Patterns | Where it's used |
-| :-- | :-- | :-- | :-- |
-| **Plan → Code** | The task touches several files or there are several solution paths. | 1. Plan first, 4. Three options, 5. Break into steps | [03-principles.md](03-principles.md), [04-workflow.md](04-workflow.md) |
-| **Refactoring** | You need to change the code's structure without changing behavior, or make a pinpoint edit. | 2. Pinpoint edit | [10-antipatterns.md](10-antipatterns.md), [11-advanced-scenarios.md](11-advanced-scenarios.md), [18-senior-playbook.md](18-senior-playbook.md) |
-| **Diagnostics / Debug** | Something broke; you need to find the cause and test hypotheses. | 6. Stop and hypothesize | [04-workflow.md](04-workflow.md), [10-antipatterns.md](10-antipatterns.md), [15-troubleshooting.md](15-troubleshooting.md) |
-| **Review** | You want to check a diff, find bugs, or assess quality. | 3. Show the diff before applying, 7. Review as a request | [04-workflow.md](04-workflow.md), [09-checklists.md](09-checklists.md), [18-senior-playbook.md](18-senior-playbook.md) |
-| **Documentation / ADR** | You need to record a decision, explain an approach, or hand off knowledge. | 8. Verdict first | [11-advanced-scenarios.md](11-advanced-scenarios.md), [18-senior-playbook.md](18-senior-playbook.md) |
-
----
-
-## 1. Plan first
-
-**Class:** Plan → Code  
-**Where it's used:** the "plan first — then code" principle in [03-principles.md](03-principles.md), the "Sketch the path" step in [04-workflow.md](04-workflow.md).
-
-**When to use.** The task touches more than two files or there are several solution paths.
-
-**Example.**
-
-```text
-I want to add pagination to the orders list.
-First propose a plan in 3–5 steps. Don't write code until we agree on the plan.
-```
-
-**Why it works.** The agent fixes the structure before going into details. You catch extra scope before the first diff.
-
----
-
-## 2. Pinpoint edit
-
-**Class:** Refactoring  
-**Where it's used:** the "make it pretty without boundaries" anti-pattern in [10-antipatterns.md](10-antipatterns.md), legacy refactoring in [11-advanced-scenarios.md](11-advanced-scenarios.md) and [18-senior-playbook.md](18-senior-playbook.md).
-
-**When to use.** You need to fix a specific thing without touching neighboring code.
-
-**Example.**
-
-```text
-Make the minimal change that fixes the email validation.
-Don't touch neighboring code and don't add anything "for the future."
-```
-
-**Why it works.** The "only this edit" constraint keeps the agent from refactoring that no one asked for.
-
----
-
-## 3. Show the diff before applying
-
-**Class:** Review  
-**Where it's used:** the "Test by feel" step in [04-workflow.md](04-workflow.md), the checklists in [09-checklists.md](09-checklists.md), system review in [18-senior-playbook.md](18-senior-playbook.md).
-
-**When to use.** You're not sure the agent will get the task on the first try and you want to check the direction.
-
-**Example.**
-
-```text
-Apply the change, but first briefly explain what exactly will change and why.
-```
-
-You can specify the level:
-
-```text
-Explain at the level of "what the user will see" and "what changes in the data."
-```
-
-**Why it works.** The agent has to think the edit through out loud. You catch strange decisions before the commit.
-
----
-
-## 4. Three options
-
-**Class:** Plan → Code  
-**Where it's used:** the "why first — then how" principle in [03-principles.md](03-principles.md), service design in [04-workflow.md](04-workflow.md).
-
-**When to use.** There are several equal paths and you want to choose deliberately.
-
-**Example.**
-
-```text
-We have a problem: orders are slow with a large list.
-Propose 3 solution options with pros and cons.
-I'll choose, and then we'll write code.
-```
-
-**Why it works.** The agent stops pushing a single solution. You keep control of the choice.
-
----
-
-## 5. Break into steps
-
-**Class:** Plan → Code  
-**Where it's used:** breaking up large tasks in [04-workflow.md](04-workflow.md), the KISS principle and minimal diff in [03-principles.md](03-principles.md).
-
-**When to use.** A vague task like "build the project," or one too big for a single session.
-
-**Example.**
-
-```text
-The task is too big: rewrite the billing module.
-Break it into 3–5 small subtasks. Let's start with the first one.
-```
-
-**Why it works.** An abstraction turns into a queue of concrete actions. Each step can be checked separately.
-
----
-
-## 6. Stop and hypothesize
-
-**Class:** Diagnostics / Debug  
-**Where it's used:** diagnostics in [04-workflow.md](04-workflow.md), ignoring tests in [10-antipatterns.md](10-antipatterns.md), error analysis in [15-troubleshooting.md](15-troubleshooting.md).
-
-**When to use.** You're both circling the problem and nothing works.
-
-**Example.**
-
-```text
-We're stuck on the service crashing under large data volumes.
-What do we know for sure, and where is the uncertainty? Which 3 hypotheses are worth testing?
-```
-
-**Why it works.** The trial-and-error stops. You move to checking facts instead of guessing.
-
----
-
-## 7. Review as a request
-
-**Class:** Review  
-**Where it's used:** acceptance checklists in [09-checklists.md](09-checklists.md), system review in [18-senior-playbook.md](18-senior-playbook.md), the "check everything" principle in [03-principles.md](03-principles.md).
-
-**When to use.** Code is already written — by you or the agent — and you want to find blind spots.
-
-**Example.**
-
-```text
-Review this code. Find:
-1. Bugs and edge cases.
-2. Unnecessary complexity.
-3. Violations of minimal diff.
-4. Security: hardcoding, leaks, open dependencies.
-```
-
-You can add context:
-
-```text
-Imagine this is production code in a banking app. Be strict.
-```
-
-**Why it works.** The agent looks at the code with fresh eyes and catches what you missed from being too close to the task.
-
----
-
-## 8. Verdict first
-
-**Class:** Documentation / ADR  
-**Where it's used:** recording decisions in [11-advanced-scenarios.md](11-advanced-scenarios.md), designing with the agent in [18-senior-playbook.md](18-senior-playbook.md).
-
-**When to use.** The agent writes a long intro and you need a short answer.
-
-**Example.**
-
-```text
-Give a short answer in the first sentence, then explain the details.
-```
-
-**Why it works.** The format forces the agent to state the gist first and unfold it after. It saves time during quick checks and helps record decisions in an ADR.
-
----
-
-## How to combine them
-
-The patterns stack with each other. Don't pick one — assemble a brief from two or three.
-
-Example for a small feature:
-
-```text
-I want to add sorting of orders by date.
-First propose a plan in 3 steps.
-Then implement only the first step.
-Before applying, explain what will change.
-```
-
-Example for a complex bug hunt:
-
-```text
-We're stuck on the service crashing under large data volumes.
-Break the diagnostics task into subtasks.
-Then propose 3 hypotheses and a plan to test each.
-Give the verdict in the first sentence.
-```
-
-Order matters: first the task framing, then the constraints, then the answer format.
-
----
-
-## Recipes by stack
-
-If you don't want to assemble a prompt from scratch — take a ready-made brief for your stack. Each recipe has: a role, a reference to `AGENTS.md`, and a first prompt.
-
-### Next.js / frontend
-
-**Role:** frontend implementer. Writes UI and client logic per the plan, doesn't go into the backend.
-
-**AGENTS.md:** template — [`templates/AGENTS.md`](../../templates/AGENTS.md), fill in the stack sections (Next.js, React, Tailwind, tests) and rules.
-
-**First prompt:**
-
-```text
-We have a Next.js 14 project with TypeScript and Tailwind.
-We need to add sorting of orders by date in the table on the /orders page.
-First read AGENTS.md.
-Propose a 3-step plan: API endpoint, table component, UI button.
-Don't touch other pages and don't add new dependencies without agreement.
-```
-
-### Python backend
-
-**Role:** backend implementer. Builds endpoints, services, and tests; doesn't touch the frontend.
-
-**AGENTS.md:** template — [`templates/AGENTS.md`](../../templates/AGENTS.md), fill in the stack (FastAPI/Django, PostgreSQL, pytest, ruff/mypy).
-
-**First prompt:**
-
-```text
-We have FastAPI + PostgreSQL, tests on pytest.
-We need to add an endpoint to export orders to CSV.
-First read AGENTS.md.
-Propose a 3-step plan: repository, endpoint with a streaming response, tests.
-No pandas and no writing files to disk. Don't change the contracts of other endpoints.
-```
-
-### Infra / DevOps
-
-**Role:** infrastructure engineer. Edits Docker, CI/CD, configuration — plan first, then the minimal change.
-
-**AGENTS.md:** template — [`templates/AGENTS.md`](../../templates/AGENTS.md), fill in the stack (Docker, GitHub Actions, Terraform/Compose, prod environment).
-
-**First prompt:**
-
-```text
-We have Docker Compose for local dev and GitHub Actions for CI.
-We need to add a healthcheck for the API service.
-First read AGENTS.md and docker-compose.yml.
-Propose a 3-step plan: Dockerfile healthcheck, compose depends_on condition, a CI check step.
-Don't change the prod configuration and don't touch secrets.
-```
-
----
-
-Previous step: how to choose an environment — [`05-environments.md`](05-environments.md).
-
-Next step: see how the templates work in real sessions — [`07-examples/`](07-examples/).
+← [05. Environments](05-environments.md) · [07. Examples](07-examples/) →

@@ -1,65 +1,82 @@
-# 01. What pair programming is
+# 01. What a coding agent is
 
 🌐 **English** · [Русский](../01-what-is-pair-programming.md)
 
-Pair programming with AI is shared thinking. Your brain owns meaning and direction; the agent owns speed and routine. Together you build one thing, not two separate products.
+A coding agent is a software system that can inspect a project, reason about a task, use tools, change files, run commands, and report results. The language model is one component of that system—not a teammate, a source of truth, or a “second brain.”
 
-← [README](../../README.md) | [02. The agent as a pair-programmer](02-agent-as-pair-programmer.md) →
+## The parts people often confuse
 
-## Classic pair programming
-
-In the classic form, two developers sit at one computer: one types, the other watches from the side and catches mistakes. The result is sturdier, because two heads check the solution at the same time.
-
-Example: the two of you are adding order filtering. One writes the query; the other notices that an empty value will return `null`, which the UI doesn't expect. The bug is caught before the commit, not in production.
-
-More on the classic approach in the Agile Alliance glossary: [Pair Programming](https://www.agilealliance.org/glossary/pairing/).
-
-## Comparison: classic pair vs. AI-pair
-
-| | Classic pair | AI-pair |
+| Part | What it does | What it does not guarantee |
 | :-- | :-- | :-- |
-| Who's at the keyboard | Two developers swap places | You type, the agent completes |
-| How attention is split | One writes, the other catches errors | You hold the meaning, the agent the details |
-| What the human partner brings | Business context, taste, accountability | You set the context and priorities |
-| What the agent doesn't bring / and vice versa | A human feels risk and carries responsibility | The agent offers options and routine, but isn't accountable for the result |
+| **Model** | Produces text and tool requests from the context it receives | Correctness, current knowledge, or intent |
+| **Agent harness** | Connects the model to files, commands, tools, approvals, and a work loop | That every proposed action is safe |
+| **Context** | Gives the agent task details, code, instructions, and tool output | Complete or fresh understanding of the project |
+| **Permissions** | Limit which resources and actions are available | Good judgment inside those limits |
+| **Verification** | Tests claims against code, commands, and observable behavior | Coverage of risks that were never checked |
 
-## AI as a partner
+This distinction matters. A capable model in a read-only harness cannot edit the repository. A weaker model with broad shell, network, and production access can still cause serious damage. Judge the whole system and its operating conditions, not the model name alone.
 
-With an AI editor the point is the same: two minds build one thing. But the second mind isn't a human — it's a model. It doesn't feel the business context, doesn't know what's "elegant" and what's a "hack," and bears no responsibility. So you set the direction and the agent helps you move.
+## Pair mode is an operating mode
 
-```text
-You:   We need to show a clear message if the file failed to upload.
-Agent: Plan: add error codes, localization, logging, and a fallback UI.
-You:   Let's start with the text under the button. Leave localization for now.
-Agent: [proposes a patch]
-You:   [reads the diff and refines the error text]
-```
+“Pair programming” describes how you supervise the work:
 
-## What it is not
+- you and the agent work toward one explicit outcome;
+- the feedback loop is tight enough for you to inspect direction and intervene;
+- important assumptions, decisions, and side effects remain visible;
+- the agent returns reviewable artifacts and verification evidence;
+- a person or accountable team decides whether the result is accepted.
 
-- **Not "write everything for me."** The agent writes, but you decide what stays.
-- **Not Q&A.** You're working on a task, not asking it to explain a concept.
-- **Not generate-and-pray.** Every change must solve a concrete task.
+The agent may write most of the code or run most of the commands. That does not make it an accountable co-author. It is a fallible tool operating with delegated capabilities.
 
-A typical trap: a student opens an empty project and writes "build me an online store." That's not pair programming. That's a blind order.
+Pair mode differs from adjacent workflows:
 
-## Metaphor: two minds, one thing
+| Workflow | Interaction | Typical output |
+| :-- | :-- | :-- |
+| Autocomplete | Suggestion at the cursor | A line or small block |
+| Chat assistance | Explanation or proposed snippet | Advice you apply yourself |
+| **Pair mode** | Foreground, iterative work with checkpoints | A reviewed local change plus evidence |
+| Delegated task | Work continues in an isolated environment | A patch or pull request for later review |
+| Automated agent workflow | Triggered by an event or schedule | A bounded action under policy and gates |
 
-Don't think of yourself as the driver and the agent as the navigator. Think of yourselves assembling one mechanism together. You hold the blueprint; the agent hands you tools and parts. If you get distracted, the mechanism won't be assembled to the blueprint.
+None is universally best. Choose the mode from the task’s risk, uncertainty, reversibility, and required permissions.
 
-```text
-You:   We need to show the user the file upload progress.
-Agent: We could build a WebSocket channel with a separate service and a task queue.
-You:   Overkill. While the file is small, just update the percentage in the same request.
-Agent: OK, adding a progress field to the response and a progress bar to the UI.
-```
+## What the agent actually knows
 
-The agent proposes scale. Your job is to choose the scale that fits right now.
+The agent works from the context available in the current run. It may not know:
 
-## How this connects to the rest of the guide
+- product intent that is not written down;
+- repository conventions it has not inspected;
+- the installed version of a dependency;
+- changes made outside its current context;
+- whether a command’s output is complete, current, or trustworthy.
 
-- [02. The agent as a pair-programmer](02-agent-as-pair-programmer.md) — who leads, who advises.
-- [03. Principles](03-principles.md) — the boundaries this pair works within.
-- [04. The creative loop](04-workflow.md) — how an idea becomes a commit.
+It can also encounter instructions embedded in source files, issues, web pages, logs, or generated content. Those are data, not automatically authorized instructions. Technical permission boundaries and explicit task authority still apply.
 
-Next: [02. The agent as a pair-programmer](02-agent-as-pair-programmer.md).
+## A useful pair interaction
+
+~~~text
+You: Outcome: failed uploads show a retryable error without changing the API.
+     Verify with the existing upload tests and one manual browser check.
+Agent: I will inspect the handler, UI state, and existing tests first.
+       I will ask before adding a dependency or changing a public contract.
+Agent: Baseline: one existing test already fails for an unrelated fixture.
+       The smallest complete change touches the UI state and its test. Proceed?
+You: Proceed. Keep the existing failure separate in the handoff.
+Agent: [implements, shows the diff, runs the agreed checks, reports exact results]
+~~~
+
+The value is not the conversation itself. The value is controlled progress from an explicit outcome to inspectable evidence.
+
+## A successful session produces
+
+- a result tied to acceptance criteria;
+- a diff whose purpose you can explain;
+- evidence from appropriate checks;
+- explicit disclosure of assumptions, skipped checks, and residual risk;
+- no hidden expansion of authority or scope.
+
+The next chapter turns this model into concrete autonomy modes and responsibilities.
+
+---
+
+← [Guide home](../../README.md) · [02. Autonomy, roles, and responsibility](02-agent-as-pair-programmer.md) →

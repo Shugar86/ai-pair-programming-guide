@@ -1,361 +1,180 @@
-# 13. Git and GitHub: a safety net for experiments
+# 13. Git, worktrees, and pull requests
 
 🌐 **English** · [Русский](../13-git-github.md)
 
-Git is the safety net that lets you and the agent try ideas without fear. You decide what goes into a commit, not the agent.
+Git is the evidence trail and recovery mechanism for agent-assisted work. It is not a sandbox by itself: an agent with shell access can still alter files, credentials, remotes, and history.
 
----
+> **Outcome:** every task starts from a known base, runs in an isolated branch or worktree when needed, and ends as a reviewable commit or pull request with verification evidence.
 
-## AI and Git
+← [12. Safe project setup](12-setup.md) · [14. Choosing an interface](14-ide-cli-workflow.md) →
 
-The agent writes code well and carries responsibility for history poorly. Git is your zone.
-
-### Don't let the agent push
-
-Push is publication. Only you decide when changes are ready to go to the shared repository. The agent can prepare a diff, write the commit message, assemble a PR — but it doesn't press `git push`.
-
-**Why:** the agent doesn't feel the team's context, doesn't know what's in `main` right now, and doesn't understand whether changes should be merged this very moment.
-
-**How to do it:**
-- In the CLI, don't give commands like "push" or "send to GitHub."
-- In the IDE, apply the diff yourself, commit yourself, push yourself.
-- If the agent suggests a push — stop and double-check.
-
-### Always read the diff before a commit
-
-The diff is the answer to "what actually changed?" Read it before every commit.
-
-```bash
-git diff                    # what changed but isn't staged yet
-git diff --staged          # what's already in the index
-```
-
-What to look for:
-- extra files — `console.log`, temp files, `.env`;
-- changes unrelated to the task;
-- strange edits in neighboring files;
-- hardcoded values or commented-out code.
-
-The diff-acceptance checklist is in [`09-checklists.md`](09-checklists.md).
-
-### Use the agent for commit messages and PR descriptions
-
-The agent is great at phrasing what changed, if you give it the diff.
-
-**Commit message:**
+## Know which state you are reviewing
 
 ```text
-Here's the diff. Write a commit message in the format <type>: <what changed>.
-No more than one line.
+untracked / working tree → staged index → local commit → remote branch → pull request → merge
 ```
 
-**PR description:**
-
-```text
-Here's the list of commits and the diff. Write a PR description:
-- what changed,
-- why,
-- what was tested,
-- what the reviewer should pay attention to.
-```
-
-Check the result. The agent sometimes exaggerates or forgets an important detail. The commit message is your face in the history.
-
----
-
-## What git and GitHub are
-
-- **Git** is a version-control system on your computer. It remembers what changed and when.
-- **GitHub** is a cloud service you can push a repository to, in order to store code and work together.
-
----
-
-## Creating a repository
-
-### Locally
+These are different states. A single `git diff` does not show all of them.
 
 ```bash
-mkdir my-project
-cd my-project
-git init
-git branch -M main
+git status --short
+git diff
+git diff --staged
+git diff --check
+git ls-files --others --exclude-standard
 ```
 
-A hidden `.git` directory will appear in the folder — that's the project's history.
+- `git diff` shows unstaged tracked changes.
+- `git diff --staged` shows what the next commit would contain.
+- `git status --short` also exposes staged and untracked paths.
+- `git diff --check` catches whitespace errors, not correctness.
 
-### On GitHub via the web
+## Start from a known base
 
-1. Open https://github.com/new
-2. Enter a repo name, choose `Public` or `Private`.
-3. Don't add a README and `.gitignore` if you're creating locally — you'll do that yourself.
-
----
-
-## The basic working cycle
-
-### 1. See what changed
+Before delegating a task:
 
 ```bash
-git status
+git status --short
+git fetch origin
+git switch -c agent/fix-order-validation origin/main
 ```
 
-### 2. Add files to the upcoming commit
+Use your repository's actual default branch. If the current working tree contains unrelated changes, preserve them or create a separate worktree; do not ask an agent to “clean things up.” Existing changes belong to their author.
+
+## Use worktrees for parallel or long-running agents
+
+A Git worktree gives each task a separate directory and branch while sharing object storage:
 
 ```bash
-git add filename.py          # one file
-git add src/                 # a folder
-git add .                    # everything current (careful!)
+git fetch origin
+git worktree add ../project-order-fix -b agent/order-fix origin/main
 ```
 
-In pair programming it's better to add files one at a time. You control what goes into the commit, not the agent.
+Run that agent only in `../project-order-fix`. Give each parallel writer a different worktree and branch. Two agents editing the same checkout are not isolated.
 
-**Dialogue: adding only the needed file**
-
-```text
-You:   The agent changed three files, but I want to commit only one. How?
-Agent: Use `git add filename`. For example, `git add src/auth.py`.
-You:   Won't `git add .` do?
-Agent: It adds everything at once. In pair programming it's better one at a time — that way you see exactly what goes into the commit.
-```
-
-### 3. Record the changes
+After the branch is merged and the directory is no longer needed:
 
 ```bash
-git commit -m "feat: add email validation"
+git worktree remove ../project-order-fix
+git worktree prune
 ```
 
-The message says what changed. Don't write just "fix" or "update."
+Check for uncommitted work before removal. See the official [Git worktree documentation](https://git-scm.com/docs/git-worktree).
 
-### 4. Look at the history
+## Review before staging
+
+Review the change against the task, not against an arbitrary file-count limit:
+
+- Does every changed path belong to the agreed change map?
+- Are public contracts, schemas, migrations, generated files, or dependencies affected?
+- Are untracked files expected?
+- Is there evidence for the claimed behavior?
+- Can the change be rolled back safely?
+
+For selective staging:
 
 ```bash
-git log --oneline
+git add -p
+git diff --staged
 ```
 
-### 5. Discard uncommitted changes
+Stage complete logical changes. Splitting a required migration or its compatibility code merely to reduce the number of files makes the history less safe, not more.
+
+## Commit and push policy
+
+There is no universal rule that an agent may never push. Choose the boundary by execution mode:
+
+| Mode | Reasonable Git boundary |
+| :-- | :-- |
+| Foreground pairing in your checkout | Human stages and commits by default |
+| Isolated local worktree | Agent may commit after approval |
+| Managed cloud/PR agent | Agent may push to its own branch and update its PR with a scoped identity |
+| Protected branch, release tag, deployment branch | Required checks and human or policy-controlled merge; no direct agent push |
+
+Never give an agent a token broader than the task. Protect the default branch, deny force-push, and separate repository write access from deployment authority.
+
+Before committing:
 
 ```bash
-git checkout -- filename.py   # one file
-git reset --hard HEAD         # everything back to the last commit (careful!)
+git status --short
+git diff --staged
+git commit -m "fix: validate missing order address"
 ```
 
----
+Before pushing, run the relevant checks and record their commands and results in the PR description or handoff.
 
-## Working with GitHub
+## Pull-request evidence
 
-### Link a local repository
+A useful PR contains:
 
-```bash
-git remote add origin https://github.com/username/repo.git
-git push -u origin main
-```
+- the user-visible or system outcome;
+- scope and intentionally unchanged areas;
+- risk, migration, and rollback notes;
+- exact verification commands and results;
+- screenshots or runtime observations when behavior is visual;
+- new dependencies and their provenance;
+- known limitations or skipped checks with an owner and expiry.
 
-### Send changes
+AI review is additional evidence, not independent proof when it uses the same context or assumptions as the implementation agent.
 
-```bash
-git push origin main
-```
+## Safe recovery
 
-### Pull changes
+First inspect state. Then choose the narrowest reversible action.
 
-```bash
-git pull origin main
-```
+| Situation | Safer command or action |
+| :-- | :-- |
+| Unstage a path but keep its content | `git restore --staged <path>` |
+| Discard a known unwanted unstaged path | `git restore <path>` after inspecting it |
+| Preserve current tracked and untracked work temporarily | create a WIP branch/commit, or `git stash push -u` with a descriptive message |
+| Undo a published commit | `git revert <commit>` |
+| Compare with the base branch | `git diff origin/main...HEAD` |
 
-### Clone someone else's repository
+Destructive history rewrites are deliberately outside this beginner workflow. If recovery is uncertain, make another copy of the working tree and ask a human before deleting anything.
 
-```bash
-git clone https://github.com/username/repo.git
-cd repo
-```
+## Hardened CI example
 
-After cloning you usually need to:
-
-1. Install dependencies: `npm install`, `pip install -r requirements.txt`, etc.
-2. Run the tests.
-3. Open the project in the editor.
-
----
-
-## Branches
-
-Branches are drafts. Try an idea in a separate branch without breaking the main code.
-
-```bash
-git checkout -b feature-login
-```
-
-After the work:
-
-```bash
-git add filename.py
-git commit -m "feat: add login form"
-git push origin feature-login
-```
-
-Then on GitHub create a Pull Request to merge the changes into `main`.
-
----
-
-## Pull Requests
-
-A Pull Request is a request to merge a branch into `main`. Through a PR you can discuss the changes and run the checks.
-
-### Via the web
-
-1. Push the branch: `git push origin feature-login`.
-2. Open the repository on GitHub.
-3. Click **Compare & pull request**.
-4. Write a title and description: what changed and why.
-5. Click **Create pull request**.
-
-### Via the GitHub CLI
-
-```bash
-gh pr create --title "feat: add login" --body "What changed and why"
-```
-
-### After approval
-
-```bash
-gh pr merge
-# or the Merge pull request button on GitHub
-```
-
----
-
-## Merge and conflicts
-
-Merge is combining one branch with another.
-
-```bash
-git checkout main
-git pull origin main
-git merge feature-login
-```
-
-### A conflict
-
-A conflict arises when the same line is changed in two branches.
-
-Git marks it like this:
-
-```text
-<<<<<<< HEAD
-the old version
-=======
-the new version
->>>>>>> feature-login
-```
-
-What to do:
-
-1. Open the file in the editor.
-2. Choose the right variant, remove the markers.
-3. Save the file.
-4. `git add <file>`
-5. `git commit -m "merge: resolve conflict"`
-
-If conflicts scare you — keep branches short and pull the current `main` more often.
-
----
-
-## CI/CD — automated checks
-
-CI/CD runs checks and deploys on every push. In learning projects, CI is the most common:
-
-- on push to a PR the tests run;
-- if the tests fail — the PR isn't merged;
-- the linter checks code style.
-
-On GitHub, CI is configured via GitHub Actions — `.github/workflows/*.yml` files.
+This example reads the runtime version from the repository and grants the workflow read-only repository access. Full commit SHAs make third-party actions immutable; update them through a reviewed dependency-update process.
 
 ```yaml
-# Example .github/workflows/ci.yml
 name: CI
-on: [push, pull_request]
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
-          node-version: '20'
-      - run: npm install
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npm test
 ```
 
-If CI is red — look at the logs, fix the errors, push again.
+Do not add secrets to an untrusted pull-request job. Keep privileged publishing or deployment in a separate workflow with explicit environments and approvals. GitHub's [secure-use reference](https://docs.github.com/en/actions/reference/security/secure-use) covers token permissions, untrusted input, and action pinning.
 
----
+## Final gate
 
-## Viewing changes before a commit
+- [ ] Base commit and target branch are known.
+- [ ] The task has its own branch or worktree when isolation is needed.
+- [ ] Unstaged, staged, and untracked changes were reviewed.
+- [ ] Verification was run in the final state, not an earlier iteration.
+- [ ] Agent credentials cannot write protected branches or deploy.
+- [ ] The PR records risk, evidence, and rollback information.
 
-### git diff
-
-```bash
-git diff                    # what changed but isn't staged yet
-git diff --staged          # what's already in the commit
-```
-
-### git add -p
-
-Add not the whole file, but only a selected chunk:
-
-```bash
-git add -p filename.py
-```
-
-Git asks for each chunk: add it or not.
-
----
-
-## GitHub CLI
-
-`gh` simplifies working with GitHub from the terminal.
-
-### Create a repository and push
-
-```bash
-cd my-project
-gh repo create my-project --public --source=. --remote=origin --push
-```
-
-### View information about a repository
-
-```bash
-gh repo view username/repo
-```
-
-### Create a Pull Request
-
-```bash
-gh pr create --title "feat: add login" --body "What changed and why"
-```
-
----
-
-## What not to do
-
-- **Don't commit secrets.** Passwords, API keys, `.env` — add them to `.gitignore`.
-- **Don't force-push without dire need.** `git push --force` breaks history for others.
-- **Don't commit everything indiscriminately.** Use `git add <file>` and check `git status`.
-- **Don't let the agent push.** Push is your decision, not its.
-
----
-
-## Practice
-
-1. Create a local repository.
-2. Add a `README.md` file, commit it.
-3. Create a repository on GitHub and push the code.
-4. Make a change, commit, and push again.
-
-When this works on autopilot — you can experiment with the agent calmly. You control what goes into the commit, not the agent.
-
----
-
-Previous step: prepare your working environment — [12-setup.md](12-setup.md).
-
-Next step: figure out how to work in the IDE and the terminal — [14-ide-cli-workflow.md](14-ide-cli-workflow.md).
+Next: choose the interface and execution mode in [14. Choosing an interface](14-ide-cli-workflow.md).

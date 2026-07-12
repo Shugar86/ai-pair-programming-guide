@@ -1,40 +1,24 @@
-# Session examples
+# 07. Reproducible examples
 
 🌐 **English** · [Русский](../../07-examples/README.md)
 
-This section isn't a set of perfect success stories — it's real dialogues with an agent. In every session there's a moment where something goes wrong: the agent drifts off, forgets a constraint, or proposes something extra. The point is how to get it back on course.
+An example must separate evidence from a teaching scenario. This section uses two labels:
 
-If you haven't read [`06-prompt-patterns.md`](../06-prompt-patterns.md) yet, start there: the examples show how those patterns work in real life.
+- **Reproducible:** the repository contains a fixture and a command that verifies it.
+- **Teaching reconstruction:** the dialogue is condensed and is not a transcript of a real session. Adapt and run its commands; do not treat expected outcomes as captured output.
 
----
-
-## Index of examples
-
-| Task | Stack | File | Key moments |
-|---|---|---|---|
-| Add a "Copy" button to the profile | React / TypeScript / Cursor | [`cursor-feature.md`](cursor-feature.md) | The agent grabbed global styles. Scope before code cut the excess. |
-| Extract shared validation from three handlers | Python / Claude Code | [`claude-refactor.md`](claude-refactor.md) | Not all paths are the same: `strict` stayed in place. |
-| Fix a 500 when creating an order without an address | Python / Kimi Code | [`kimi-bugfix.md`](kimi-bugfix.md) | A test reproduced the bug first. The "endpoint only" constraint held the architecture. |
-| Build a Docker image for a Python + Node app | Docker / Kimi Code | [`infra-docker.md`](infra-docker.md) | The agent forgot multi-stage and almost pulled `.env` into the image. |
-| Add GitHub Actions CI | GitHub Actions / Cursor | [`infra-ci.md`](infra-ci.md) | A wrong cache key and an extra `pull_request` target — fixed after it failed. |
-
----
+| Example | Status | Primary skill |
+| :-- | :-- | :-- |
+| [Missing address returns 500](kimi-bugfix.md) | Reproducible | Red → green and an API contract |
+| [Copy email button](cursor-feature.md) | Reconstruction | Accessibility and Clipboard API failure |
+| [Validation refactor](claude-refactor.md) | Reconstruction | Characterization tests and behavior preservation |
+| [GitHub Actions CI](infra-ci.md) | Reconstruction | Least privilege, untrusted PRs, and branch flow |
+| [Docker image](infra-docker.md) | Reconstruction | Build context, layers, and runtime boundaries |
 
 ## How to read them
 
-Each file follows one structure:
+1. Match the acceptance criteria to the final checks.
+2. Note where the agent needs approval and where read-only access is enough.
+3. Do not copy product names or commands blindly: the principles outlive the UI.
 
-1. **Task** — what you wanted to get.
-2. **Plan** — what the agent proposed before code.
-3. **Implementation and dead end** — where you got stuck and what you said to get out.
-4. **Verification** — commands and tests.
-5. **Commit** — the final diff.
-6. **Reflection** — what worked and what's worth saying up front.
-
----
-
-## Where to go next
-
-- Lock in the skills with practice — [`08-exercises.md`](../08-exercises.md).
-- Learn how not to fall into typical traps — [`10-antipatterns.md`](../10-antipatterns.md).
-- See how to run complex scenarios — [`18-senior-playbook.md`](../18-senior-playbook.md).
+Next: [exercises](../08-exercises.md) and [antipatterns](../10-antipatterns.md).

@@ -2,76 +2,75 @@
 
 🌐 **English** · [Русский](README.ru.md)
 
-This folder contains starter files for working with an agent. Copy them into your project, fill them in for yourself, and update them as you go. A good template saves time on explanations and lowers the risk of the agent going the wrong way.
+These files turn repository context, durable decisions, and unfinished work into reviewable artifacts. Copy only the template you need, replace every placeholder, and assign an owner and review date.
 
-What's here:
-
-- [`AGENTS.md`](AGENTS.md) — the project contract: stack, roles, rules, prohibitions.
-- [`ADR-template.md`](ADR-template.md) — a form for recording architecture decisions.
-- [`session-template.md`](session-template.md) — a card for one pair-programming session.
-
----
-
-## When and why to keep an `AGENTS.md`
-
-`AGENTS.md` is the project's long-term memory for the agent. It states which language to speak, the stack, who makes decisions, which tests to run, and what can't be done without agreement.
-
-Create an `AGENTS.md` if:
-
-- the project lives longer than one session;
-- there's more than one developer or several agents on the project;
-- there are implicit conventions: naming, folder structure, the migration approach;
-- you want to avoid repeated explanations and typical mistakes.
-
-More in [05-environments.md](../docs/en/05-environments.md) and [18-senior-playbook.md](../docs/en/18-senior-playbook.md).
+| Template | Use it for | Do not use it for |
+| :-- | :-- | :-- |
+| [`AGENTS.md`](AGENTS.md) | Short repository instructions: map, exact commands, invariants, definition of done, protected paths, action policy | Security enforcement, architecture history, generic tutorials, or several stack examples |
+| [`ADR-template.md`](ADR-template.md) | A consequential and durable decision with evidence, options, security, rollout, rollback, validation, and revisit trigger | Routine implementation detail or a decision that is still only chat speculation |
+| [`session-template.md`](session-template.md) | A reproducible handoff across people, agents, sessions, branches, or repositories | A private chat dump, secret store, diary, or substitute for an issue/PR |
 
 ---
 
-## When to use an ADR
+## Repository instructions
 
-An ADR (Architecture Decision Record) captures a non-trivial decision and the reason it was made. Don't write an ADR for every little thing — only when the choice affects module boundaries, contracts, the stack, or rollback.
+Copy [`AGENTS.md`](AGENTS.md) to the repository root, then:
 
-Examples of reasons for an ADR:
+1. Replace every `<...>` placeholder.
+2. Test each command from its stated working directory in a clean checkout.
+3. Link to authoritative schemas, ADRs, and policies instead of duplicating them.
+4. Add narrower nested instruction files only where the approved agent tools define and test their precedence.
+5. Assign an owner and re-verify after build, layout, policy, or tool changes.
 
-- a new service or module;
-- a change to an API or data format;
-- replacing a library / database;
-- introducing an adapter during legacy refactoring.
+An instruction file helps an agent choose the right action. It cannot prevent file access, network egress, credential use, push, merge, or deployment. Enforce those boundaries with sandboxing, identity and network policy, protected CI/CD, and human authorization. See [security and policy](../docs/en/19-security-and-policy.md).
 
-How to keep it:
-
-1. Take [`ADR-template.md`](ADR-template.md).
-2. Name the file `docs/adr/ADR-NNN-short-title.md`.
-3. Fill in the context, the decision, the alternatives, and the consequences.
-4. If the decision affects working with the agent, fill in the AI block.
-
-On designing with the agent and recording decisions — in [11-advanced-scenarios.md](../docs/en/11-advanced-scenarios.md) and [18-senior-playbook.md](../docs/en/18-senior-playbook.md).
+Keep examples outside the live instruction file. A copied block for a different stack creates contradictory commands and stale versions.
 
 ---
 
-## The session card
+## Architecture decision records
 
-[`session-template.md`](session-template.md) helps you not lose the thread in a long dialogue. Fill it in for tasks that don't fit in one iteration, or when you hand off context to another person / agent.
+Use an ADR when a decision affects a public contract, trust boundary, data model, dependency strategy, deployment/rollback, module ownership, or long-lived operational cost.
 
-What's recorded:
+Suggested workflow:
 
-- the task in one sentence;
-- the step plan;
-- what's done, what's blocked;
-- verification: tests, diff, commit message;
-- a short reflection.
+1. Copy [`ADR-template.md`](ADR-template.md) to `docs/adr/ADR-NNN-short-title.md`.
+2. Mark it `Proposed`; name owners and decision drivers.
+3. Attach evidence and compare credible options.
+4. Record security/privacy effects and an executable rollout, rollback, and validation plan.
+5. Change status when the decision is accepted, rejected, superseded, or deprecated.
+6. Revisit on the stated date or trigger.
 
-Session cards are especially useful in distributed teams and when working across several repositories. More in [04-workflow.md](../docs/en/04-workflow.md) and [11-advanced-scenarios.md](../docs/en/11-advanced-scenarios.md).
+An ADR records why. Repository instructions should contain only the stable commands, paths, and invariants needed during implementation.
 
 ---
 
-## How to choose what to use
+## Handoff records
 
-| Situation | What to use |
-| :-- | :-- |
-| A new project | `AGENTS.md` + the project's `README.md` |
-| A non-trivial architecture decision | `ADR-template.md` |
-| A task spanning several sessions | `session-template.md` |
-| Several projects | An `AGENTS.md` in each + a shared `workspace-context.md` |
+Use [`session-template.md`](session-template.md) when work continues asynchronously, moves to another environment, or is not fully captured by a PR.
 
-The basic principles of pair programming with an agent — in [03-principles.md](../docs/en/03-principles.md). The step-by-step workflow — in [04-workflow.md](../docs/en/04-workflow.md).
+A useful handoff lets the next contributor answer without guessing:
+
+- Which repository, branch/worktree, base SHA, and head SHA?
+- What outcome and acceptance criteria apply?
+- What changed and what remains?
+- Which exact commands ran, from where, with which exit codes?
+- Which failures were already present, introduced, or skipped?
+- Which permissions, tools, external effects, risks, and approvals remain?
+- How can the state be reproduced safely?
+
+Never paste secrets, production/customer payloads, or full private prompt transcripts into a handoff. Redact and link to the appropriately protected system.
+
+---
+
+## Source-of-truth rule
+
+Avoid maintaining the same fact in all three artifacts:
+
+- ADR: **why the durable decision was made**;
+- repository instructions: **how to work correctly here now**;
+- handoff: **what happened in this specific unit of work and how to resume**.
+
+When a fact changes, update its source of truth and link to it elsewhere.
+
+Related chapters: [advanced execution patterns](../docs/en/11-advanced-scenarios.md), [team rollout and governance](../docs/en/18-senior-playbook.md), and [balanced measurement](../docs/en/20-metrics-and-retro.md).

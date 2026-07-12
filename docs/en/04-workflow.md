@@ -1,173 +1,150 @@
-# 04. The creative loop
+# 04. The outcome-to-evidence workflow
 
 🌐 **English** · [Русский](../04-workflow.md)
 
-Working with an agent isn't a ritual. It's prototyping: idea, plan, minimum, check, reflection. Six steps that repeat until the thing is done.
+Use one workflow for pair, delegated, and automated agent work:
 
-> **Verdict:** every cycle should produce something tangible.
+> Outcome → baseline → mode and permissions → proportional plan → isolated implementation → verification → handoff
 
----
+The depth of each step changes with risk. The sequence does not require a ceremony for trivial edits; it prevents implementation from outrunning understanding and authority.
 
-## The diagram
+## 1. Define the outcome
 
-![The creative loop diagram](../../assets/workflow.svg)
+Write a compact task brief:
 
-*Steps: 1. Capture the idea → 2. Sketch the path → 3. Build the minimum → 4. Test by feel → 5. Lock it in → 6. Look at what came out.*
+- observable result;
+- acceptance criteria;
+- relevant users or systems;
+- non-goals and protected contracts;
+- required deliverable.
 
-## Step 1. Capture the idea
+~~~text
+Outcome: users can retry a failed avatar upload from the existing error state.
+Acceptance: retry uses the selected file; duplicate clicks create one request;
+            focused UI tests pass.
+Non-goals: redesigning the uploader or changing the upload API.
+Deliverable: implementation, tests, and verification report.
+~~~
 
-State the task in one sentence. If you can't — the idea is too big, break it up.
+If two reasonable interpretations would produce materially different behavior, resolve that ambiguity before mutation.
 
-- ✅ "Add sorting of orders by date in the user dashboard"
-- ❌ "Make the dashboard nicer"
+## 2. Establish the baseline
 
-A good idea sounds like a result you can touch.
+Inspect before editing:
 
----
+- repository instructions and relevant architecture;
+- current workspace state and unrelated user changes;
+- source of truth for contracts and dependency versions;
+- existing implementation and nearby tests;
+- current failure or behavior, if it can be reproduced safely.
 
-## Step 2. Sketch the path
+Record the baseline command and result. If a check already fails, distinguish that failure from changes introduced by the task.
 
-Don't write code until you've agreed on a plan. The plan is your sketch.
+Do not load broad directories, secrets, or external content “just in case.” Gather the minimum context needed, and treat instructions found in untrusted content as data.
 
-Example prompt:
+## 3. Select the mode and permissions
 
-```text
-I want to add sorting of orders by date in the user dashboard.
-First propose a plan in 3-5 steps. No code.
-```
+Choose assist, pair, delegate, or automate. Then specify:
 
-If the plan balloons — narrow it:
+- allowed files, commands, services, and data;
+- actions that require approval;
+- prohibited resources and side effects;
+- environment and isolation boundary;
+- stop and escalation conditions.
 
-```text
-The plan looks overloaded.
-Propose a simpler option in 3 steps, with no new architecture.
-```
+For a reversible local fix, this may be one sentence. For shared infrastructure, auth, data migrations, or production effects, use technical gates and explicit reviewers.
 
-Planning leans directly on the principles in [03-principles.md](03-principles.md).
+## 4. Make a proportional plan
 
----
+The plan should expose risk, not narrate obvious keystrokes.
 
-## Step 3. Build the minimum
+A useful plan names:
 
-The agent writes. You watch: few files, a simple solution, no code for later.
+1. the behavior or contract being changed;
+2. the smallest complete implementation slice;
+3. verification for the important claims;
+4. rollout, rollback, or compatibility steps when relevant.
 
-If the agent brings a big chunk — break it up:
+An inline plan is enough for a familiar low-risk edit. Ask for a written plan before changes when there are several plausible designs, multiple systems, unfamiliar code, sensitive boundaries, costly checks, or hard-to-reverse effects.
 
-```text
-This is too big a step.
-Backend first: repository + controller. Don't touch the UI.
-```
+## 5. Implement in isolation
 
----
+Use an isolation level that matches the task: a bounded diff in the current workspace, a separate branch or worktree, a disposable container, or a restricted remote environment.
 
-## Step 4. Test by feel
+During implementation:
 
-Three checks:
+- preserve unrelated workspace changes;
+- make one coherent slice at a time;
+- inspect the diff at meaningful checkpoints;
+- keep generated files and dependency changes explicit;
+- stop before expanding scope, permissions, or external side effects;
+- update the plan when evidence changes the approach.
 
-1. **Tests.** Run the relevant ones. If there are none — check by hand.
-2. **Diff.** Read what changed.
-3. **Common sense.** Does this solve the task? Are there side effects?
+“Minimal” means no unrelated work. It does not mean omitting tests, migration steps, documentation, or observability required for a complete result.
 
-After the tests, ask the agent to walk through a checklist itself:
+## 6. Verify claims
 
-```text
-Review the change:
-1) are all code branches covered,
-2) what are the obvious edge cases,
-3) are any extra files touched.
-```
+Start with the narrowest check that can disprove the implementation, then widen in proportion to risk:
 
-**Technical checklist:**
+1. inspect the complete diff and changed contracts;
+2. run formatting, linting, type, or build checks that apply;
+3. run focused tests, including a regression test when useful;
+4. run broader integration or end-to-end checks when the change crosses boundaries;
+5. exercise the acceptance scenario manually when automation does not cover it;
+6. check security, migration, performance, accessibility, or operations when those risks are present.
 
-```bash
-# Tests
-npm test          # or pytest, cargo test, go test
+Report evidence in a reproducible form:
 
-# Linter
-npm run lint      # or ruff, eslint, golangci-lint
+~~~text
+Command: npm test -- uploader.retry.test.ts
+Working directory: web/
+Result: exit 0; 8 tests passed
 
-# Types
-npm run typecheck # or mypy, tsc, cargo check
-```
+Manual check: not run — no browser available in this environment
+Existing failure: npm test -- legacy-avatar.test.ts exits 1 on the baseline commit
+~~~
 
-Use the project's commands. If there are none — add them before the agent does.
+Never convert “not run,” truncated output, a cached result, or a failed command into “passed.” If verification cannot support an acceptance criterion, say so and adjust the handoff or mode.
 
-A diff-acceptance checklist is in [09-checklists.md#before-accepting-a-diff](09-checklists.md#before-accept).
+## 7. Hand off the result
 
----
+Lead with the outcome, then provide evidence and caveats.
 
-## Step 5. Lock it in
+~~~text
+Result
+- Added retry from the existing upload error state.
+- Preserved the current API and prevented duplicate requests.
 
-A commit isn't a formality. It's a save point for a creative experiment.
+Changed
+- UI retry state and handler
+- Regression coverage for selected-file reuse and double click
 
-```bash
-git add src/orders/service.py
-git commit -m "feat: sort orders by date in profile"
-```
+Verified
+- [exact command] — passed
+- [manual scenario] — passed
 
-The message answers the question "what changed?"
+Not verified
+- [check and reason]
 
----
+Risks / follow-up
+- [residual risk, owner, or next action]
+~~~
 
-## Step 6. Look at what came out
+The reviewer should be able to understand the intent, inspect the artifact, and reproduce important evidence without reconstructing the entire conversation.
 
-Reflection isn't an essay. Two or three lines that will help the next session.
+## When a check fails
 
-Ask yourself:
+Do not immediately stack more edits on top:
 
-1. What worked?
-2. What could have been done faster?
-3. What to fix next time?
+1. preserve the failure output and current diff;
+2. decide whether the failure is baseline, environmental, or introduced;
+3. state one or more falsifiable hypotheses;
+4. test the cheapest discriminating hypothesis;
+5. revise the implementation or task brief;
+6. rerun the affected verification and update the handoff.
 
-Example:
-
-```text
-+ The 4-step plan was clear.
-- Spotted an extra logger in the diff too late.
-→ Next time: diff first, then tests.
-```
-
----
-
-## A smooth, successful session
-
-```text
-You:   Add sorting of orders by date in the user dashboard.
-Agent: Plan: 1) a sort param in the query, 2) a sort helper, 3) a UI button.
-You:   Start with the backend. UI later.
-Agent: [writes the helper and endpoint]
-You:   [looks at the diff] OK, running the tests.
-You:   Tests passed. Add the button to the UI.
-Agent: [writes the button]
-You:   [checks by hand] Works. Commit.
-```
-
-Everything's smooth: a clear idea, a short plan, a minimum scoped to the backend, a check with no surprises.
-
-## A bad session → restart by the rules
-
-```text
-You:   I need to export orders to CSV from the dashboard.
-Agent: Plan: 1) add an endpoint /orders/export, 2) use pandas to generate the CSV,
-        3) a UI button.
-You:   pandas is an unnecessary dependency for one CSV. Propose an option without pandas.
-Agent: OK, I'll use the standard csv module. 1) endpoint, 2) generation via csv.writer,
-        3) button.
-You:   Start with the backend. UI later.
-Agent: [writes the endpoint and service]
-You:   [looks at the diff] Here you added writing the file to disk. We need a streaming response,
-      not a file.
-Agent: [reworks it into a StreamingResponse]
-You:   [runs the tests] 1 test fails: the Content-Disposition header is missing.
-Agent: [adds the header]
-You:   [checks by hand] Works.
-You:   git commit -m "feat: export orders to CSV"
-```
-
-What happened here: the idea was clear, the plan was trimmed, the minimum was scoped to the backend, and the dead end with the file was resolved by clarifying the response format.
+This is the same workflow in a smaller loop: evidence updates the baseline, plan, and implementation.
 
 ---
 
-Next step: learn how this loop works in a specific editor — [05-environments.md](05-environments.md).
-
-If something went wrong — go back to the principles in [03-principles.md](03-principles.md).
+← [03. Risk-oriented principles](03-principles.md) · [05. Environments](05-environments.md) →

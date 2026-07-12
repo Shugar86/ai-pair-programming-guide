@@ -1,116 +1,95 @@
-# 02. The agent as a pair-programmer
+# 02. Autonomy, roles, and responsibility
 
 🌐 **English** · [Русский](../02-agent-as-pair-programmer.md)
 
-The core idea is to work together. You don't toss a task at the agent and walk away. You stay in the dialogue, choose the direction, and carry the responsibility. The agent isn't an executor — it's a partner that takes the routine and offers options.
+Autonomy is not a personality trait of an agent. It is the amount of initiative, access, time, and authority granted for a particular task.
 
-← [01. What pair programming is](01-what-is-pair-programming.md) | [03. Principles](03-principles.md) →
+## Four practical modes
 
-## You're not a client, you're a partner
+| Mode | What the agent may do | Suitable when | Expected handoff |
+| :-- | :-- | :-- | :-- |
+| **Assist** | Read, explain, compare options; no mutations | You need understanding or diagnosis | Findings, sources, uncertainties |
+| **Pair** | Edit and run bounded local checks while you stay engaged | The change benefits from rapid feedback | Diff, command results, remaining risks |
+| **Delegate** | Implement in an isolated branch, worktree, or remote environment | The outcome is clear and later review is acceptable | Reviewable patch or PR with evidence |
+| **Automate** | Act on a trigger within a narrowly defined workflow | Repeated work has stable inputs, policy, and gates | Auditable action, logs, and escalation path |
 
-Bad form:
+Modes can change during a task. A delegated task should fall back to pair or assist mode when it discovers ambiguous requirements, unexpected sensitive data, an irreversible operation, or authority it was not given.
 
-```text
-You:   Build me authentication.
-Agent: [writes a pile of code, pulls in libraries, changes routing]
-You:   [hit Accept all without reading]
-```
+## Autonomy has several dimensions
 
-Normal form:
+Do not reduce autonomy to a single “high/low” setting. Decide each dimension explicitly:
 
-```text
-You:   I need simple auth for the admin panel only. One user, login/password set in .env.
-Agent: A three-step plan first, then code?
-You:   Yes. Don't touch the public routes and don't add registration.
-Agent: [gives a plan]
-You:   [adjust the plan, then allow the code]
-```
+- **initiative:** inspect only, propose, edit, or complete the workflow;
+- **environment:** current workspace, isolated worktree, disposable container, or remote runner;
+- **resources:** which files, commands, services, network destinations, and data are available;
+- **side effects:** local-only, shared branch, external API, deployment, or data mutation;
+- **approval points:** which actions may proceed, require confirmation, or are prohibited;
+- **time and scope:** when the agent must stop and hand back control.
 
-The only difference: in the second case you stay in the process.
+An instruction file can document these choices, but it is not a security boundary. Enforce important restrictions with sandboxing, credentials, branch protection, environment policy, and approval gates.
 
-## Zones of responsibility
+## Choose the mode from risk
 
-| You | The agent |
+| Task shape | Prefer |
 | :-- | :-- |
-| Frame the task | Generates options |
-| Choose the architecture | Does the mechanical work: refactoring, tests |
-| Do the final review | Hints where it might break |
-| Accept the risks | Doesn't make decisions for you |
+| Unclear cause, unfamiliar repository, or exploratory question | Assist first |
+| Reversible local change with fast feedback | Pair |
+| Clear acceptance criteria and an isolated environment | Delegate |
+| Stable, repeated process with tested controls | Automate |
+| Production, sensitive data, security boundaries, or irreversible effects | Pair with explicit approvals and independent review; automate only behind strong technical gates |
 
-## How we split the work
+More ceremony is useful when blast radius, uncertainty, or cost of recovery rises. A tiny documentation fix may need no separate plan. A schema migration may need a written plan, backup and rollback strategy, staged rollout, monitoring, and multiple reviewers.
 
-| What you do | Why |
+## Responsibilities
+
+| Actor | Responsible for |
 | :-- | :-- |
-| Frame the task | The agent can't guess what you want |
-| Set priorities | Time and resources are limited |
-| Resolve trade-offs | Only you know what matters more right now |
-| Review the diff | The agent can do harm without noticing |
-| Run the tests | Automated tests are your safety net |
-| Set the direction | The agent suggests, you decide |
-| Update the docs | Only you know what the next people will need |
+| **Requester or owning team** | Outcome, acceptance criteria, trade-offs, data classification, and final acceptance |
+| **Repository and platform owners** | Technical permissions, protected environments, auditability, and policy |
+| **Agent** | Following granted scope, surfacing uncertainty, preserving workspace state, and reporting evidence honestly |
+| **Reviewer** | Independently checking behavior, contracts, security, and evidence in proportion to risk |
 
-| What the agent does | Why |
+The agent can perform work, but it cannot accept organizational, legal, or operational accountability. A human click is also not enough by itself: the accountable workflow must make important risks visible and technically constrain high-impact actions.
+
+## Use allow, ask, and deny
+
+Define permissions by consequence, not convenience.
+
+| Policy | Examples |
 | :-- | :-- |
-| Writes code | Takes the routine |
-| Proposes a plan | Shows the structure before the code |
-| Looks for bugs | A fresh pair of eyes |
-| Runs commands | Speeds up verification |
-| Asks clarifying questions | Narrows the uncertainty |
-| Generates tests and fixtures | Locks in behavior |
-| Says when it's unsure | Narrows the risk zone |
+| **Allow** | Read project files; run known local tests; edit files inside the agreed scope |
+| **Ask** | Add or upgrade dependencies; use the network; change public contracts; write outside the workspace; create a remote branch |
+| **Deny** | Read unrelated secrets; bypass protections; mutate production data; deploy with unreviewed credentials |
 
-## When you lead, and when the agent does
+The exact list depends on the project and task. Default to the least capability that still permits useful work, then grant more deliberately.
 
-You lead when you decide what to do and why. The agent leads when it searches for implementation options and writes code. The switch happens every couple of minutes.
+## Roles are task responsibilities, not costumes
 
-```text
-You:   Add a "Copy link" button to the order card.
-Agent: Plan: add a button component, a copy handler, a success message.
-You:   OK, start with the handler. Leave the message for now.
-Agent: [writes code]
-You:   [reviews the diff]
-You:   Use navigator.clipboard here, not execCommand.
-Agent: [fixes it]
-You:   [runs the tests]
-```
+“Act as a senior engineer” rarely adds useful control. Give the agent a concrete responsibility instead:
 
-Here you set the boundaries, the agent executes, you correct.
+- **Explorer:** map relevant code, contracts, and uncertainties; do not edit.
+- **Implementer:** make the agreed complete change and run specified checks.
+- **Debugger:** reproduce, rank hypotheses, test one cause at a time.
+- **Reviewer:** inspect the artifact without modifying it; report findings by severity.
+- **Verifier:** reproduce the claimed checks in a clean or independent environment.
 
-## Boundaries
+One agent can switch roles, but correlated review is not independent assurance. For consequential changes, use a different reviewer, different context, or deterministic checks—not merely a second prompt to the same session.
 
-**You don't delegate:**
+## A mode agreement
 
-- understanding the task;
-- the architecture decision;
-- the choice between equal options;
-- responsibility for the result.
+Before non-trivial work, record a short agreement:
 
-**The agent must not:**
+~~~text
+Mode: pair
+Allowed: inspect and edit src/upload/**; run existing unit tests
+Ask first: dependency changes, network access, API changes
+Denied: production access and unrelated credentials
+Stop when: acceptance criteria pass, scope must expand, or evidence is inconclusive
+Handoff: diff, exact commands and results, assumptions, residual risks
+~~~
 
-- make large changes without agreement;
-- apply edits without your review;
-- pretend it understood when it didn't.
+This agreement is operational context. Enforce its high-impact parts with the tools and platform, then follow the workflow in Chapter 4.
 
-If you feel the agent is dragging you along, stop. Close the chat, look at the diff, state in your own words what's happening, and return to the task.
+---
 
-## Beyond a single agent
-
-Soon you'll work with not one agent but several: one writes code, another reviews, a third hunts bugs, a fourth keeps the docs. For now you can imitate this by changing the agent's role in the prompt.
-
-```text
-Right now you are a strict reviewer. Don't write code. Find problems in the diff and suggest how to simplify.
-```
-
-When multi-agent becomes routine, the rules won't change: you still hold the direction and check the result. More in [`11-advanced-scenarios.md`](11-advanced-scenarios.md).
-
-## The agent's limits
-
-The agent is powerful but not omnipotent. Know where it's blind:
-
-- **Hallucinations.** It can invent an API, a library, or a flag that doesn't exist.
-- **No domain context.** It doesn't know your product, your users, or your team's agreements.
-- **A pull toward over-engineering.** It loves factories, abstractions, and "flexibility for the future."
-
-More in [10-antipatterns.md](10-antipatterns.md).
-
-Next: lock in the basic rules in [03. Principles](03-principles.md).
+← [01. What a coding agent is](01-what-is-pair-programming.md) · [03. Risk-oriented principles](03-principles.md) →

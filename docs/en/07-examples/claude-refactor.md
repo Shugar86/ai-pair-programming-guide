@@ -1,79 +1,36 @@
-# Example: refactoring in Claude Code
+# Refactor: shared validation
 
 🌐 **English** · [Русский](../../07-examples/claude-refactor.md)
 
-**Verdict:** refactoring without tests is roulette.
+**Status:** teaching reconstruction; not a transcript or runnable fixture.
 
-**Environment:** Claude Code (terminal)  
-**Task:** Extract repeated validation logic from three handlers into a separate function.
+## Risk
 
----
+Three handlers have similar validation, but one path has a `strict` rule. A green old suite does not prove that special branches are protected.
 
-## 1. Define the task
+## Sequence
 
-```text
-You: Three handlers duplicate the input check. Extract it into a separate function.
-     Don't change the validation logic — just move it.
-     Use the name validate_payload, because it's not only users being validated.
-```
+1. Map all three paths: input, status/error, and side effects.
+2. Add characterization tests for shared and divergent behavior. Run them **before** refactoring.
+3. Extract only equivalent behavior; keep `strict` policy at its boundary.
+4. Run focused and full tests again; compare public output and side effects.
 
-## 2. Agree on a plan
+## Request
 
 ```text
-Agent: Plan:
-1. Find the three handlers with duplicated validation.
-2. Create a validate_payload function in validators.py.
-3. Replace the duplicated code with a call to validate_payload.
-4. Run the tests.
-
-You: OK. If there are no tests for this validation — add one minimal test.
+This is a behavior-preserving refactor. Do not start with edits.
+Show differences among the three handlers and gaps in their tests.
+First add characterization tests, run them against the old code, and show output.
+Then extract the shared part into validate_payload without unifying the strict path.
 ```
 
-## 3. Implementation and the dead end
+## Acceptance gates
 
-The agent shows the diff. You notice the function is named validate_user_input, even though orders and payments are validated too.
+- New tests are green before and after extraction.
+- Error type/message, logging, ordering, and side effects do not change.
+- The helper does not know handler-specific policy.
+- The diff does not mix refactoring with a feature or fix.
 
-```text
-You: Rename it to validate_payload, as we agreed.
-Agent: [renames it]
-```
+Re-running the same old tests is insufficient; the new characterization tests provide the evidence.
 
-The agent runs the tests. One fails.
-
-```text
-Agent: pytest tests/
-Agent: FAILED tests/handlers/test_payment.py::test_missing_field
-Agent: Error: validate_payload doesn't accept the optional strict parameter that was in one of the handlers.
-You: Restore the old call in the payment handler and keep strict in place. Move only the common part.
-Agent: [restores the strict logic in the payment handler]
-```
-
-## 4. Verification
-
-```text
-Agent: pytest tests/
-Agent: All tests passed.
-You: [reviews the diff] Good. Make sure the behavior in all three handlers is unchanged.
-Agent: [runs the tests again and shows the output]
-```
-
-## 5. Commit
-
-```bash
-git add app/validators.py app/handlers/
-git commit -m "refactor: extract validate_payload helper"
-```
-
-## 6. Reflection
-
-- Worked: the "just move it" constraint held the scope. Naming the function up front saved one edit cycle.
-- Dead end: the optional strict parameter turned out to be in only one handler. The agent tried to unify what can't be unified.
-- Could be better: show the agent example calls from all three handlers up front, so it sees the differences.
-
-## Takeaway
-
-Refactoring isn't about perfect symmetry — it's about preserving behavior. If different paths have the right to differ — say so explicitly. Claude fixes direction well after concrete feedback.
-
-Which patterns worked here — see [`06-prompt-patterns.md`](../06-prompt-patterns.md).
-
-Next example: fixing a bug in Kimi Code — [`kimi-bugfix.md`](kimi-bugfix.md).
+Next: [Docker](infra-docker.md).

@@ -1,329 +1,212 @@
-# 11. Advanced scenarios for working with AI
+# 11. Advanced execution patterns
 
 🌐 **English** · [Русский](../11-advanced-scenarios.md)
 
-The basic principles work everywhere. But in complex tasks — legacy, migrations, design, several projects — they need orchestration. You hold the map; the agents move the pieces.
+Modern coding agents can work in the foreground, continue in the background, use tools, and split work among subagents. More concurrency does not automatically produce a better result. It adds coordination, merge, permission, and verification costs.
 
-> **Verdict:** the harder the task, the more planning and the less code at once.
+> **Core rule:** parallelize independent work, isolate writers, and verify the integrated result independently.
 
----
-
-## Scenarios by type
-
-| Type | When it applies | The main difficulty |
-| :-- | :-- | :-- |
-| Legacy refactoring | Old code works, but no one understands how | The fear of breaking what "works anyway" |
-| Cross-module changes | The change touches several modules | Hidden dependencies and contracts |
-| Several repositories / workspace | 2–3 projects in flight at once | Context dissolves between stacks |
-| A distributed team | People in different time zones, the agent is the common language | Continuity of context between sessions |
+This chapter is tool-agnostic. Product capabilities and permission models change; check the current vendor documentation before enabling a mode.
 
 ---
 
-## 1. Refactoring a legacy module
+## 1. Choose the smallest useful execution topology
 
-The old code works, but no one understands how exactly. It's scary to touch.
+| Topology | Good fit | Main risk | Minimum control |
+| :-- | :-- | :-- | :-- |
+| One foreground agent | A local, reversible change with fast feedback | Unnoticed scope drift | Read the diff and run the relevant checks |
+| One background agent | A bounded task that takes time but has clear acceptance criteria | Stale assumptions and excessive permissions | Isolated branch/environment, time limit, handoff evidence |
+| Several read-only agents | Research, dependency mapping, option generation, review | Duplicate or contradictory analysis | One question per agent and a named synthesizer |
+| Several writing agents | Independent components with disjoint file ownership | Conflicts and inconsistent contracts | One branch or worktree per writer, explicit integration order |
+| Cross-repository agents | A versioned contract changes across services | Partial rollout and incompatible versions | Contract owner, compatibility window, linked PRs and rollback |
 
-### Multi-session flow
-
-#### Day 1 — understanding and a map
-
-**Goal:** learn what the module does, where the seams are, where the risks are.
-
-**Prompt:**
-
-```text
-Analyze the file legacy_billing.py.
-Don't change the code. Make a list:
-1) what this module does,
-2) which functions could be extracted separately,
-3) where the hidden dependencies are.
-```
-
-**Artifacts:**
-- `docs/adr/ADR-011-legacy-billing-boundaries.md` — the module boundaries and the first seams.
-- `docs/notes/legacy-billing-map.md` — a map of inputs, outputs, side effects.
-- A session card: what we learned, what the risks are.
-
-#### Day 2 — the first seam
-
-**Goal:** extract one clean function without changing behavior.
-
-**Prompt:**
-
-```text
-Extract the tax calculation from legacy_billing.py into a separate helper.
-Don't change the logic. Just duplicate the behavior in a new file and replace the call.
-After the edit, run the tests.
-```
-
-**Artifacts:**
-- A new `src/billing/tax_helper.py`.
-- An updated `legacy_billing.py` with the import.
-- A session card: diff, tests, remarks.
-
-#### Day 3 — the next seam and locking in
-
-**Goal:** extract the second function, record the intermediate state.
-
-**Prompt:**
-
-```text
-Now extract the discount calculation the same way.
-After that, update the ADR: which functions are already isolated, what stays inside the module.
-```
-
-**Artifacts:**
-- An updated ADR.
-- The project's `AGENTS.md` extended: the rule "legacy refactoring — one seam per session."
-- Commit: `refactor: isolate tax and discount helpers from legacy billing`.
-
-**Rule:** understanding first, then separation, then change. Never all at once.
+Stay with one agent when work shares the same files, requires rapid design decisions, or cannot be verified in pieces. The orchestration overhead is real work.
 
 ---
 
-## 2. Cross-module changes
+## 2. Give every task an executable contract
 
-An API change in one place breaks contracts in others. You need to see the chain.
+Before delegating, record:
 
-### Multi-session flow
+- the base commit SHA and repository;
+- the outcome and acceptance criteria;
+- files or components in scope, plus protected paths;
+- allowed tools, network access, and side effects;
+- exact validation commands and working directories;
+- expected output: analysis, patch, commit, or pull request;
+- stop conditions and the person who resolves ambiguity.
 
-#### Day 1 — a dependency map
+Use the [handoff record](../../templates/session-template.md) for work that can outlive a session. A chat transcript is not a reliable source of truth.
 
-**Goal:** find all consumers of the contract being changed.
-
-**Prompt:**
-
-```text
-We plan to change the response format of /api/v1/orders.
-Find all the places in the project that use this field.
-For each place: file, function, how it's used. Don't change the code.
-```
-
-**Artifacts:**
-- `docs/adr/ADR-012-orders-response-format.md` — why we're changing it, which modules are affected.
-- A list of consumers with risk assessment.
-
-#### Day 2 — adapters and tests
-
-**Goal:** introduce the new format so the old consumers don't break.
-
-**Prompt:**
+Example:
 
 ```text
-Add an adapter that accepts the new /api/v1/orders format
-and exposes the old interface for modules X and Y.
-Write tests for both formats.
+Base: 8f35d51 in repo api
+Outcome: POST /orders accepts idempotency_key and retries return the original order.
+Scope: src/orders/** and tests/orders/** only.
+Do not: change the public response schema, add dependencies, access the network.
+Verify from repo root:
+  uv run pytest tests/orders -q
+  uv run ruff check src/orders tests/orders
+Deliver: patch, changed-file list, exact commands with exit codes, remaining risks.
+Stop if: the database schema must change or current tests fail before editing.
 ```
 
-**Artifacts:**
-- `src/orders/adapter.py`.
-- Compatibility tests.
-- A session card: what we checked.
-
-#### Day 3 — migrating the consumers
-
-**Goal:** move one module to the new format.
-
-**Prompt:**
-
-```text
-Migrate the module src/reports/ to the new orders response format.
-Remove the adapter for this module if it's no longer needed.
-Run the reports and orders tests.
-```
-
-**Artifacts:**
-- An updated `src/reports/`.
-- The ADR extended: migration status, what's left.
-- Commit: `feat: migrate reports to new orders response format`.
-
-**Rule:** a cross-module change isn't one PR. It's a chain of adapters and tests.
+The contract defines the task. Repository instructions such as `AGENTS.md` provide standing context, but they do not grant permissions or enforce policy.
 
 ---
 
-## 3. Several repositories / workspace
+## 3. Multi-agent work is a dependency graph
 
-When 2–3 repos are in flight, context dissolves. The agent starts mixing up stacks, conventions, and boundaries.
-
-### Multi-session flow
-
-#### Day 1 — workspace context
-
-**Goal:** record how the projects relate and what contracts exist between them.
-
-**Prompt:**
+Do not create agents merely to imitate job titles. Split the work where outputs can be checked and composed.
 
 ```text
-We have three repositories: project-a (API), project-b (frontend), project-c (worker).
-Make a list of the contracts between them: endpoints, queues, shared schemas.
-For each contract — where the source of truth is.
+contract mapper ──> implementation A ──┐
+                                      ├──> integrator ──> independent verifier
+test designer ────> implementation B ──┘
+security review ───────────────────────┘
 ```
 
-**Artifacts:**
-- `workspace-context.md` one level above the repositories.
-- An `AGENTS.md` in each project.
+### Rules that keep the graph controllable
 
-#### Day 2 — a change in project-a
+1. **One owner for the final outcome.** The coordinator resolves conflicting findings and accepts the integrated result.
+2. **Disjoint write sets.** Two agents should not edit the same files concurrently. If ownership cannot be separated, serialize the edits.
+3. **Immutable inputs.** Give parallel agents the same base SHA, contract version, and acceptance criteria.
+4. **Structured outputs.** Require findings with file references, assumptions, commands, and unresolved questions—not a free-form transcript.
+5. **Explicit integration order.** Merge foundations and contracts before consumers. Rebase or refresh stale branches before verification.
+6. **Bounded fan-out.** Add an agent only when its expected information or elapsed-time benefit exceeds coordination cost.
 
-**Goal:** make a change so that project-b and project-c learn about the risks.
+Useful parallel splits include:
 
-**Prompt:**
+- repository map / test inventory / security review, all read-only;
+- backend and frontend behind an already versioned contract;
+- implementation and independent test-case design;
+- platform-specific adapters with a shared conformance suite.
 
-```text
-Before editing, check workspace-context.md.
-We're changing the API response format in project-a. Which endpoints in project-b and project-c use it?
-Don't write code, only a list of places and risks.
-```
-
-**Artifacts:**
-- An updated `workspace-context.md` with a note about the change.
-- A session card: who needs to be warned.
-
-#### Day 3 — synchronization and PRs
-
-**Goal:** prepare coordinated changes in project-b or project-c.
-
-**Prompt:**
-
-```text
-In project-b we need to adapt the /orders call to the new format.
-Use workspace-context.md and the ADR from project-a.
-Don't change anything unrelated to this contract.
-```
-
-**Artifacts:**
-- A PR in project-a with the ADR.
-- A PR in project-b with the adaptation.
-- A session card: the dependencies between PRs.
-
-**Rule:** the projects shouldn't have to guess about each other inside the agent's head. Context lives in files.
-
-**Example structure:**
-
-```text
-~/workspace/
-  workspace-context.md
-  project-a/
-    AGENTS.md
-  project-b/
-    AGENTS.md
-  project-c/
-    AGENTS.md
-```
+Bad splits include two agents refactoring the same module, multiple agents making competing lockfile changes, or an implementer and “reviewer” sharing the same unchecked assumptions.
 
 ---
 
-## 4. A distributed team
+## 4. Isolate writers with branches and worktrees
 
-People in different time zones. Sessions get interrupted. You need continuity.
+A Git worktree lets one repository have several checked-out branches. It reduces accidental file overlap; it is **not** a security sandbox. Worktrees still share repository data and may inherit access to the same host credentials and network.
 
-### Multi-session flow
+```bash
+# Run from the primary checkout.
+git status --short
+git worktree add -b agent/orders ../wt-orders HEAD
+git worktree add -b agent/web ../wt-web HEAD
+git worktree list
 
-#### Day 1 — task and plan
-
-**Goal:** record the task and plan so the next person continues without re-asking.
-
-**Prompt:**
-
-```text
-We're starting a task: add rate limiting to the API.
-First propose a plan in 3 stages. Each stage — a working state.
-Write it into docs/tasks/rate-limiting-plan.md.
+# After a branch is integrated and the tree is clean:
+git worktree remove ../wt-orders
+git branch -d agent/orders
 ```
 
-**Artifacts:**
-- `docs/tasks/rate-limiting-plan.md`.
-- `docs/adr/ADR-013-rate-limiting.md` — if the architecture is non-trivial.
-- A session card: what's decided, who continues.
+Inside each worktree:
 
-#### Day 2 — implementing the first stage
+- verify `git rev-parse HEAD` against the assigned base;
+- install dependencies only through the repository's documented command;
+- keep caches outside the tree only when the cache is safe to share;
+- never point two worktrees at one mutable development database unless isolation is designed;
+- commit or export a patch before cleanup;
+- do not use `--force` to remove an unclean worktree just to hide unfinished work.
 
-**Goal:** introduce a basic rate limiter without breaking the rest.
-
-**Prompt:**
-
-```text
-Implement stage 1 from docs/tasks/rate-limiting-plan.md.
-Use the project's AGENTS.md.
-After the edit: tests, diff, update the plan — mark what's done.
-```
-
-**Artifacts:**
-- Working code for the first stage.
-- An updated plan.
-- A session card: what works, what's blocking.
-
-#### Day 3 — integration and a retro
-
-**Goal:** close the task and leave a note for the team.
-
-**Prompt:**
-
-```text
-Finish stage 3. Run the full test suite.
-After that, write a short retro note in docs/retro/rate-limiting.md:
-what worked, what could have been faster, what to hand off to the next shift.
-```
-
-**Artifacts:**
-- The commit(s) for the task.
-- A retro note.
-- An updated `AGENTS.md`, if new rules appeared.
-
-**Rule:** a shift ends not with code, but with a record. The next person starts from a file, not from questions.
+Git documents worktree behavior and cleanup in the current [`git worktree` manual](https://git-scm.com/docs/git-worktree.html).
 
 ---
 
-## Multi-agent and orchestration
+## 5. Background agents need a narrower envelope
 
-It's hard for one agent to hold the code, the architecture, and the review in its head at once. Split the roles between several agents or sessions.
+Treat a background agent as an asynchronous contributor working from a snapshot—not as a developer who can silently operate production.
 
-**Roles:**
-- **Architect** — discusses the approach and records the ADR.
-- **Implementer** — writes code per the plan.
-- **Reviewer** — checks the diff, catches problems.
+Before starting it:
 
-`AGENTS.md` becomes the contract: it spells out who's responsible for what and which tools to use.
+- choose a short-lived branch and an ephemeral environment;
+- remove production credentials and unrelated repository access;
+- deny network access by default, then allow only required destinations;
+- set a wall-clock or cost limit;
+- define whether it may commit or open a draft PR;
+- require it to stop on ambiguous migrations, security boundaries, or failing baseline checks.
 
-**A concrete stack example:**
-- **Claude Code** as the architect — designs the approach, records the ADR.
-- **Cursor** as the implementer — writes code per the plan.
-- **Kimi Code** as the reviewer — checks the diff and catches problems.
+When it returns:
 
-**Example prompt for the reviewer:**
+1. Confirm the actual base and head SHA.
+2. Read its summary as an untrusted claim.
+3. Inspect the complete diff, dependency and generated-file changes included.
+4. Re-run validation in a clean trusted environment.
+5. Check that blocked network calls, skipped tests, and assumptions are visible.
+6. Have an authorized human or protected workflow perform merge, release, migration, and deployment.
+
+As of 2026, hosted coding-agent products commonly work asynchronously on isolated branches or pull requests, but their exact restrictions differ. For example, GitHub documents an ephemeral environment and PR workflow for its [cloud agent](https://docs.github.com/en/copilot/concepts/agents/cloud-agent), as well as separate [risks and mitigations](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations). Verify the documentation for the product and plan you actually use.
+
+---
+
+## 6. Coordinate cross-repository changes through contracts
+
+Never make the agent's memory the only connection between repositories. Name a durable source of truth for every shared contract: OpenAPI, protobuf, AsyncAPI, database event schema, package interface, or protocol test.
+
+### Safe rollout pattern
+
+1. **Map consumers.** Record repository, owner, deployed versions, and the contract revision each consumer understands.
+2. **Design compatibility.** Prefer additive changes, tolerant readers, versioned events, or an adapter. Specify the compatibility window.
+3. **Publish the contract first.** Generate artifacts reproducibly and run consumer or conformance tests.
+4. **Update consumers.** Use one branch/PR per repository and link them in a rollout record.
+5. **Deploy in an explicit order.** Include feature flags, telemetry, and a rollback or roll-forward route.
+6. **Remove compatibility code last.** Confirm old versions no longer produce or consume the retired shape.
+
+Example coordination record:
 
 ```text
-Right now you are a strict reviewer.
-Don't write code. Read this diff and find:
-1) violations of minimal diff,
-2) potential bugs,
-3) deviations from the plan.
+Contract: schemas/order-created/v2.proto, owner: Orders
+Compatible producer: orders-api PR #412
+Consumers: billing-worker #98, analytics #771, web none
+Order: contract -> tolerant consumers -> producer flag -> observation -> old field removal
+Rollback: disable producer flag; consumers continue to accept v1
+Evidence: conformance job URL + staging event IDs with payloads redacted
 ```
 
-**Rule:** each agent holds one role. Don't ask the architect to fix typos, or the reviewer to design.
+A cross-repository change may be one coordinated release or several PRs. PR count is not the safety property; compatibility and a tested rollout are.
 
 ---
 
-## An ADR template for recording decisions
+## 7. Make verification independent
 
-When the architecture is non-trivial, record the decision. Use the template [`templates/ADR-template.md`](../../templates/ADR-template.md).
+An agent saying “tests pass” is not evidence. Verification is stronger when it does not reuse the implementer's mutable environment or conclusions.
 
-AI speeds up the mechanical work, but it doesn't cancel your responsibility for the architecture and the consequences.
+Use these layers in proportion to risk:
+
+- **Mechanical:** clean checkout, dependency lock respected, exact commands and exit codes captured.
+- **Behavioral:** acceptance criteria, negative paths, boundary values, and regression tests.
+- **Contract:** producer/consumer or schema compatibility checks.
+- **Security:** authorization, secret scanning, dependency review, unsafe input and egress checks.
+- **Operational:** migration rehearsal, observability, feature-flag behavior, rollback or roll-forward.
+- **Human:** a reviewer checks intent, architecture, user impact, and evidence.
+
+The verifier should receive the task contract, base SHA, and resulting diff. It should not rely only on the implementer's summary. For high-risk work, generate test ideas before implementation or use a separate reviewer who cannot modify the candidate branch.
+
+Record each command, working directory, exit code, and known pre-existing failure in the handoff. “Passed locally” without this context is not reproducible.
 
 ---
 
-## The senior view
+## 8. Failure patterns
 
-> **Verdict:** on complex tasks you stop being a buyer of code and become the architect of a system.
+Stop and redesign the workflow when you see:
 
-Design with the agent, not through the agent. Ask it to generate options, find trade-offs, record an ADR — and only then move to code. Split the roles: one agent holds the architecture, another writes, a third reviews. These aren't extra mouths — they're different modes of attention that rarely fit in one session.
+- several agents repeatedly editing or reverting the same lines;
+- a coordinator merging summaries without reading patches;
+- an agent testing only the code path it just implemented;
+- branches based on different contract revisions;
+- a background agent gaining broader credentials “to unblock itself”;
+- hidden failures, skipped checks, or an unverifiable “all good” report;
+- parallel work whose integration can be tested only after every branch lands.
 
-Context lives in files, not in the chat. `AGENTS.md`, `workspace-context.md`, and session cards are your long-term memory between projects and sessions. When switching between repositories, don't drag context along: close one session, open another, give links to the needed files.
-
-More in [18-senior-playbook.md](18-senior-playbook.md).
+The remedy is usually less concurrency, a sharper contract, a stable interface, or a dedicated integration step.
 
 ---
 
-Previous step: figure out how to avoid the creative traps — [10-antipatterns.md](10-antipatterns.md).
+Previous step: common failure patterns — [10-antipatterns.md](10-antipatterns.md).
 
-Next step: come back to the section you need right now — [03-principles.md](03-principles.md) or [06-prompt-patterns.md](06-prompt-patterns.md).
+Next step: setup and a first safe run — [12-setup.md](12-setup.md).
+
+For governance and rollout, continue with [18-senior-playbook.md](18-senior-playbook.md). For the threat model, see [19-security-and-policy.md](19-security-and-policy.md).

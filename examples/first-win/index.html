@@ -3,22 +3,29 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Первая маленькая страница</title>
+    <title>Рабочая заметка</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <main class="card">
-      <p class="eyebrow">Мой первый проект с агентом</p>
-      <h1>Привет!</h1>
-      <p>Напиши своё имя — страница поздоровается с тобой.</p>
+    <main class="note-card">
+      <p class="eyebrow">Мини-проект</p>
+      <h1>Рабочая заметка</h1>
+      <p class="intro">Зафиксируй один следующий шаг, чтобы не потерять его после встречи.</p>
 
-      <form id="greeting-form">
-        <label for="name">Имя</label>
-        <input id="name" name="name" autocomplete="name">
-        <button type="submit">Показать приветствие</button>
+      <form id="note-form">
+        <label for="next-step">Следующий шаг</label>
+        <input
+          id="next-step"
+          name="next-step"
+          placeholder="Например, согласовать дату релиза"
+          autocomplete="off"
+        >
+        <div class="actions">
+          <button type="submit">Сохранить заметку</button>
+        </div>
       </form>
 
-      <p id="result" class="result" aria-live="polite"></p>
+      <p id="result" class="result" aria-live="polite">Заметка пока не сохранена.</p>
     </main>
     <script src="app.js"></script>
   </body>

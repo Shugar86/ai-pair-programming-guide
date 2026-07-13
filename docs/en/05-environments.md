@@ -1,80 +1,101 @@
-# 05. Work modes and tool selection
+# 05. Where an agent runs and which mode to choose
 
 🌐 **English** · [Русский](../05-environments.md)
 
-> **Last verified: 2026-07-12.** Interfaces change quickly; verify them against official documentation before adoption.
+After your first bug fix, it helps to separate the concepts behind the interface. Button names vary by product, but the choice is almost always the same: should the agent only answer, propose a bounded edit, or use tools on its own?
 
-> **Reference page.** On your first day, start with [one visible edit](00-first-steps.md). Return here when you are choosing between a local, cloud, background, or multi-agent mode.
+If your IDE, Node.js, or agent is not installed yet, return to [chapter 00](00-first-steps.md). Git is not required here; its installation begins in [chapter 11](11-git-github.md). This chapter chooses a working mode rather than repeating installation.
 
-Choose a work mode, trust boundary, and verification path—not a brand. One product may support several modes.
+## Model, chat, and agent are not the same
 
-## Capability map
+- A **model** generates responses from the context it receives.
+- A **chat** is an interface for talking to a model. It may know only pasted text or files you explicitly expose.
+- An **agent** has tools: it can search a project, read and edit files, run commands, and sometimes use the network. It repeats a “inspect → act → verify” loop.
+- An **IDE** is the application containing the project, editor, terminal, diff, and chat. VS Code, Cursor, and JetBrains products are different IDEs or IDE families.
 
-| Mode | Best fit | Where it runs | What to verify |
-| :-- | :-- | :-- | :-- |
-| Inline completion/edit | A local function, explanation, or boilerplate | In the IDE, usually without a shell | Every suggestion and the context sent to the vendor |
-| Foreground local agent | A bug fix, vertical slice, or behavior-preserving refactor with fast feedback | On your machine or in a devcontainer | Diff, commands, approvals, and network access |
-| Cloud/PR agent | An isolated background task with clear acceptance criteria | In vendor infrastructure, usually on a separate branch | Isolation, network, secrets, GitHub App/token permissions, and PR checks |
-| Multi-agent | Independent exploration, implementation, and review, or several non-overlapping tasks | Locally and/or in the cloud | Write conflicts, context boundaries, concurrency limits, and one owner for the result |
+The model does not “see your entire computer.” Access depends on the open folder, supplied context, enabled tools, and permissions.
 
-Autonomy is not quality. Increase it only when the environment is isolated, checks are automated, and actions are reversible.
+## A working ladder: from less access to more
 
-## Decide these before selecting a product
+### 1. Inline — a small local edit
 
-1. **Data.** Which files, prompts, tool output, and telemetry leave the machine? Where are they retained, and are they used for training?
-2. **Permissions.** Which directories, shell commands, MCP servers, network destinations, and external systems are available?
-3. **Isolation.** Does work happen in your checkout, a separate worktree/container, or a remote VM?
-4. **Side effects.** Can the agent push, open a PR, comment on issues, deploy, or mutate data?
-5. **Verification.** Do you get a complete diff, command log, reproducible checks, and a protected branch?
+An inline suggestion appears next to selected code. It is useful when you already know the location: rename a variable, complete a condition, or explain an expression.
 
-Privacy Mode and a local CLI do not answer these questions by themselves. A local client may call a hosted model; a cloud agent may run inside an isolated VM. See the Handbook's [threat-model and data chapter](../../handbook/en/security/threat-model-and-data.md).
+Do not begin with an inline edit when the cause is unknown: the selected fragment may only be a symptom.
 
-## Current adapters
+### 2. Ask / Chat — investigate without changes
 
-This is not a ranking. Check feature availability for your plan, organization, and region.
+Choose a mode named **Ask**, **Chat**, **Explain**, **Read-only**, or similar when you need to understand a project, locate a fault, or discuss a plan. Check your IDE's description: what matters is the ability to read without writing automatically.
 
-### Codex
+```text
+Find where the payment error message is produced.
+Do not change anything. Describe the data path from the button to the API
+and name two likely failure points.
+```
 
-- Supports foreground work in CLI/IDE, cloud tasks, and parallel delegation.
-- Before a session, check the workspace, sandbox/approval policy, network access, and loaded instructions/skills.
-- Official sources: [Codex overview](https://developers.openai.com/codex/), [security](https://developers.openai.com/codex/security/), [`AGENTS.md`](https://developers.openai.com/codex/guides/agents-md/).
+This is the best starting point in an unfamiliar project.
 
-### Claude Code
+### 3. Local Agent / Edit — bounded implementation
 
-- A terminal-first foreground agent with permissions, hooks, subagents, worktrees, and additional working directories.
-- Set access explicitly; do not bypass permissions in a normal checkout.
-- Official sources: [overview](https://code.claude.com/docs/en/overview), [permissions](https://code.claude.com/docs/en/permissions), [subagents](https://code.claude.com/docs/en/sub-agents).
+A local agent works beside your open files and may edit several files or run tests. Use it when the result and boundaries are already understood.
 
-### Cursor
+```text
+Fix only address validation and its related test.
+Do not add dependencies. Ask before a command with side effects.
+At the end, show the diff and verification results.
+```
 
-- An IDE with inline editing and foreground Agent; Cloud Agents run remotely and have a different risk model.
-- For cloud tasks, inspect GitHub App permissions, retention/privacy, network access, and automatic shell execution.
-- Official sources: [Agents](https://cursor.com/product), [Cloud Agents](https://cursor.com/cloud), [data use and privacy](https://cursor.com/data-use).
+For your first tasks, keep confirmation for edits and commands enabled. More autonomy becomes useful after you can comfortably read a diff and recognize the project's commands.
 
-### Kimi Code
+### 4. CLI agent — after the terminal feels familiar
 
-- A CLI/ACP agent with approvals, plan mode, skills, and subagents. By default, read-only tools are allowed while writes and shell commands require confirmation.
-- Check the selected API provider; do not enable auto/YOLO mode outside an isolated environment.
-- Official sources: [getting started](https://www.kimi.com/help/kimi-code/cli-getting-started), [tools and approvals](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/tools.html), [subagents](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/agents.html).
+A **CLI** (*command-line interface*) agent runs in a terminal. It is useful on a remote server, with large logs, repeatable commands, and automation. It offers fewer visual cues than an IDE, so first learn working directories, tests, and Git.
 
-### OpenCode
+A CLI agent is not automatically “more powerful” than an IDE agent. It is often a different interface to a similar loop and tool set.
 
-- An open-source terminal/desktop agent with selectable model providers, agents, and permissions.
-- "Local OpenCode" does not imply a local model. Inspect the provider's data policy, permissions, and MCP integrations.
-- Official sources: [docs](https://opencode.ai/docs/), [permissions](https://opencode.ai/docs/permissions/), [agents](https://opencode.ai/docs/agents/).
+### 5. Background / Cloud — an independent task in the background
 
-### GitHub Copilot
+A background or cloud agent receives a task and later returns a branch, pull request, or change set. It works well for clearly specified tasks with automated tests. It is a poor first mode for work you cannot yet verify.
 
-- More than autocomplete: it includes IDE agent mode, CLI, code review, and a cloud agent that works on a branch and creates a PR.
-- Instruction-file support varies by surface. For the cloud agent, inspect repository access, branch protection, Actions, and secret access.
-- Official sources: [agents overview](https://docs.github.com/en/copilot/concepts/agents), [cloud agent](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent), [instruction support](https://docs.github.com/en/copilot/reference/custom-instructions-support).
+Before background execution, you need Git, clear acceptance criteria, and no unavailable secrets. The full team workflow belongs in the [advanced handbook](../../handbook/README.md).
 
-## Quick decision
+## Quick choice
 
-- One function under your eyes → inline/foreground.
-- A small complete slice with local checks → foreground agent.
-- A well-specified background task without production access → cloud/PR agent on a protected branch.
-- Independent subtasks with distinct outputs → subagents. Two agents editing one file is poor decomposition.
-- Migration, deployment, production data, or secrets → a human defines the plan and explicitly approves each irreversible step.
+| Task | Starting mode | Why |
+| :-- | :-- | :-- |
+| Understand unfamiliar code | Ask / Read-only | Build a map before changing it |
+| Change one known line | Inline or Edit | Context and scope are already known |
+| Fix a reproducible bug | Local Agent | You need search, editing, and a test |
+| Discuss architecture | Ask / Plan | Comparing options is cheaper before code |
+| Process a large server log | CLI | Terminal and files are already the work environment |
+| Delegate an independent task with CI | Background / Cloud | A branch and review can carry the result back |
 
-Next: define a verifiable task using the [patterns in chapter 06](06-prompt-patterns.md).
+When unsure, begin in Ask, define acceptance criteria, and only then switch to a local Agent.
+
+## What to check before Run or Allow
+
+You do not need a separate security handbook before every `npm test`. You do need to understand the specific action:
+
+1. which command or edit the agent proposes;
+2. which files and data it will touch;
+3. whether it needs the network;
+4. whether the result is reversible;
+5. how you will verify it.
+
+If an action deletes data, publishes a result, changes a shared environment, or requests a secret, stop and ask the project owner.
+
+## Current names and official pages
+
+Verified **2026-07-13**. Products frequently change mode names, shortcuts, subscriptions, and available models. This guide therefore relies on what a mode does, and sends installation and interface details to primary sources:
+
+- [VS Code: Chat and agent surfaces](https://code.visualstudio.com/docs/chat/chat-overview)
+- [Cursor: Agent modes](https://docs.cursor.com/en/agent/modes)
+- [JetBrains AI Assistant: Agents](https://www.jetbrains.com/help/ai-assistant/agents.html)
+- [GitHub Copilot: official overview](https://docs.github.com/en/copilot/get-started/what-is-github-copilot)
+- [Claude Code: official setup](https://docs.anthropic.com/en/docs/claude-code/getting-started)
+
+If a screenshot and your IDE disagree, search its official documentation for **chat**, **ask**, **agent**, **permissions**, and **review changes**. The selection logic remains the same.
+
+---
+
+← [04. Your first complete bug fix](04-workflow.md) · [06. How to frame tasks](06-prompt-patterns.md) →

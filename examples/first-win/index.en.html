@@ -3,22 +3,29 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My first tiny page</title>
+    <title>Project note</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <main class="card">
-      <p class="eyebrow">My first project with an agent</p>
-      <h1>Hello!</h1>
-      <p>Enter your name and the page will greet you.</p>
+    <main class="note-card">
+      <p class="eyebrow">Mini project</p>
+      <h1>Project note</h1>
+      <p class="intro">Capture one next step so it does not get lost after the meeting.</p>
 
-      <form id="greeting-form">
-        <label for="name">Name</label>
-        <input id="name" name="name" autocomplete="name">
-        <button type="submit">Show greeting</button>
+      <form id="note-form">
+        <label for="next-step">Next step</label>
+        <input
+          id="next-step"
+          name="next-step"
+          placeholder="For example, agree on the release date"
+          autocomplete="off"
+        >
+        <div class="actions">
+          <button type="submit">Save note</button>
+        </div>
       </form>
 
-      <p id="result" class="result" aria-live="polite"></p>
+      <p id="result" class="result" aria-live="polite">No note saved yet.</p>
     </main>
     <script src="app.js"></script>
   </body>

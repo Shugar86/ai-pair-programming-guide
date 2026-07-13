@@ -1,8 +1,8 @@
 {
   "name": "ai-pair-programming-guide",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "A bilingual, beginner-friendly guide to working with coding agents",
+  "description": "A bilingual course in AI pair programming, from first setup to advanced workflows",
   "type": "module",
   "scripts": {
     "check:docs": "node scripts/check-docs.mjs",

@@ -2,11 +2,11 @@
 
 🌐 **English** · [Русский](README.ru.md)
 
-This handbook is the operating manual for teams that move beyond a local, reversible coding-agent session. It covers connected tools, background and multi-agent execution, confidential data, shared systems, production boundaries, organizational rollout, and measurement.
+This is the deep reference layer for teams that have moved beyond a local, reversible coding-agent session. It covers connected tools, background and multi-agent execution, confidential data, shared systems, production boundaries, organizational rollout, and measurement. Read it by decision; it is not intended as a linear beginner textbook.
 
-It is **not the next beginner lesson**. For a first local session without network access, production credentials, or shared side effects, the [beginner quick start](../docs/en/16-ai-for-beginners.md) and [core workflow](../docs/en/04-workflow.md) are enough.
+It is **not the next beginner lesson**. Start with the [course contents](../docs/README.md). The course introduces local pairing first and sends you here only when a task gains connected tools, sensitive data, shared side effects, or production consequences.
 
-Use this handbook before enabling cloud/background agents on non-public repositories, MCP or plugins, broad shell/network access, shared mutations, CI/IaC changes, migrations, sensitive data, or production-facing workflows.
+Use this handbook before enabling cloud/background agents on non-public repositories, MCP or plugins, broad shell/network access, shared mutations, CI/IaC changes, migrations, sensitive data, or production-facing workflows. If those terms are unfamiliar, continue through the course; chapters 15–19 introduce them in context.
 
 ## Choose a route
 
@@ -25,7 +25,7 @@ This handbook uses one scale everywhere:
 | Tier | Meaning | Examples |
 | :-- | :-- | :-- |
 | **T0 — read-only** | No mutation; approved bounded reads may include an external system | Explain code, map consumers, look up an issue through an approved read-only integration |
-| **T1 — local reversible** | Bounded local change, no shared side effects, quick recovery | Focused fix on an isolated branch with local tests |
+| **T1 — local reversible** | Bounded local change, no shared side effects, quick recovery | Focused fix on a dedicated branch with local tests |
 | **T2 — shared or consequential** | External/shared mutation, new or unbounded network authority, dependencies, contracts, persistent data, CI/IaC, or several systems | Dependency upgrade, API change, migration preparation, cloud agent PR |
 | **T3 — critical** | Production, sensitive data, security boundaries, broad credentials, irreversible or difficult recovery | Production migration, access-control change, deployment automation |
 

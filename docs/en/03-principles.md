@@ -1,108 +1,130 @@
-# 03. Three simple guideposts
+# 03. Principles: keeping hold of the task
 
 🌐 **English** · [Русский](../03-principles.md)
 
-You already have everything you need for a good start. Just three questions: what do I want to see, which edit is enough, and how will I know it worked?
+Three questions are enough before any change:
 
-## Look at what you already did
+```text
+What should change for the user?
+What is the smallest complete change that will achieve it?
+What evidence will prove that it works?
+```
 
-Ask the agent to describe your second edit without changing anything:
+That is already enough for a button label. A real project adds dependencies, multiple files, and ambiguous decisions. The following principles help there. They are not a ritual or a recipe for a “perfect prompt”; they are ways to stop unnecessary work in time.
 
-~~~text
-Do not change files.
-Describe our latest edit in three short lines:
-1. which visible result I chose;
-2. which file changed;
-3. how I checked the result.
-~~~
+## 1. KISS: start with the simplest working solution
 
-### What you should see
+**Meaning:** do not add architecture before it is needed. A simple solution is easier to understand, verify, and replace.
 
-The answer should mention your chosen text, **index.en.html**, and checking the page in a browser. If the agent adds something you did not do, correct it: a summary is for clarity, not for making the report sound impressive.
+**Case:** for sorting a list, the agent proposes an interface, a factory, and several strategies even though only one sort order is needed today.
 
-Now let us name the three guideposts you already used.
+```text
+Start with the simplest version that sorts by date.
+Add no abstractions or configuration. If that is insufficient, explain why.
+```
 
-## 1. A visible result
+KISS does not mean “write crude code.” If the task genuinely requires a queue, cache, or separate layer, that can be the simplest sufficient solution.
 
-Do not begin with “improve the page.” Begin with what should look or behave differently for you or a user.
+## 2. Minimal diff: change only what belongs to the task
 
-Your second edit had a concrete result:
+**Meaning:** the fewer unrelated changes there are, the easier an error is to spot. A **diff** is a list of differences between file states.
 
-~~~text
-I want to see my chosen new heading on the page.
-~~~
+**Case:** a fix to email validation unexpectedly reformats eight neighboring files.
 
-or:
+```text
+Keep only the changes required for email validation.
+Do not reformat nearby code or rename anything.
+List each changed file and why it had to change.
+```
 
-~~~text
-I want to see my chosen new text below the heading.
-~~~
+A minimal diff is measured by relevance, not line count. Changing one contract may legitimately require code, a test, and documentation.
 
-That makes it harder for the agent to replace your idea with its own. If you do not know the exact wording yet, ask for help:
+## 3. YAGNI: do not build for a hypothetical future
 
-~~~text
-I want the page to sound friendlier.
-Suggest two short text options, but do not change anything yet.
-~~~
+**Meaning:** *You Aren't Gonna Need It* — do not add capabilities that the current task does not require.
 
-**Guidepost:** first name something you can see or check.
+**Case:** for one export format, the agent creates a plug-in system “for later.”
 
-## 2. A small, complete edit
+```text
+We only need CSV now. Remove the plug-in system and future format support.
+Record more formats as a possible follow-up, not as code.
+```
 
-Replacing one piece of text was enough for your chosen result. A new color palette, animation, or JavaScript rewrite would not complete this task any better.
+This does not forbid thinking ahead. You can record a risk without paying for a hypothesis in code yet.
 
-If the agent starts adding “while we're here” ideas, return to your choice:
+## 4. Why first, then a plan
 
-~~~text
-Keep only the text replacement I chose.
-We can record the other improvements separately.
-~~~
+**Meaning:** before code, agree on the problem, the observable result, and a short route to it. The more expensive a mistake would be, the more important this conversation becomes.
 
-Small does not mean unfinished. The edit is complete when the new text is visible and the existing greeting still works.
+**Case:** the agent starts adding a state library before it is clear which screens need to share data.
 
-**Guidepost:** do enough for the chosen result, then stop before unrelated improvements.
+```text
+Do not change code yet. State the user's problem in one sentence first.
+Then propose a plan of up to four steps and the simplest option with no new dependency.
+Name the question whose answer could change the plan.
+```
 
-## 3. A check
+A text replacement does not need a separate planning document. A database migration, authentication flow, or public API change does.
 
-After the second edit, you did more than accept the agent's “done.” You saw that:
+## 5. Verdict first, details second
 
-1. the preview, Changes view, or file contained only your chosen replacement;
-2. the new text appeared in the browser;
-3. the button still displayed a greeting.
+**Meaning:** a long answer should not hide the decision. Ask the agent to begin with “yes,” “no,” or “not enough evidence yet,” then explain.
 
-That is a check: comparing a promise with an observable result.
+**Case:** when asked whether a cache is needed, the agent responds with five screens of Redis background.
 
-If the agent says everything works, you can reply:
+```text
+Start with a one-sentence verdict: do we need a cache now, and why?
+Then list the facts, risks, and one simpler option.
+Separate verified facts from assumptions.
+```
 
-~~~text
-What did you check, and what should I still check in the browser?
-~~~
+This makes it easier to change direction before detail creates false certainty.
 
-**Guidepost:** trust what can be shown and repeated, not a confident sentence.
+## 6. Verify results, not confidence
 
-## Three questions before your next edit
+**Meaning:** “done” does not prove that code works. Use checks suited to the change: a test, a manual scenario, a build, a linter, or a combination.
 
-Keep this short note:
+**Case:** the agent says tests passed without naming the command or working directory.
 
-~~~text
-What do I want to see?
-What is the smallest complete edit that will produce it?
-How will I check the result?
-~~~
+```text
+Name the exact verification command, working directory, and result.
+Show which acceptance criteria are covered automatically and what I should check myself.
+If you did not run the command, say so explicitly.
+```
 
-The answers do not need to be long. For one label, each answer fits on one line.
+Review the diff as well: a test can be green while missing an unrelated change.
 
-## If one question has no answer yet
+## 7. Escalate uncertainty
 
-- **You do not know what you want:** ask for two small, visible options without edits.
-- **You do not know what needs to change:** first ask to see the places related to the task.
-- **You do not know how to check:** ask before the edit and choose a manual scenario you understand.
-- **There are more changes than you understand:** stop and ask to separate them by task.
+**Meaning:** do not guess when different answers lead to different code. Escalation means asking a person, the system owner, or official documentation.
 
-> **Optional for later.** A task with several parts benefits from the [small complete cycle](04-workflow.md). Unfamiliar libraries, access, and important work projects are covered in the [environment guide](05-environments.md) and [advanced handbook](../../handbook/README.md).
+**Case:** it is unclear whether an API contract may change, and the agent silently picks one option.
 
-Next, you will walk through the familiar path from start to finish and see that it is not an exam—just a few calm decisions.
+```text
+Stop making changes. List the information missing from this decision.
+Propose a safe next step that does not change the contract.
+If the API owner must decide, formulate the question for them.
+```
+
+Stopping is especially important before adding a dependency, accessing secrets, changing data, publishing, or acting in a shared environment.
+
+## Using the principles without bureaucracy
+
+Do not paste every rule into every request. Choose the one that addresses the current risk:
+
+| When this happens | Invoke this principle |
+| :-- | :-- |
+| The solution keeps growing | KISS and YAGNI |
+| The diff contains unrelated files | Minimal diff |
+| The reason for a technology is unclear | Why first |
+| The answer is long but hides the decision | Verdict first |
+| The agent declares the work complete | Verification |
+| An important fact is unknown | Escalation |
+
+In the next chapter, these principles become a complete loop: you will deliberately restore a small bug, see red tests, and pair with the agent until they turn green.
 
 ---
 
-← [02. Your second small win](02-agent-as-pair-programmer.md) · [04. A small complete cycle](04-workflow.md) →
+Before chapter 04, return to the saved [Node.js installation section](00-first-steps.md#before-chapter-04-install-nodejs). Chapters 01–03 did not require it.
+
+← [02. The agent as a pair](02-agent-as-pair-programmer.md) · [04. Your first complete bug fix](04-workflow.md) →

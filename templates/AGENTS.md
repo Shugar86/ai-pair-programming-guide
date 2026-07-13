@@ -2,7 +2,7 @@
 
 🌐 **English** · [Русский](AGENTS.ru.md)
 
-> Replace every `<...>` value. Keep this file short and executable. It guides agents; CI, sandbox, identity, and policy enforce security.
+> Replace every `<...>` value. Keep this file short and executable. It guides agents; access and action boundaries require technical controls such as sandboxing, identity and network policy, protected CI/CD, and human authorization.
 
 - **Owner:** `<team or person>`
 - **Last verified:** `<YYYY-MM-DD>`

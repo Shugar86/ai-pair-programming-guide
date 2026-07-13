@@ -2,14 +2,23 @@
 
 🌐 **English** · [Русский](README.ru.md)
 
-These files turn repository context, durable decisions, and unfinished work into reviewable artifacts. Copy only the template you need, replace every placeholder, and assign an owner and review date.
+The course starts in [chapter 00](../docs/en/00-first-steps.md), not in this directory. Templates are optional aids you can pick up when a chapter links to them.
 
-If this is your first day with an agent, start with the two small templates in [`starter/`](starter/): a [task card](starter/task-card.md) before an edit and a [short session note](starter/session-note.md) after it. The full repository, ADR, and handoff templates below are reference material for real project and team workflows.
+## Optional starter aids
+
+These two short forms are for one learning or local task. Copy only the lines that help; they do not need an owner or review date.
 
 | Template | Use it for | Do not use it for |
 | :-- | :-- | :-- |
 | [`starter/task-card.md`](starter/task-card.md) | One small learning or local task | Architecture, policy, or consequential shared work |
 | [`starter/session-note.md`](starter/session-note.md) | A short result or request for help | A secret store or full project handoff |
+
+## Project and team reference templates
+
+The larger templates below turn repository context, durable decisions, and unfinished work into reviewable artifacts. Replace every placeholder, then assign an owner and review date.
+
+| Template | Use it for | Do not use it for |
+| :-- | :-- | :-- |
 | [`AGENTS.md`](AGENTS.md) | Short repository instructions: map, exact commands, invariants, definition of done, protected paths, action policy | Security enforcement, architecture history, generic tutorials, or several stack examples |
 | [`ADR-template.md`](ADR-template.md) | A consequential and durable decision with evidence, options, security, rollout, rollback, validation, and revisit trigger | Routine implementation detail or a decision that is still only chat speculation |
 | [`session-template.md`](session-template.md) | A reproducible handoff across people, agents, sessions, branches, or repositories | A private chat dump, secret store, diary, or substitute for an issue/PR |
@@ -78,3 +87,5 @@ Avoid maintaining the same fact in all three artifacts:
 When a fact changes, update its source of truth and link to it elsewhere.
 
 Related handbook chapters: [execution patterns](../handbook/en/operations/execution-topologies.md), [team rollout and governance](../handbook/en/governance/rollout-and-quality-gates.md), and [balanced measurement](../handbook/en/governance/measurement-and-retrospectives.md).
+
+Return to the [course contents](../docs/README.md).

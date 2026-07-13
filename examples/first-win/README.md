@@ -1,14 +1,18 @@
-# First visible win
+# Project note
 
 🌐 **English** · [Русский](README.ru.md)
 
-This tiny page is the playground for the guide's first lesson. It has no install step, package manager, build, server, or network request. Your IDE and agent may still require internet access and a signed-in account.
+This static mini project supports the first complete pairing session. It needs no server, build, packages, Git, Node.js, or Python.
 
-If you are viewing this file on GitHub, choose **Code → Download ZIP** and unpack it. A GitHub link to `index.en.html` shows source code; open the file from the local folder to see the working page.
+## How to open it
 
-1. Open [`index.en.html`](index.en.html) directly in a browser.
-2. Enter a name and press **Show greeting**.
-3. In your IDE, choose **File → Open Folder** and open this directory.
-4. If you have not made the edit yet, follow [lesson 00](../../docs/en/00-first-steps.md). If you already changed the button label through the quick start, continue to [lesson 01](../../docs/en/01-what-is-pair-programming.md).
+1. If the project is not on your computer yet, complete [chapter 00](../../docs/en/00-first-steps.md).
+2. Open the course root, where `docs` and `examples` are visible together, not only this folder. A ZIP folder usually ends in `-main`; a `git clone` folder does not.
+3. Find `examples/first-win/index.en.html` and open it in a browser from Explorer or Finder.
+4. Enter a next step and select **Save note**.
 
-The first task changes only the button label from **Show greeting** to **Say hello**. The page already works; the goal is to experience one small, visible, reviewable edit.
+The text appears on the page, but it is not written to disk and disappears when the browser tab reloads. That is an intentional boundary for this learning task.
+
+## What the learning session changes
+
+In [chapter 02](../../docs/en/02-agent-as-pair-programmer.md), you and the agent add a **Clear note** feature. The starting project deliberately does not contain that button: designing, editing, and verifying it is the exercise.

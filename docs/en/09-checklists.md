@@ -1,61 +1,117 @@
-# 09. Pocket checklist
+# 09. Checklists: pocket and complete working versions
 
 🌐 **English** · [Русский](../09-checklists.md)
 
-You do not need to turn every edit into a ceremony. For an ordinary training or local task, four short lists are enough.
+A checklist is not a reporting ritual. It helps when your attention is already occupied by code. Use only the pocket version for a training edit; add complete sections as the task grows.
 
-## Before the first message
+## Pocket checklist for one session
 
-- [ ] I can say in one sentence what I want to see at the end.
-- [ ] Only the relevant training or project folder is open.
-- [ ] The available files contain no passwords, keys, or somebody else's personal data.
-- [ ] I know whether I want an explanation only or am ready to allow an edit.
+### Before the edit
 
-Example goal: “The button should say ‘Say hello’; nothing else on the page changes.”
+- [ ] I can state in one sentence what should change.
+- [ ] The agent knows the relevant folder or files and what must remain untouched.
+- [ ] For an unknown cause, I chose Ask / Read-only before an automatic edit.
 
-## Before an edit
+### After the edit
 
-- [ ] The agent understood the file and the small result correctly.
-- [ ] I named what should not change.
-- [ ] If the plan looks too large, I selected only the first understandable step.
-- [ ] The agent stays inside the open folder and publishes nothing without my decision.
+- [ ] I read the diff and can explain every related part.
+- [ ] Verification actually ran; I know the command, directory, and result.
+- [ ] I checked the user journey when an automated test did not cover it.
 
-Useful phrase:
+### Before finishing
 
-```text
-Show me the smallest step. Do not change anything outside this file yet.
-```
+- [ ] The result matches the original task, not a new goal invented during the conversation.
+- [ ] I recorded what remains unchecked and what happens next.
 
-## After an edit
+If any item feels wrong, do not force the task over the line: stop changes, gather facts, and reduce the next step.
 
-- [ ] I looked at the whole preview, Changes view, or edited file, not only the agent's answer.
-- [ ] I can explain every changed line in plain language.
-- [ ] I checked the result where a person sees it: refreshed the page, repeated the bug, or ran the prepared test.
-- [ ] There are no accidental new files, packages, formatting changes, or settings.
+## Complete checklist: level 1 — training and personal work
 
-“Done” in chat is not a check. A visible page, a reproduced scenario, or a green test is a check.
+### 1. Open the right place
 
-## Before you finish
+- [ ] The project folder, not a random individual file, is open in the IDE.
+- [ ] The terminal is in the expected working directory.
+- [ ] I know how to restore the training example or undo my latest own edit.
 
-- [ ] I wrote down what now works.
-- [ ] I know how to repeat the check.
-- [ ] If I no longer need a training edit, I used Undo or restored the fixture with the command in its README.
-- [ ] I recorded the remaining question honestly instead of hiding it behind “probably.”
+### 2. State the outcome
 
-## When to stop
+- [ ] The user-, test-, or system-visible change is clear.
+- [ ] There are 1–3 acceptance criteria.
+- [ ] A large task is split; this session handles one complete step.
 
-Stop the agent and allow nothing else when:
+### 3. Investigate the unknown first
 
-- it edits the wrong folder or adds work you did not request;
-- a command is unclear, looks destructive, or asks for broad access;
-- the task suddenly needs a secret, network, external service, shared database, or production;
-- the agent says it checked everything but cannot name the command and result;
-- you no longer understand what is happening.
+- [ ] The agent read README and related files before editing.
+- [ ] The bug cause is reproduced or explicitly marked as a hypothesis.
+- [ ] An unfamiliar API is checked against the project version and official documentation.
 
-The last point matters. Stopping is a normal engineering action. Keep the edited files open and ask: “What were we trying to do, what has changed, and what is the safest next step?”
+### 4. Authorize a bounded edit
 
-## For work beyond a local edit
+- [ ] Planning is proportional: a one-line edit does not require an architecture document.
+- [ ] Allowed files or a clear file-selection rule are stated.
+- [ ] New dependencies, contract changes, and unrelated refactoring require agreement.
 
-This checklist covers reading and small reversible changes. If the task touches external services, work data, shared systems, or production, move to the [Advanced Handbook](../../handbook/README.md).
+### 5. Verify the result
 
-Next: [common mistakes and easy recovery](10-antipatterns.md).
+- [ ] A baseline existed first when the project already had tests.
+- [ ] Relevant tests, build, linter, or a clear manual scenario ran.
+- [ ] The agent did not report a proposed command as executed.
+- [ ] A negative or edge case relevant to the task was checked.
+
+## Complete checklist: level 2 — Git and team work
+
+### 6. Read the diff as a reviewer
+
+- [ ] Every changed file supports the outcome.
+- [ ] Public APIs, data, and behavior did not change silently.
+- [ ] The diff contains no accidental formatting, generated files, secrets, or debug output.
+- [ ] The test proves behavior rather than merely repeating implementation.
+
+### 7. Prepare the handoff
+
+- [ ] The branch or commit represents one understandable task.
+- [ ] The description states the outcome, motivation, and important decision.
+- [ ] Exact automated and manual checks are listed.
+- [ ] Limitations, risks, and remaining work are explicit.
+
+### 8. Follow project rules
+
+- [ ] `AGENTS.md`, `CONTRIBUTING.md`, README, and local instructions were read when present.
+- [ ] Established versions, architecture, and project commands were used.
+- [ ] The contract owner is involved when a decision exceeds the current task's authority.
+
+## Complete checklist: level 3 — shared environments and autonomous agents
+
+This section is not needed for the first local exercise.
+
+### 9. Before an action with external effects
+
+- [ ] The effect on a shared branch, data, service, or publication is understood.
+- [ ] The agent has only necessary access and context; secrets are not pasted into chat or code.
+- [ ] Appropriate human approval and a rollback plan exist.
+- [ ] A background task can return a reviewable diff, branch, or pull request.
+
+### 10. With multiple agents
+
+- [ ] Every task has file ownership, acceptance criteria, and a separate branch or worktree.
+- [ ] Two agents do not edit one file in parallel.
+- [ ] Shared contracts are agreed before implementation.
+- [ ] An integrator accepts results one by one and repeats shared checks.
+
+Detailed controls for teams and production live in the [Advanced Security & Governance Handbook](../../handbook/README.md); they are not prerequisite reading for a training page.
+
+## Stop-signal checklist
+
+Stop new changes when:
+
+- [ ] you cannot reproduce the error or explain the desired outcome;
+- [ ] the diff grows unexpectedly or touches someone else's work;
+- [ ] the agent requests a secret, publication, or irreversible action without a clear reason;
+- [ ] tests are green only according to the agent's prose;
+- [ ] you no longer understand which of several fixes affected what.
+
+Recovery always begins the same way: **stop editing → inspect status and diff → preserve useful output → undo only your own understood change → reduce the task**.
+
+---
+
+← [08. Practice](08-exercises.md) · [10. Anti-patterns](10-antipatterns.md) →
